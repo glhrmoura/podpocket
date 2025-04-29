@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 
 import { ThemeProvider } from '@/contexts/ThemeContext';
 
@@ -8,11 +7,9 @@ import '@/styles/globals.css';
 import { Player } from '@/components/Player';
 import { Providers } from '@/components/providers';
 
-const inter = Inter({ subsets: ['latin'] });
-
 export const metadata: Metadata = {
-  title: 'PodPocket',
-  description: 'Ouça seus podcasts favoritos',
+  title: 'PodPocket - Seu player de podcasts favorito',
+  description: 'Seu player de podcasts favorito. Ouça seus podcasts favoritos em um só lugar.',
 };
 
 export default function RootLayout({
@@ -22,7 +19,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body>
         <ThemeProvider>
           <Providers>
             {children}
