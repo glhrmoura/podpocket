@@ -114,7 +114,6 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
                   <div className="flex justify-center mt-2">
                     <Button
                       variant="ghost"
-                      className="text-podcast-500 hover:text-podcast-600"
                       onClick={() => setIsExpanded(!isExpanded)}
                     >
                       {isExpanded ? (

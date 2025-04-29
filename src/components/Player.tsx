@@ -87,7 +87,7 @@ export function Player() {
               />
               <div className="truncate">
                 <h4 className="font-medium truncate text-foreground">{currentEpisode.title}</h4>
-                <p className="text-sm text-muted-foreground truncate">
+                <p className="text-sm text-primary-foreground truncate">
                   PodPocket
                 </p>
               </div>
@@ -96,7 +96,7 @@ export function Player() {
               variant="ghost"
               size="icon"
               onClick={() => setIsMinimized(!isMinimized)}
-              className="text-muted-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
+              className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
             >
               {isMinimized ? (
                 <ChevronUp className="!h-6 !w-6" />
@@ -108,7 +108,7 @@ export function Player() {
           {!isMinimized && (
             <>
               <div className="flex items-center gap-2 w-full">
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="text-xs text-primary-foreground tabular-nums">
                   {formatTime(currentTime)}
                 </span>
                 <div
@@ -138,7 +138,7 @@ export function Player() {
                   />
                 </div>
 
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="text-xs text-primary-foreground tabular-nums">
                   {formatTime(duration)}
                 </span>
               </div>
@@ -148,7 +148,7 @@ export function Player() {
                   variant="ghost"
                   size="icon"
                   onClick={handleVolumeClick}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="text-primary-foreground hover:text-foreground"
                 >
                   <VolumeIcon className="!h-6 !w-6" />
                 </Button>
@@ -158,7 +158,7 @@ export function Player() {
                     variant="ghost"
                     size="icon"
                     onClick={skipBackward}
-                    className="text-muted-foreground hover:text-foreground"
+                    className="text-primary-foreground hover:text-foreground"
                   >
                     <SkipBack className="!h-6 !w-6" />
                   </Button>
@@ -167,7 +167,7 @@ export function Player() {
                     variant="ghost"
                     size="icon"
                     onClick={toggle}
-                    className="text-foreground hover:text-primary"
+                    className="text-primary-foreground hover:text-primary"
                   >
                     {isPlaying ? (
                       <Pause className="!h-6 !w-6" />
@@ -180,7 +180,7 @@ export function Player() {
                     variant="ghost"
                     size="icon"
                     onClick={skipForward}
-                    className="text-muted-foreground hover:text-foreground"
+                    className="text-primary-foreground hover:text-foreground"
                   >
                     <SkipForward className="!h-6 !w-6" />
                   </Button>

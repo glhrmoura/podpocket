@@ -46,7 +46,7 @@ export function EpisodeCard({ episode, index, onClick }: EpisodeCardProps) {
               <Button
                 size="icon"
                 variant="secondary"
-                className="rounded-full w-16 h-16"
+                className="rounded-full w-16 h-16 bg-primary hover:bg-primary"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (isCurrentEpisode && isPlaying) {
@@ -64,17 +64,14 @@ export function EpisodeCard({ episode, index, onClick }: EpisodeCardProps) {
               </Button>
             </div>
           </div>
-          
           <div className="p-4 flex flex-col flex-grow">
             <div className="flex items-center justify-between text-sm text-muted-foreground mb-1">
               {index !== undefined && (
-                <span className="font-semibold text-podcast-600 mr-2">#{index}</span>
+                <span className="font-semibold text-primary mr-2">#{index}</span>
               )}
               <span>{formatPubDate(episode.publishedAt)}</span>
             </div>
-            
             <h3 className="text-xl font-bold mb-2 line-clamp-2">{episode.title}</h3>
-            
             <div 
               className="text-sm text-muted-foreground line-clamp-3"
               dangerouslySetInnerHTML={{ __html: episode.description }}
