@@ -12,6 +12,6 @@ A modern and elegant podcast player, developed with Next.js and React. The appli
 
 ### License
 
-[MIT](https://github.com/glhrmoura/tech-blog/blob/main/LICENSE)
+[MIT](https://github.com/glhrmoura/podpocket/blob/main/LICENSE)
 
 Copyright (c) Guilherme Moura
