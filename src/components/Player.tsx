@@ -19,6 +19,7 @@ import { usePlayer } from '@/contexts/PlayerContext';
 import { PlayerMaximized } from './PlayerMaximized';
 
 import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 
 export function Player() {
   const {
@@ -137,33 +138,15 @@ export function Player() {
                 <span className="text-xs text-primary-foreground tabular-nums">
                   {formatTime(currentTime)}
                 </span>
-                <div
-                  className="relative flex-1 h-2 bg-muted overflow-hidden cursor-pointer group"
-                  onClick={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const percentage = (x / rect.width) * 100;
-                    const newTime = (percentage / 100) * duration;
-                    seek(newTime);
-                  }}
-                >
-                  <div
-                    className="absolute left-0 top-0 h-full bg-primary transition-all duration-100"
-                    style={{ width: `${progress}%` }}
-                  />
-                  <div
-                    className="absolute left-0 top-0 h-full bg-primary/50 opacity-0 group-hover:opacity-100 transition-opacity"
-                    style={{ width: `${progress}%` }}
-                  />
-                  <div
-                    className="absolute left-0 top-0 h-full w-full bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity"
-                  />
-                  <div
-                    className="absolute left-0 top-0 h-4 w-4 -mt-1.5 rounded-full bg-primary opacity-0 group-hover:opacity-100 transition-all duration-100 transform -translate-x-1/2"
-                    style={{ left: `${progress}%` }}
+                <div className="flex-1">
+                  <Slider
+                    value={[currentTime]}
+                    max={duration}
+                    step={1}
+                    onValueChange={([value]) => seek(value)}
+                    className="w-full"
                   />
                 </div>
-
                 <span className="text-xs text-primary-foreground tabular-nums">
                   {formatTime(duration)}
                 </span>
