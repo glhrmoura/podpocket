@@ -135,7 +135,7 @@ export function Player() {
                   <Slider
                     step={1}
                     className="w-full"
-                    max={duration || 1}
+                    max={duration || Infinity}
                     value={[currentTime]}
                     onValueChange={([value]) => seek(value)}
                   />

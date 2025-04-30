@@ -84,7 +84,6 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
     };
 
     const handleCanPlay = () => {
-      console.log('Audio can play');
       if (isPlaying) {
         audio.play().catch((error) => {
           console.error('Error playing audio after canplay:', error);
