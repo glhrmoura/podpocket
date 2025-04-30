@@ -36,11 +36,10 @@ export function Player() {
     unmute
   } = usePlayer();
 
-  const [currentTime, setCurrentTime] = useState(initialCurrentTime);
-  const [duration, setDuration] = useState(initialDuration);
-  const [progress, setProgress] = useState(0);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
+  const [duration, setDuration] = useState(initialDuration);
+  const [currentTime, setCurrentTime] = useState(initialCurrentTime);
 
   const formatTime = (time: number) => {
     const hours = Math.floor(time / 3600);
@@ -62,12 +61,6 @@ export function Player() {
       mute();
     }
   };
-
-  useEffect(() => {
-    if (duration > 0) {
-      setProgress((currentTime / duration) * 100);
-    }
-  }, [currentTime, duration]);
 
   useEffect(() => {
     setCurrentTime(initialCurrentTime);
@@ -138,13 +131,13 @@ export function Player() {
                 <span className="text-xs text-primary-foreground tabular-nums">
                   {formatTime(currentTime)}
                 </span>
-                <div className="flex-1 mx-1">
+                <div className="flex-1">
                   <Slider
-                    value={[currentTime]}
-                    max={duration}
                     step={1}
-                    onValueChange={([value]) => seek(value)}
                     className="w-full"
+                    max={duration || 1}
+                    value={[currentTime]}
+                    onValueChange={([value]) => seek(value)}
                   />
                 </div>
                 <span className="text-xs text-primary-foreground tabular-nums">
