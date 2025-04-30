@@ -46,7 +46,7 @@ export function EpisodeCard({ episode, index, onClick }: EpisodeCardProps) {
               <Button
                 size="icon"
                 variant="secondary"
-                className="rounded-full w-16 h-16 bg-primary hover:bg-primary"
+                className="rounded-full text-primary-foreground w-16 h-16 bg-primary hover:bg-primary"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (isCurrentEpisode && isPlaying) {
