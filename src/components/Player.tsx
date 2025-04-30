@@ -138,7 +138,7 @@ export function Player() {
                 <span className="text-xs text-primary-foreground tabular-nums">
                   {formatTime(currentTime)}
                 </span>
-                <div className="flex-1">
+                <div className="flex-1 mx-1">
                   <Slider
                     value={[currentTime]}
                     max={duration}
