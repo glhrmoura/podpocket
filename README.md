@@ -6,7 +6,7 @@
 
 A modern and elegant podcast player, developed with Next.js and React. The application allows users to listen to their favorite podcasts in one place, with an intuitive interface and advanced features.
 
-### Demo
+### Live
 
 [PodPocket](https://podpocket.vercel.app)
 
