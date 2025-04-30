@@ -1,7 +1,7 @@
 'use client';
 
 import { usePlayer } from '@/contexts/PlayerContext';
-import { Minimize2, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { Minimize2, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
 import { formatTime } from '@/utils/formatTime';
 import { Slider } from './ui/slider';
 import { Button } from './ui/button';
@@ -23,6 +23,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
     skipBackward,
     mute,
     unmute,
+    close
   } = usePlayer();
 
   if (!currentEpisode) {
@@ -110,14 +111,24 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
       </div>
 
       <div className="max-w-4xl mx-auto flex justify-end">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onMinimize}
-          className="h-10 w-10 fixed bottom-4 right-4 z-50 bg-background/80 backdrop-blur-sm"
-        >
-          <Minimize2 className="h-5 w-5" />
-        </Button>
+        <div className="flex gap-2 fixed bottom-4 right-4 z-50">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onMinimize}
+            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+          >
+            <Minimize2 className="h-5 w-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={close}
+            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+          >
+            <X className="h-5 w-5" />
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -11,7 +11,8 @@ import {
   VolumeX,
   ChevronDown,
   ChevronUp,
-  Maximize2
+  Maximize2,
+  X
 } from 'lucide-react';
 
 import { usePlayer } from '@/contexts/PlayerContext';
@@ -33,7 +34,8 @@ export function Player() {
     skipBackward,
     isMuted,
     mute,
-    unmute
+    unmute,
+    close
   } = usePlayer();
 
   const [isMinimized, setIsMinimized] = useState(false);
@@ -122,6 +124,14 @@ export function Player() {
                 ) : (
                   <ChevronDown className="!h-6 !w-6" />
                 )}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={close}
+                className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
+              >
+                <X className="!h-6 !w-6" />
               </Button>
             </div>
           </div>

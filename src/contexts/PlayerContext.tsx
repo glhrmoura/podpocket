@@ -20,6 +20,7 @@ interface PlayerContextType {
   skipBackward: () => void;
   playbackRate: number;
   setPlaybackRate: (rate: number) => void;
+  close: () => void;
 }
 
 const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
@@ -310,6 +311,17 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
     setPlaybackRateState(rate);
   };
 
+  const close = () => {
+    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    audio.pause();
+    audio.src = '';
+    setIsPlaying(false);
+    setCurrentEpisode(null);
+    setCurrentTime(0);
+    localStorage.removeItem('playerState');
+  };
+
   return (
     <PlayerContext.Provider value={{
       currentEpisode,
@@ -327,6 +339,7 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
       skipBackward,
       playbackRate,
       setPlaybackRate,
+      close,
     }}>
       {children}
     </PlayerContext.Provider>
