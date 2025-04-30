@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 import {
   Play,
@@ -33,10 +33,9 @@ export function Player() {
 
   const [currentTime, setCurrentTime] = useState(initialCurrentTime);
   const [duration, setDuration] = useState(initialDuration);
-  const [volume, setVolume] = useState(initialVolume);
   const [progress, setProgress] = useState(0);
   const [isMinimized, setIsMinimized] = useState(false);
-  const lastVolumeRef = useRef<number>(volume);
+  const [isMuted, setIsMuted] = useState(false);
 
   const formatTime = (time: number) => {
     const hours = Math.floor(time / 3600);
@@ -49,18 +48,11 @@ export function Player() {
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };
 
-  const VolumeIcon = volume === 0 ? VolumeX : Volume2;
+  const VolumeIcon = isMuted ? VolumeX : Volume2;
 
   const handleVolumeClick = () => {
-    if (volume === 0) {
-      setVolume(lastVolumeRef.current);
-      updateVolume(lastVolumeRef.current);
-    } else {
-      // Mute
-      lastVolumeRef.current = volume;
-      setVolume(0);
-      updateVolume(0);
-    }
+    setIsMuted(!isMuted);
+    updateVolume(isMuted ? 1 : 0);
   };
 
   useEffect(() => {
