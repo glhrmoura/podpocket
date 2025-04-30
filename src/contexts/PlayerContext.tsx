@@ -138,10 +138,19 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggle = () => {
+    if (!audioRef.current) return;
+    const audio = audioRef.current;
+
     if (isPlaying) {
       pause();
-    } else if (currentEpisode) {
-      play(currentEpisode);
+    } else {
+      audio.play()
+        .then(() => {
+          setIsPlaying(true);
+        })
+        .catch((error) => {
+          console.error('Error playing audio:', error);
+        });
     }
   };
 

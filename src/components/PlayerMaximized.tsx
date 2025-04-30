@@ -1,0 +1,124 @@
+'use client';
+
+import { usePlayer } from '@/contexts/PlayerContext';
+import { Minimize2, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { formatTime } from '@/utils/formatTime';
+import { Slider } from './ui/slider';
+import { Button } from './ui/button';
+
+interface PlayerMaximizedProps {
+  onMinimize?: () => void;
+}
+
+export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
+  const {
+    currentEpisode,
+    isPlaying,
+    isMuted,
+    duration,
+    currentTime,
+    toggle,
+    seek,
+    skipForward,
+    skipBackward,
+    mute,
+    unmute,
+  } = usePlayer();
+
+  if (!currentEpisode) {
+    return null;
+  }
+
+  return (
+    <div className="fixed inset-0 bg-background z-50 flex flex-col">
+      <div className="flex-1 flex items-center justify-center p-8">
+        <div className="max-w-4xl w-full flex flex-col items-center gap-8">
+          <div className="w-full aspect-square max-w-md">
+            <img
+              src={currentEpisode.imageUrl}
+              alt={currentEpisode.title}
+              className="w-full h-full object-cover rounded-lg"
+            />
+          </div>
+
+          <div className="w-full flex flex-col items-center gap-4">
+            <h2 className="text-2xl font-bold text-center">{currentEpisode.title}</h2>
+          </div>
+
+          <div className="w-full max-w-2xl">
+            <Slider
+              value={[currentTime]}
+              max={duration}
+              step={1}
+              onValueChange={([value]) => seek(value)}
+              className="w-full"
+            />
+            <div className="flex justify-between text-sm text-muted-foreground mt-2">
+              <span>{formatTime(currentTime)}</span>
+              <span>{formatTime(duration)}</span>
+            </div>
+          </div>
+
+          <div className="relative flex items-center justify-center w-full max-w-2xl">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={isMuted ? unmute : mute}
+              className="h-12 w-12 absolute left-0"
+            >
+              {isMuted ? (
+                <VolumeX className="h-6 w-6" />
+              ) : (
+                <Volume2 className="h-6 w-6" />
+              )}
+            </Button>
+
+            <div className="flex items-center gap-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={skipBackward}
+                className="h-12 w-12"
+              >
+                <SkipBack className="h-6 w-6" />
+              </Button>
+
+              <Button
+                variant="default"
+                size="icon"
+                onClick={toggle}
+                className="h-16 w-16"
+              >
+                {isPlaying ? (
+                  <Pause className="h-8 w-8" />
+                ) : (
+                  <Play className="h-8 w-8" />
+                )}
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={skipForward}
+                className="h-12 w-12"
+              >
+                <SkipForward className="h-6 w-6" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto flex justify-end">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onMinimize}
+          className="h-10 w-10 fixed bottom-4 right-4 z-50 bg-background/80 backdrop-blur-sm"
+        >
+          <Minimize2 className="h-5 w-5" />
+        </Button>
+      </div>
+    </div>
+  );
+} 

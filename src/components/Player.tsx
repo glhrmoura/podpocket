@@ -10,10 +10,13 @@ import {
   Volume2,
   VolumeX,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Maximize2
 } from 'lucide-react';
 
 import { usePlayer } from '@/contexts/PlayerContext';
+
+import { PlayerMaximized } from './PlayerMaximized';
 
 import { Button } from '@/components/ui/button';
 
@@ -36,6 +39,7 @@ export function Player() {
   const [duration, setDuration] = useState(initialDuration);
   const [progress, setProgress] = useState(0);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [isMaximized, setIsMaximized] = useState(false);
 
   const formatTime = (time: number) => {
     const hours = Math.floor(time / 3600);
@@ -74,8 +78,12 @@ export function Player() {
 
   if (!currentEpisode) return null;
 
+  if (isMaximized) {
+    return <PlayerMaximized onMinimize={() => setIsMaximized(false)} />;
+  }
+
   return (
-    <div className="fixed bottom-0 pointer-events-auto left-0 right-0 bg-card border-t border-border px-4 py-3 z-[100] shadow-lg transition-all duration-30">
+    <div className="fixed bottom-0 pointer-events-auto left-0 right-0 bg-card border-t border-border px-4 py-3 z-[100] shadow-lg transition-all duration-300">
       <div className="container mx-auto !p-0">
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between space-x-3 flex-1 min-w-0 w-full">
@@ -92,18 +100,36 @@ export function Player() {
                 </p>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsMinimized(!isMinimized)}
-              className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
-            >
-              {isMinimized ? (
-                <ChevronUp className="!h-6 !w-6" />
-              ) : (
-                <ChevronDown className="!h-6 !w-6" />
-              )}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleVolumeClick}
+                className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
+              >
+                <VolumeIcon className="!h-6 !w-6" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsMaximized(true)}
+                className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
+              >
+                <Maximize2 className="!h-6 !w-6" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsMinimized(!isMinimized)}
+                className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
+              >
+                {isMinimized ? (
+                  <ChevronUp className="!h-6 !w-6" />
+                ) : (
+                  <ChevronDown className="!h-6 !w-6" />
+                )}
+              </Button>
+            </div>
           </div>
           {!isMinimized && (
             <>
@@ -143,48 +169,37 @@ export function Player() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-4 w-full">
+              <div className="flex items-center justify-center gap-4 w-full">
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={handleVolumeClick}
+                  onClick={skipBackward}
                   className="text-primary-foreground hover:text-foreground"
                 >
-                  <VolumeIcon className="!h-6 !w-6" />
+                  <SkipBack className="!h-6 !w-6" />
                 </Button>
 
-                <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-4">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={skipBackward}
-                    className="text-primary-foreground hover:text-foreground"
-                  >
-                    <SkipBack className="!h-6 !w-6" />
-                  </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggle}
+                  className="text-primary-foreground hover:text-primary"
+                >
+                  {isPlaying ? (
+                    <Pause className="!h-6 !w-6" />
+                  ) : (
+                    <Play className="!h-6 !w-6 ml-1" />
+                  )}
+                </Button>
 
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={toggle}
-                    className="text-primary-foreground hover:text-primary"
-                  >
-                    {isPlaying ? (
-                      <Pause className="!h-6 !w-6" />
-                    ) : (
-                      <Play className="!h-6 !w-6 ml-1" />
-                    )}
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={skipForward}
-                    className="text-primary-foreground hover:text-foreground"
-                  >
-                    <SkipForward className="!h-6 !w-6" />
-                  </Button>
-                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={skipForward}
+                  className="text-primary-foreground hover:text-foreground"
+                >
+                  <SkipForward className="!h-6 !w-6" />
+                </Button>
               </div>
             </>
           )}
