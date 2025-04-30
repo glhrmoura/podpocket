@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 
 import { Play, Pause, ChevronDown, ChevronUp, X } from 'lucide-react';
 
@@ -21,6 +21,13 @@ interface EpisodeModalProps {
 export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
   const [isExpanded, setIsExpanded] = useState(false);
+
+  const descriptionContent = useMemo(() => (
+    <div 
+      className={`text-muted-foreground transition-all duration-300 break-words ${isExpanded ? '' : 'line-clamp-3'}`}
+      dangerouslySetInnerHTML={{ __html: episode?.description || '' }}
+    />
+  ), [episode?.description, isExpanded]);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -77,7 +84,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
               <span className="sr-only">Close</span>
             </Button>
           </div>
-          <div className="flex-1 overflow-y-auto scrollbar-hide">
+          <div className="flex-1 overflow-y-auto max-h-[calc(100vh-200px)] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-muted [&::-webkit-scrollbar-thumb]:bg-primary">
             <div className="flex flex-col md:flex-row gap-8 p-6">
               <div className="w-full md:w-1/3 flex-shrink-0">
                 <img
@@ -107,10 +114,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
                 </Button>
                 <div className="prose max-w-none">
                   <h2 className="text-xl font-bold mb-4 text-foreground">Sobre este episódio</h2>
-                  <div 
-                    className={`text-muted-foreground transition-all duration-300 ${isExpanded ? '' : 'line-clamp-3'}`}
-                    dangerouslySetInnerHTML={{ __html: episode.description }}
-                  />
+                  {descriptionContent}
                   <div className="flex justify-center mt-2">
                     <Button
                       variant="ghost"
