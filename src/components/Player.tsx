@@ -27,15 +27,15 @@ export function Player() {
     seek,
     skipForward,
     skipBackward,
-    volume: initialVolume,
-    setVolume: updateVolume
+    isMuted,
+    mute,
+    unmute
   } = usePlayer();
 
   const [currentTime, setCurrentTime] = useState(initialCurrentTime);
   const [duration, setDuration] = useState(initialDuration);
   const [progress, setProgress] = useState(0);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
 
   const formatTime = (time: number) => {
     const hours = Math.floor(time / 3600);
@@ -51,8 +51,11 @@ export function Player() {
   const VolumeIcon = isMuted ? VolumeX : Volume2;
 
   const handleVolumeClick = () => {
-    setIsMuted(!isMuted);
-    updateVolume(isMuted ? 1 : 0);
+    if (isMuted) {
+      unmute();
+    } else {
+      mute();
+    }
   };
 
   useEffect(() => {

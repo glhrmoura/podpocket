@@ -9,12 +9,13 @@ interface PlayerContextType {
   isPlaying: boolean;
   duration: number;
   currentTime: number;
-  volume: number;
+  isMuted: boolean;
   play: (episode: Episode) => void;
   pause: () => void;
   toggle: () => void;
   seek: (time: number) => void;
-  setVolume: (volume: number) => void;
+  mute: () => void;
+  unmute: () => void;
   skipForward: () => void;
   skipBackward: () => void;
   playbackRate: number;
@@ -28,9 +29,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
-  const [volume, setVolumeState] = useState(0.8);
+  const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRateState] = useState(1.0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const hasUserInteracted = useRef(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -71,6 +73,20 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       console.log('Audio loading started');
     };
 
+    const handleUserInteraction = () => {
+      if (!hasUserInteracted.current) {
+        hasUserInteracted.current = true;
+        if (audio.paused) {
+          audio.play().catch(console.error);
+        }
+      }
+    };
+
+    // Add user interaction listeners
+    window.addEventListener('click', handleUserInteraction);
+    window.addEventListener('touchstart', handleUserInteraction);
+    window.addEventListener('keydown', handleUserInteraction);
+
     audio.addEventListener('timeupdate', handleTimeUpdate);
     audio.addEventListener('durationchange', handleDurationChange);
     audio.addEventListener('ended', handleEnded);
@@ -78,9 +94,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     audio.addEventListener('canplay', handleCanPlay);
     audio.addEventListener('loadstart', handleLoadStart);
 
-    audio.volume = volume;
-
     return () => {
+      window.removeEventListener('click', handleUserInteraction);
+      window.removeEventListener('touchstart', handleUserInteraction);
+      window.removeEventListener('keydown', handleUserInteraction);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('durationchange', handleDurationChange);
       audio.removeEventListener('ended', handleEnded);
@@ -100,6 +117,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     audio.src = episode.audioUrl;
     audio.load();
     audio.playbackRate = playbackRate;
+    audio.muted = isMuted;
+
     audio.play()
       .then(() => {
         console.log('Playback started');
@@ -113,9 +132,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const pause = () => {
     if (!audioRef.current) return;
-
     const audio = audioRef.current;
-
     audio.pause();
     setIsPlaying(false);
   };
@@ -130,43 +147,40 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const seek = (time: number) => {
     if (!audioRef.current) return;
-
     const audio = audioRef.current;
-
     audio.currentTime = time;
     setCurrentTime(time);
   };
 
-  const setVolume = (newVolume: number) => {
+  const mute = () => {
     if (!audioRef.current) return;
-
     const audio = audioRef.current;
+    audio.muted = true;
+    setIsMuted(true);
+  };
 
-    audio.volume = newVolume;
-    setVolumeState(newVolume);
+  const unmute = () => {
+    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    audio.muted = false;
+    setIsMuted(false);
   };
 
   const skipForward = () => {
     if (!audioRef.current) return;
-
     const audio = audioRef.current;
-
     audio.currentTime = Math.min(audio.currentTime + 15, audio.duration);
   };
 
   const skipBackward = () => {
     if (!audioRef.current) return;
-
     const audio = audioRef.current;
-
     audio.currentTime = Math.max(audio.currentTime - 15, 0);
   };
 
   const setPlaybackRate = (rate: number) => {
     if (!audioRef.current) return;
-
     const audio = audioRef.current;
-
     audio.playbackRate = rate;
     setPlaybackRateState(rate);
   };
@@ -177,12 +191,13 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       isPlaying,
       duration,
       currentTime,
-      volume,
+      isMuted,
       play,
       pause,
       toggle,
       seek,
-      setVolume,
+      mute,
+      unmute,
       skipForward,
       skipBackward,
       playbackRate,
