@@ -5,9 +5,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { PlayerProvider } from '@/contexts/PlayerContext';
 
-const queryClient = new QueryClient();
+import { Episode } from '@/types/episode';
 
-export function Providers({ children }: { children: React.ReactNode }) {
+const queryClient = new QueryClient();
+interface ProvidersProps {
+  episodes: Episode[];
+  children: React.ReactNode;
+}
+
+export function Providers({ children, episodes }: ProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider
@@ -16,7 +22,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         defaultTheme="system"
         disableTransitionOnChange
       >
-        <PlayerProvider>
+        <PlayerProvider episodes={episodes}>
           {children}
         </PlayerProvider>
       </ThemeProvider>

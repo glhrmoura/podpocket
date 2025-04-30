@@ -24,7 +24,12 @@ interface PlayerContextType {
 
 const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
 
-export function PlayerProvider({ children }: { children: React.ReactNode }) {
+interface PlayerProviderProps {
+  children: React.ReactNode;
+  episodes: Episode[];
+}
+
+export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
   const [currentEpisode, setCurrentEpisode] = useState<Episode | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -33,31 +38,44 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [playbackRate, setPlaybackRateState] = useState(1.0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hasUserInteracted = useRef(false);
+  const intervalRef = useRef<NodeJS.Timeout>();
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      audioRef.current = new Audio();
-    }
+    if (typeof window === 'undefined') return;
 
-    if (!audioRef.current) return;
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+      audioRef.current.preload = 'metadata';
+      console.log('Audio element initialized');
+    }
 
     const audio = audioRef.current;
 
     const handleTimeUpdate = () => {
       if (audio) {
-        setCurrentTime(audio.currentTime);
+        const newTime = audio.currentTime;
+        setCurrentTime(newTime);
+        if (currentEpisode) {
+          localStorage.setItem('playerState', JSON.stringify({
+            episodeId: currentEpisode.id,
+            currentTime: newTime,
+            isPlaying
+          }));
+        }
       }
     };
 
     const handleDurationChange = () => {
       if (audio) {
-        setDuration(audio.duration);
+        const newDuration = audio.duration;
+        setDuration(newDuration);
       }
     };
 
     const handleEnded = () => {
       setIsPlaying(false);
       setCurrentTime(0);
+      localStorage.removeItem('playerState');
     };
 
     const handleError = (e: ErrorEvent) => {
@@ -67,6 +85,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
     const handleCanPlay = () => {
       console.log('Audio can play');
+      if (isPlaying) {
+        audio.play().catch((error) => {
+          console.error('Error playing audio after canplay:', error);
+          setIsPlaying(false);
+        });
+      }
     };
 
     const handleLoadStart = () => {
@@ -76,16 +100,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const handleUserInteraction = () => {
       if (!hasUserInteracted.current) {
         hasUserInteracted.current = true;
-        if (audio.paused) {
-          audio.play().catch(console.error);
-        }
+        console.log('User interaction detected');
       }
     };
-
-    // Add user interaction listeners
-    window.addEventListener('click', handleUserInteraction);
-    window.addEventListener('touchstart', handleUserInteraction);
-    window.addEventListener('keydown', handleUserInteraction);
 
     audio.addEventListener('timeupdate', handleTimeUpdate);
     audio.addEventListener('durationchange', handleDurationChange);
@@ -93,40 +110,128 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     audio.addEventListener('error', handleError);
     audio.addEventListener('canplay', handleCanPlay);
     audio.addEventListener('loadstart', handleLoadStart);
+    window.addEventListener('click', handleUserInteraction);
+    window.addEventListener('touchstart', handleUserInteraction);
+    window.addEventListener('keydown', handleUserInteraction);
+
+    const savedState = localStorage.getItem('playerState');
+    if (savedState) {
+      try {
+        const { episodeId, currentTime: savedTime, isPlaying: wasPlaying } = JSON.parse(savedState);
+        if (episodeId) {
+          const episode = episodes.find(ep => ep.id === episodeId);
+          if (episode) {
+            setCurrentEpisode(episode);
+            setCurrentTime(savedTime);
+            setIsPlaying(wasPlaying);
+            
+            audio.src = episode.audioUrl;
+            audio.currentTime = savedTime;
+            if (wasPlaying) {
+              audio.play().catch((error) => {
+                console.error('Error playing audio from saved state:', error);
+                setIsPlaying(false);
+              });
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error loading saved player state:', error);
+      }
+    }
 
     return () => {
-      window.removeEventListener('click', handleUserInteraction);
-      window.removeEventListener('touchstart', handleUserInteraction);
-      window.removeEventListener('keydown', handleUserInteraction);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('durationchange', handleDurationChange);
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('error', handleError);
       audio.removeEventListener('canplay', handleCanPlay);
       audio.removeEventListener('loadstart', handleLoadStart);
-      audio.pause();
-      audio.src = '';
+      window.removeEventListener('click', handleUserInteraction);
+      window.removeEventListener('touchstart', handleUserInteraction);
+      window.removeEventListener('keydown', handleUserInteraction);
+
+      if (currentEpisode && audio) {
+        localStorage.setItem('playerState', JSON.stringify({
+          episodeId: currentEpisode.id,
+          currentTime: audio.currentTime,
+          isPlaying
+        }));
+      }
     };
-  }, []);
+  }, [episodes]);
+
+  useEffect(() => {
+    if (isPlaying && audioRef.current) {
+      intervalRef.current = setInterval(() => {
+        if (audioRef.current) {
+          const newTime = audioRef.current.currentTime;
+          setCurrentTime(newTime);
+          if (currentEpisode) {
+            localStorage.setItem('playerState', JSON.stringify({
+              episodeId: currentEpisode.id,
+              currentTime: newTime,
+              isPlaying
+            }));
+          }
+        }
+      }, 100);
+    } else if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [isPlaying, currentEpisode]);
 
   const play = (episode: Episode) => {
-    if (!audioRef.current) return;
+    if (!audioRef.current) {
+      console.error('Audio element not initialized');
+      return;
+    }
+
     const audio = audioRef.current;
+    console.log('Playing episode:', episode.title);
+    console.log('Audio URL:', episode.audioUrl);
+
+    localStorage.setItem('playerState', JSON.stringify({
+      episodeId: episode.id,
+      currentTime: 0,
+      isPlaying: true
+    }));
+
+    if (currentEpisode?.id === episode.id) {
+      audio.play()
+        .then(() => {
+          console.log('Resumed playback');
+          setIsPlaying(true);
+        })
+        .catch((error) => {
+          console.error('Error resuming playback:', error);
+          setIsPlaying(false);
+        });
+      return;
+    }
 
     setCurrentEpisode(episode);
+    setCurrentTime(0);
     audio.src = episode.audioUrl;
+    audio.currentTime = 0;
     audio.load();
     audio.playbackRate = playbackRate;
     audio.muted = isMuted;
 
     audio.play()
       .then(() => {
-        console.log('Playback started');
-        setCurrentEpisode(episode);
+        console.log('Playback started successfully');
         setIsPlaying(true);
       })
       .catch((error) => {
         console.error('Error playing audio:', error);
+        setIsPlaying(false);
       });
   };
 
@@ -150,6 +255,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         })
         .catch((error) => {
           console.error('Error playing audio:', error);
+          setIsPlaying(false);
         });
     }
   };
@@ -159,6 +265,13 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audio = audioRef.current;
     audio.currentTime = time;
     setCurrentTime(time);
+    if (currentEpisode) {
+      localStorage.setItem('playerState', JSON.stringify({
+        episodeId: currentEpisode.id,
+        currentTime: time,
+        isPlaying
+      }));
+    }
   };
 
   const mute = () => {
@@ -178,13 +291,17 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const skipForward = () => {
     if (!audioRef.current) return;
     const audio = audioRef.current;
-    audio.currentTime = Math.min(audio.currentTime + 15, audio.duration);
+    const newTime = Math.min(audio.currentTime + 15, audio.duration);
+    audio.currentTime = newTime;
+    setCurrentTime(newTime);
   };
 
   const skipBackward = () => {
     if (!audioRef.current) return;
     const audio = audioRef.current;
-    audio.currentTime = Math.max(audio.currentTime - 15, 0);
+    const newTime = Math.max(audio.currentTime - 15, 0);
+    audio.currentTime = newTime;
+    setCurrentTime(newTime);
   };
 
   const setPlaybackRate = (rate: number) => {
