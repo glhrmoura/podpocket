@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
-import { Play, Pause, ChevronDown, ChevronUp, X } from 'lucide-react';
+import { Play, Pause, ChevronDown, ChevronUp, X, Headphones } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { Episode } from '@/types/episode';
 import { formatPubDate } from '@/utils/format';
@@ -18,6 +18,7 @@ interface EpisodeModalProps {
 export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const descriptionContent = useMemo(() => (
     <div 
@@ -86,12 +87,19 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
             <div className="flex flex-col md:flex-row gap-8 p-6">
               <div className="w-full md:w-1/3 flex-shrink-0">
                 <div className="relative aspect-square">
-                  <Image
-                    src={imageUrl}
-                    alt={episode.title}
-                    fill
-                    className="object-cover rounded-lg"
-                  />
+                  {imageError ? (
+                    <div className="w-full h-full bg-muted flex items-center justify-center rounded-lg">
+                      <Headphones className="h-24 w-24 text-muted-foreground" />
+                    </div>
+                  ) : (
+                    <Image
+                      src={imageUrl}
+                      alt={episode.title}
+                      fill
+                      className="object-cover rounded-lg"
+                      onError={() => setImageError(true)}
+                    />
+                  )}
                 </div>
               </div>
               <div className="flex-1 min-w-0">

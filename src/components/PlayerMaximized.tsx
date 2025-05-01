@@ -1,6 +1,8 @@
 'use client';
 
-import { Minimize2, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
+import Image from 'next/image';
+import { useState } from 'react';
+import { Minimize2, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X, Headphones } from 'lucide-react';
 
 import { usePlayer } from '@/contexts/PlayerContext';
 
@@ -8,6 +10,7 @@ import { Slider } from './ui/slider';
 import { Button } from './ui/button';
 
 import { formatTime } from '@/utils/format';
+import { DEFAULT_EPISODE_IMAGE } from '@/constants/images';
 
 interface PlayerMaximizedProps {
   onMinimize?: () => void;
@@ -29,20 +32,32 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
     close
   } = usePlayer();
 
+  const [imageError, setImageError] = useState(false);
+
   if (!currentEpisode) {
     return null;
   }
+
+  const imageUrl = currentEpisode.imageUrl || DEFAULT_EPISODE_IMAGE;
 
   return (
     <div className="fixed inset-0 bg-background z-50 flex flex-col">
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="max-w-4xl w-full flex flex-col items-center gap-8">
-          <div className="w-full aspect-square max-w-md">
-            <img
-              src={currentEpisode.imageUrl}
-              alt={currentEpisode.title}
-              className="w-full h-full object-cover rounded-lg"
-            />
+          <div className="w-full aspect-square max-w-md relative">
+            {imageError ? (
+              <div className="w-full h-full bg-muted flex items-center justify-center rounded-lg">
+                <Headphones className="h-24 w-24 text-muted-foreground" />
+              </div>
+            ) : (
+              <Image
+                src={imageUrl}
+                alt={currentEpisode.title}
+                fill
+                className="object-cover rounded-lg"
+                onError={() => setImageError(true)}
+              />
+            )}
           </div>
 
           <div className="w-full flex flex-col items-center gap-4">
