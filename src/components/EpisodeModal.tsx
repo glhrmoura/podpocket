@@ -1,16 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-
+import Image from 'next/image';
 import { Play, Pause, ChevronDown, ChevronUp, X } from 'lucide-react';
-
 import { usePlayer } from '@/contexts/PlayerContext';
-
 import { Episode } from '@/types/episode';
-
 import { formatPubDate } from '@/utils/format';
-
 import { Button } from '@/components/ui/button';
+import { DEFAULT_EPISODE_IMAGE } from '@/constants/images';
 
 interface EpisodeModalProps {
   episode: Episode | null;
@@ -50,6 +47,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   if (!episode || !isOpen) return null;
   
   const isCurrentEpisode = currentEpisode?.id === episode.id;
+  const imageUrl = episode.imageUrl || DEFAULT_EPISODE_IMAGE;
   
   const handlePlayPause = () => {
     if (isCurrentEpisode && isPlaying) {
@@ -87,11 +85,14 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
           <div className="flex-1 overflow-y-auto max-h-[calc(100vh-200px)] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-muted [&::-webkit-scrollbar-thumb]:bg-primary">
             <div className="flex flex-col md:flex-row gap-8 p-6">
               <div className="w-full md:w-1/3 flex-shrink-0">
-                <img
-                  src={episode.imageUrl}
-                  alt={episode.title}
-                  className="w-full h-auto rounded-lg shadow-lg"
-                />
+                <div className="relative aspect-square">
+                  <Image
+                    src={imageUrl}
+                    alt={episode.title}
+                    fill
+                    className="object-cover rounded-lg"
+                  />
+                </div>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center text-sm text-muted-foreground mb-6">
@@ -112,21 +113,25 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
                     </>
                   )}
                 </Button>
-                <div className="prose max-w-none">
-                  <h2 className="text-xl font-bold mb-4 text-foreground">Sobre este episódio</h2>
-                  {descriptionContent}
-                  <div className="flex justify-center mt-2">
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-lg font-semibold mb-2">Descrição</h3>
+                    {descriptionContent}
                     <Button
                       variant="ghost"
+                      size="sm"
+                      className="mt-2"
                       onClick={() => setIsExpanded(!isExpanded)}
                     >
                       {isExpanded ? (
                         <>
-                          Mostrar menos <ChevronUp className="ml-1 h-4 w-4" />
+                          <ChevronUp className="h-4 w-4 mr-1" />
+                          Mostrar menos
                         </>
                       ) : (
                         <>
-                          Mostrar mais <ChevronDown className="ml-1 h-4 w-4" />
+                          <ChevronDown className="h-4 w-4 mr-1" />
+                          Mostrar mais
                         </>
                       )}
                     </Button>
