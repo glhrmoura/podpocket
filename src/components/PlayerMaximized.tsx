@@ -1,10 +1,13 @@
 'use client';
 
-import { usePlayer } from '@/contexts/PlayerContext';
 import { Minimize2, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
-import { formatTime } from '@/utils/formatTime';
+
+import { usePlayer } from '@/contexts/PlayerContext';
+
 import { Slider } from './ui/slider';
 import { Button } from './ui/button';
+
+import { formatTime } from '@/utils/format';
 
 interface PlayerMaximizedProps {
   onMinimize?: () => void;
