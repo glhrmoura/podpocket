@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react';
 import {
   Volume2,
   VolumeX,
+  FastForward,
+  X
 } from 'lucide-react';
 
 import { usePlayer } from '@/contexts/PlayerContext';
@@ -15,6 +17,9 @@ import { PlayerProgress } from './player/PlayerProgress';
 import { PlayerControls } from './player/PlayerControls';
 
 import { PlayerMaximized } from './PlayerMaximized';
+import { Slider } from './ui/slider';
+import { Button } from './ui/button';
+import { formatTime } from '@/utils/format';
 
 export function Player() {
   const {
