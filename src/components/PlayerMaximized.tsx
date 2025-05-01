@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { Minimize2, Play, Pause, SkipBack, FastForward, Volume2, VolumeX, X, Headphones } from 'lucide-react';
+import { Minimize2, Play, Pause, Rewind, FastForward, Volume2, VolumeX, X, Headphones } from 'lucide-react';
 
 import { usePlayer } from '@/contexts/PlayerContext';
 
@@ -99,7 +99,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
                 onClick={skipBackward}
                 className="h-12 w-12"
               >
-                <SkipBack className="h-6 w-6" />
+                <Rewind className="h-6 w-6" />
               </Button>
 
               <Button

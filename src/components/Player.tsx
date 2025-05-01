@@ -6,7 +6,10 @@ import {
   Volume2,
   VolumeX,
   FastForward,
-  X
+  Rewind,
+  X,
+  Play,
+  Pause
 } from 'lucide-react';
 
 import { usePlayer } from '@/contexts/PlayerContext';

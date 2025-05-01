@@ -1,6 +1,6 @@
 'use client';
 
-import { Play, Pause, SkipBack, SkipForward } from 'lucide-react';
+import { Play, Pause, Rewind, FastForward } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -18,26 +18,26 @@ export function PlayerControls({
   onSkipBackward,
 }: PlayerControlsProps) {
   return (
-    <div className="flex items-center justify-center gap-4 w-full">
+    <div className="flex items-center justify-center gap-4">
       <Button
         variant="ghost"
         size="icon"
         onClick={onSkipBackward}
-        className="text-primary-foreground hover:text-foreground"
+        className="h-12 w-12"
       >
-        <SkipBack className="!h-6 !w-6" />
+        <Rewind className="h-6 w-6" />
       </Button>
 
       <Button
-        variant="ghost"
+        variant="default"
         size="icon"
         onClick={onToggle}
-        className="text-primary-foreground hover:text-primary"
+        className="h-16 w-16"
       >
         {isPlaying ? (
-          <Pause className="!h-6 !w-6" />
+          <Pause className="h-8 w-8" />
         ) : (
-          <Play className="!h-6 !w-6 ml-1" />
+          <Play className="h-8 w-8" />
         )}
       </Button>
 
@@ -45,9 +45,9 @@ export function PlayerControls({
         variant="ghost"
         size="icon"
         onClick={onSkipForward}
-        className="text-primary-foreground hover:text-foreground"
+        className="h-12 w-12"
       >
-        <SkipForward className="!h-6 !w-6" />
+        <FastForward className="h-6 w-6" />
       </Button>
     </div>
   );
