@@ -1,7 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactStrictMode: true,
   swcMinify: true,
+  reactStrictMode: true,
+  cacheHandler: import.meta.resolve('./cache-handler.js').replace('file://', ''),
 };
 
 export default nextConfig; 
