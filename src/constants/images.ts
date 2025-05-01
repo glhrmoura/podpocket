@@ -1,1 +1,0 @@
-export const DEFAULT_EPISODE_IMAGE = '/images/default-episode.jpg'; 

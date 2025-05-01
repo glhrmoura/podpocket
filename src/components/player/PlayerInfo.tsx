@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import { Headphones } from 'lucide-react';
 import { Episode } from '@/types/episode';
-import { DEFAULT_EPISODE_IMAGE } from '@/constants/images';
 import { useState } from 'react';
 
 interface PlayerInfoProps {
@@ -12,7 +11,6 @@ interface PlayerInfoProps {
 
 export function PlayerInfo({ episode }: PlayerInfoProps) {
   const [imageError, setImageError] = useState(false);
-  const imageUrl = episode.imageUrl || DEFAULT_EPISODE_IMAGE;
 
   return (
     <div className="flex items-center space-x-3 flex-1 min-w-0">
@@ -23,7 +21,7 @@ export function PlayerInfo({ episode }: PlayerInfoProps) {
           </div>
         ) : (
           <Image
-            src={imageUrl}
+            src={episode.imageUrl}
             alt={episode.title}
             fill
             className="rounded-md object-cover"

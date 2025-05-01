@@ -10,7 +10,6 @@ import { Slider } from './ui/slider';
 import { Button } from './ui/button';
 
 import { formatTime } from '@/utils/format';
-import { DEFAULT_EPISODE_IMAGE } from '@/constants/images';
 
 interface PlayerMaximizedProps {
   onMinimize?: () => void;
@@ -38,8 +37,6 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
     return null;
   }
 
-  const imageUrl = currentEpisode.imageUrl || DEFAULT_EPISODE_IMAGE;
-
   return (
     <div className="fixed inset-0 bg-background z-50 flex flex-col">
       <div className="flex-1 flex items-center justify-center p-8">
@@ -51,7 +48,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
               </div>
             ) : (
               <Image
-                src={imageUrl}
+                src={currentEpisode.imageUrl}
                 alt={currentEpisode.title}
                 fill
                 className="object-cover rounded-lg"

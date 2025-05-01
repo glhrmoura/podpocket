@@ -7,7 +7,6 @@ import { usePlayer } from '@/contexts/PlayerContext';
 import { Episode } from '@/types/episode';
 import { formatPubDate } from '@/utils/format';
 import { Button } from '@/components/ui/button';
-import { DEFAULT_EPISODE_IMAGE } from '@/constants/images';
 
 interface EpisodeModalProps {
   episode: Episode | null;
@@ -48,7 +47,6 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   if (!episode || !isOpen) return null;
   
   const isCurrentEpisode = currentEpisode?.id === episode.id;
-  const imageUrl = episode.imageUrl || DEFAULT_EPISODE_IMAGE;
   
   const handlePlayPause = () => {
     if (isCurrentEpisode && isPlaying) {
@@ -93,7 +91,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
                     </div>
                   ) : (
                     <Image
-                      src={imageUrl}
+                      src={episode.imageUrl}
                       alt={episode.title}
                       fill
                       className="object-cover rounded-lg"

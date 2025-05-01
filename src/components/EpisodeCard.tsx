@@ -12,7 +12,6 @@ import { formatPubDate } from '@/utils/format';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DEFAULT_EPISODE_IMAGE } from '@/constants/images';
 
 interface EpisodeCardProps {
   episode: Episode;
@@ -25,7 +24,6 @@ export function EpisodeCard({ episode, index, onClick }: EpisodeCardProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
 
   const isCurrentEpisode = currentEpisode?.id === episode.id;
-  const imageUrl = episode.imageUrl || DEFAULT_EPISODE_IMAGE;
 
   return (
     <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer" onClick={onClick}>
@@ -38,7 +36,7 @@ export function EpisodeCard({ episode, index, onClick }: EpisodeCardProps) {
               </div>
             ) : (
               <img
-                src={imageUrl}
+                src={episode.imageUrl}
                 alt={episode.title}
                 className="w-full h-full object-cover"
                 onError={() => setImageError(true)}
