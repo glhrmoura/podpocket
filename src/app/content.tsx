@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 
 import { Episode } from '@/types/episode';
+import { normalizeText } from '@/utils/text';
 
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
@@ -19,11 +20,16 @@ export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
     if (!podcastFeed) return [];
     if (!searchQuery) return podcastFeed;
     
-    const query = searchQuery.toLowerCase();
-    return podcastFeed.filter((episode: Episode) => (
-      episode.title.toLowerCase().includes(query) ||
-      episode.description.toLowerCase().includes(query)
-    ));
+    const normalizedQuery = normalizeText(searchQuery);
+    return podcastFeed.filter((episode: Episode) => {
+      const normalizedTitle = normalizeText(episode.title);
+      const normalizedDescription = normalizeText(episode.description);
+      
+      return (
+        normalizedTitle.includes(normalizedQuery) ||
+        normalizedDescription.includes(normalizedQuery)
+      );
+    });
   }, [podcastFeed, searchQuery]);
 
   const visibleEpisodes = useMemo(() => {
