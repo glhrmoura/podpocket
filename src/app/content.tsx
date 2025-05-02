@@ -60,7 +60,6 @@ export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-      
       <main className="flex-grow container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Últimos Episódios</h1>
@@ -77,7 +76,7 @@ export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
             {visibleEpisodes.map((episode, index) => (
               <EpisodeCard
-                key={index}
+                key={episode.id}
                 episode={episode}
                 index={index + 1}
                 onClick={() => setSelectedEpisode(episode)}

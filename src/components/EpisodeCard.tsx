@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, memo } from 'react';
 
 import { Play, Pause, Headphones } from 'lucide-react';
 
@@ -12,17 +12,16 @@ import { formatPubDate } from '@/utils/format';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ImageWithFallback } from '@/components/ui/image';
 
 interface EpisodeCardProps {
   episode: Episode;
-  index?: number;
+  index: number;
   onClick: () => void;
 }
 
-export function EpisodeCard({ episode, index, onClick }: EpisodeCardProps) {
-  const [imageError, setImageError] = useState(false);
+export const EpisodeCard = memo(function EpisodeCard({ episode, index, onClick }: EpisodeCardProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
-
   const isCurrentEpisode = currentEpisode?.id === episode.id;
 
   return (
@@ -30,18 +29,13 @@ export function EpisodeCard({ episode, index, onClick }: EpisodeCardProps) {
       <CardContent className="p-0">
         <div className="flex flex-col h-full">
           <div className="relative aspect-square">
-            {imageError ? (
-              <div className="w-full h-full bg-muted flex items-center justify-center">
-                <Headphones className="h-12 w-12 text-muted-foreground" />
-              </div>
-            ) : (
-              <img
-                src={episode.imageUrl}
-                alt={episode.title}
-                className="w-full h-full object-cover"
-                onError={() => setImageError(true)}
-              />
-            )}
+            <ImageWithFallback
+              fill
+              src={episode.imageUrl}
+              alt={episode.title}
+              className="object-cover"
+              fallbackSize={48}
+            />
             <div className="absolute inset-0 bg-black/20 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
               <Button
                 size="icon"
@@ -83,4 +77,4 @@ export function EpisodeCard({ episode, index, onClick }: EpisodeCardProps) {
       </CardContent>
     </Card>
   );
-}
+});

@@ -1,14 +1,10 @@
 'use client';
 
-import Image from 'next/image';
-import { useState } from 'react';
-import { Minimize2, Play, Pause, Rewind, FastForward, Volume2, VolumeX, X, Headphones } from 'lucide-react';
-
+import { Minimize2, Play, Pause, Rewind, FastForward, Volume2, VolumeX, X } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
-
 import { Slider } from './ui/slider';
 import { Button } from './ui/button';
-
+import { ImageWithFallback } from './ui/image';
 import { formatTime } from '@/utils/format';
 
 interface PlayerMaximizedProps {
@@ -31,8 +27,6 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
     close
   } = usePlayer();
 
-  const [imageError, setImageError] = useState(false);
-
   if (!currentEpisode) {
     return null;
   }
@@ -42,19 +36,13 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="max-w-4xl w-full flex flex-col items-center gap-8">
           <div className="w-full aspect-square max-w-md relative">
-            {imageError ? (
-              <div className="w-full h-full bg-muted flex items-center justify-center rounded-lg">
-                <Headphones className="h-24 w-24 text-muted-foreground" />
-              </div>
-            ) : (
-              <Image
-                src={currentEpisode.imageUrl}
-                alt={currentEpisode.title}
-                fill
-                className="object-cover rounded-lg"
-                onError={() => setImageError(true)}
-              />
-            )}
+            <ImageWithFallback
+              src={currentEpisode.imageUrl}
+              alt={currentEpisode.title}
+              fill
+              className="object-cover rounded-lg"
+              fallbackClassName="rounded-lg"
+            />
           </div>
 
           <div className="w-full flex flex-col items-center gap-4">

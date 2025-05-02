@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import Image from 'next/image';
 import { Play, Pause, ChevronDown, ChevronUp, X, Headphones } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { Episode } from '@/types/episode';
 import { formatPubDate } from '@/utils/format';
 import { Button } from '@/components/ui/button';
+import { ImageWithFallback } from '@/components/ui/image';
 
 interface EpisodeModalProps {
   episode: Episode | null;
@@ -90,11 +90,12 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
                       <Headphones className="h-24 w-24 text-muted-foreground" />
                     </div>
                   ) : (
-                    <Image
+                    <ImageWithFallback
                       src={episode.imageUrl}
                       alt={episode.title}
                       fill
                       className="object-cover rounded-lg"
+                      fallbackClassName="rounded-lg"
                       onError={() => setImageError(true)}
                     />
                   )}

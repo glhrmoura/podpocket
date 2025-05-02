@@ -123,16 +123,9 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
           if (episode) {
             setCurrentEpisode(episode);
             setCurrentTime(savedTime);
-            setIsPlaying(wasPlaying);
-            
+
             audio.src = episode.audioUrl;
             audio.currentTime = savedTime;
-            if (wasPlaying) {
-              audio.play().catch((error) => {
-                console.error('Error playing audio from saved state:', error);
-                setIsPlaying(false);
-              });
-            }
           }
         }
       } catch (error) {
