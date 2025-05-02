@@ -4,7 +4,13 @@ const nextConfig = {
   reactStrictMode: true,
   cacheHandler: import.meta.resolve('./cache-handler.js').replace('file://', ''),
   images: {
-    domains: ['uploads.jovemnerd.com.br'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'uploads.jovemnerd.com.br',
+        pathname: '/**',
+      },
+    ],
   },
 };
 
