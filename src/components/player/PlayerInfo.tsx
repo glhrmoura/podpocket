@@ -12,9 +12,9 @@ export function PlayerInfo({ episode }: PlayerInfoProps) {
     <div className="flex items-center space-x-3 flex-1 min-w-0">
       <div className="relative h-12 w-12 flex-shrink-0">
         <ImageWithFallback
+          fill
           src={episode.imageUrl}
           alt={episode.title}
-          fill
           className="rounded-md object-cover"
           fallbackSize={24}
         />

@@ -5,11 +5,6 @@ import { useState, useEffect } from 'react';
 import {
   Volume2,
   VolumeX,
-  FastForward,
-  Rewind,
-  X,
-  Play,
-  Pause
 } from 'lucide-react';
 
 import { usePlayer } from '@/contexts/PlayerContext';
@@ -20,9 +15,6 @@ import { PlayerProgress } from './player/PlayerProgress';
 import { PlayerControls } from './player/PlayerControls';
 
 import { PlayerMaximized } from './PlayerMaximized';
-import { Slider } from './ui/slider';
-import { Button } from './ui/button';
-import { formatTime } from '@/utils/format';
 
 export function Player() {
   const {
@@ -44,19 +36,6 @@ export function Player() {
   const [isMaximized, setIsMaximized] = useState(false);
   const [duration, setDuration] = useState(initialDuration);
   const [currentTime, setCurrentTime] = useState(initialCurrentTime);
-
-  const formatTime = (time: number) => {
-    const hours = Math.floor(time / 3600);
-    const minutes = Math.floor((time % 3600) / 60);
-    const seconds = Math.floor(time % 60);
-
-    if (hours > 0) {
-      return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-    }
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-  };
-
-  const VolumeIcon = isMuted ? VolumeX : Volume2;
 
   const handleVolumeClick = () => {
     if (isMuted) {

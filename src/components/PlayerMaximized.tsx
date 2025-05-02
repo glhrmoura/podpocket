@@ -41,14 +41,12 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
               alt={currentEpisode.title}
               fill
               className="object-cover rounded-lg"
-              fallbackClassName="rounded-lg"
+              fallbackSize={90}
             />
           </div>
-
           <div className="w-full flex flex-col items-center gap-4">
             <h2 className="text-2xl font-bold text-center">{currentEpisode.title}</h2>
           </div>
-
           <div className="w-full max-w-2xl">
             <Slider
               value={[currentTime]}

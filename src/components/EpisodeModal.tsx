@@ -20,7 +20,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   const [imageError, setImageError] = useState(false);
 
   const descriptionContent = useMemo(() => (
-    <div 
+    <div
       className={`text-muted-foreground transition-all duration-300 break-words ${isExpanded ? '' : 'line-clamp-3'}`}
       dangerouslySetInnerHTML={{ __html: episode?.description || '' }}
     />
@@ -43,11 +43,11 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
       document.body.style.overflow = 'unset';
     };
   }, [isOpen, onClose]);
-  
+
   if (!episode || !isOpen) return null;
-  
+
   const isCurrentEpisode = currentEpisode?.id === episode.id;
-  
+
   const handlePlayPause = () => {
     if (isCurrentEpisode && isPlaying) {
       pause();
@@ -61,9 +61,9 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
       onClose();
     }
   };
-  
+
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 bg-black/80"
       onClick={handleOverlayClick}
     >
@@ -85,20 +85,13 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
             <div className="flex flex-col md:flex-row gap-8 p-6">
               <div className="w-full md:w-1/3 flex-shrink-0">
                 <div className="relative aspect-square">
-                  {imageError ? (
-                    <div className="w-full h-full bg-muted flex items-center justify-center rounded-lg">
-                      <Headphones className="h-24 w-24 text-muted-foreground" />
-                    </div>
-                  ) : (
-                    <ImageWithFallback
-                      src={episode.imageUrl}
-                      alt={episode.title}
-                      fill
-                      className="object-cover rounded-lg"
-                      fallbackClassName="rounded-lg"
-                      onError={() => setImageError(true)}
-                    />
-                  )}
+                  <ImageWithFallback
+                    fill
+                    src={episode.imageUrl}
+                    alt={episode.title}
+                    className="object-cover rounded-lg"
+                    fallbackSize={64}
+                  />
                 </div>
               </div>
               <div className="flex-1 min-w-0">

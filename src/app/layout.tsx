@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 
 import { ThemeProvider } from '@/contexts/ThemeContext';
+
+import { Providers } from '@/providers';
+
 import { getPodFeed } from '@/services/podcast';
 
 import '@/styles/globals.css';
 
 import { Player } from '@/components/Player';
-import { Providers } from '@/components/providers';
 
 export const metadata: Metadata = {
   title: 'PodPocket - Seu player de podcasts favorito',

@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, memo } from 'react';
+import { memo } from 'react';
 
-import { Play, Pause, Headphones } from 'lucide-react';
+import { Play, Pause } from 'lucide-react';
 
 import { usePlayer } from '@/contexts/PlayerContext';
 
@@ -34,7 +34,7 @@ export const EpisodeCard = memo(function EpisodeCard({ episode, index, onClick }
               src={episode.imageUrl}
               alt={episode.title}
               className="object-cover"
-              fallbackSize={48}
+              fallbackSize={80}
             />
             <div className="absolute inset-0 bg-black/20 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
               <Button
