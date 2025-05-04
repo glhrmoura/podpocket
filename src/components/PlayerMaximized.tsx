@@ -45,7 +45,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
   const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
   return (
-    <div className="fixed inset-0 bg-background z-50 flex flex-col max-h-dvh overflow-hidden">
+    <div className="fixed top-0 inset-0 bg-background z-50 flex flex-col max-h-[100dvh]">
       <div className="flex justify-between p-4">
         <div className="flex gap-2">
           <Button
@@ -115,7 +115,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
             />
           </div>
           <div className="w-full flex flex-col items-center gap-4">
-            <h2 className="text-2xl font-bold text-center">{currentEpisode.title}</h2>
+            <h2 className="text-2xl font-bold text-center truncate w-full max-w-2xl">{currentEpisode.title}</h2>
           </div>
           <div className="w-full max-w-2xl">
             <Slider
