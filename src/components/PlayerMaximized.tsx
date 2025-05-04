@@ -12,6 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useEffect } from 'react';
 
 interface PlayerMaximizedProps {
   onMinimize?: () => void;
@@ -42,7 +43,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
   const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
   return (
-    <div className="fixed inset-0 bg-background z-50 flex flex-col">
+    <div className="fixed inset-0 bg-background z-50 flex flex-col h-screen">
       <div className="flex justify-between p-4">
         <div className="flex gap-2">
           <Button
@@ -102,7 +103,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
       </div>
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="max-w-4xl w-full flex flex-col items-center gap-8">
-          <div className="w-full aspect-square max-w-md relative">
+          <div className="w-full aspect-square max-w-xs relative">
             <ImageWithFallback
               src={currentEpisode.imageUrl}
               alt={currentEpisode.title}
