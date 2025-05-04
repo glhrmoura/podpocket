@@ -45,7 +45,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
   const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
   return (
-    <div className="fixed top-0 inset-0 bg-background z-50 flex flex-col max-h-[100dvh]">
+    <div className="fixed top-0 inset-0 bg-background z-50 flex flex-col max-h-dvh">
       <div className="flex justify-between p-4">
         <div className="flex gap-2">
           <Button
