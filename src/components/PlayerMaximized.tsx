@@ -33,6 +33,26 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
 
   return (
     <div className="fixed inset-0 bg-background z-50 flex flex-col">
+      <div className="flex justify-end p-4">
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onMinimize}
+            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+          >
+            <Minimize2 className="h-5 w-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={close}
+            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+          >
+            <X className="h-5 w-5" />
+          </Button>
+        </div>
+      </div>
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="max-w-4xl w-full flex flex-col items-center gap-8">
           <div className="w-full aspect-square max-w-md relative">
@@ -108,27 +128,6 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
               </Button>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto flex justify-end">
-        <div className="flex gap-2 fixed bottom-4 right-4 z-50">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onMinimize}
-            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
-          >
-            <Minimize2 className="h-5 w-5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={close}
-            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
-          >
-            <X className="h-5 w-5" />
-          </Button>
         </div>
       </div>
     </div>
