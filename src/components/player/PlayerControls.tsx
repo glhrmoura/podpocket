@@ -9,6 +9,7 @@ interface PlayerControlsProps {
   onToggle: () => void;
   onSkipForward: () => void;
   onSkipBackward: () => void;
+  skipSeconds: number;
 }
 
 export function PlayerControls({
@@ -16,18 +17,21 @@ export function PlayerControls({
   onToggle,
   onSkipForward,
   onSkipBackward,
+  skipSeconds,
 }: PlayerControlsProps) {
   return (
     <div className="flex items-center justify-center gap-4">
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onSkipBackward}
-        className="h-12 w-12"
-      >
-        <Rewind className="h-6 w-6" />
-      </Button>
-
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onSkipBackward}
+          className="h-12 w-12"
+        >
+          <Rewind className="h-6 w-6" />
+        </Button>
+        <span className="text-sm text-muted-foreground">{skipSeconds}s</span>
+      </div>
       <Button
         variant="default"
         size="icon"
@@ -41,14 +45,17 @@ export function PlayerControls({
         )}
       </Button>
 
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onSkipForward}
-        className="h-12 w-12"
-      >
-        <FastForward className="h-6 w-6" />
-      </Button>
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-muted-foreground">{skipSeconds}s</span>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onSkipForward}
+          className="h-12 w-12"
+        >
+          <FastForward className="h-6 w-6" />
+        </Button>
+      </div>
     </div>
   );
 } 

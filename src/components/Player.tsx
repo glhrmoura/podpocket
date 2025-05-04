@@ -86,6 +86,7 @@ export function Player() {
                 onToggle={toggle}
                 onSkipForward={skipForward}
                 onSkipBackward={skipBackward}
+                skipSeconds={15}
               />
             </>
           )}

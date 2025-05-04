@@ -96,14 +96,17 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
             </Button>
 
             <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={skipBackward}
-                className="h-12 w-12"
-              >
-                <Rewind className="h-6 w-6" />
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={skipBackward}
+                  className="h-12 w-12"
+                >
+                  <Rewind className="h-6 w-6" />
+                </Button>
+                <span className="text-sm text-muted-foreground">15s</span>
+              </div>
 
               <Button
                 variant="default"
@@ -118,14 +121,17 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
                 )}
               </Button>
 
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={skipForward}
-                className="h-12 w-12"
-              >
-                <FastForward className="h-6 w-6" />
-              </Button>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">15s</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={skipForward}
+                  className="h-12 w-12"
+                >
+                  <FastForward className="h-6 w-6" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
