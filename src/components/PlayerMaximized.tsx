@@ -1,11 +1,17 @@
 'use client';
 
-import { Minimize2, Play, Pause, Rewind, FastForward, Volume2, VolumeX, X } from 'lucide-react';
+import { Minimize2, Play, Pause, Rewind, FastForward, Volume2, VolumeX, X, ChevronDown } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { Slider } from './ui/slider';
 import { Button } from './ui/button';
 import { ImageWithFallback } from './ui/image';
 import { formatTime } from '@/utils/format';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface PlayerMaximizedProps {
   onMinimize?: () => void;
@@ -24,28 +30,57 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
     skipBackward,
     mute,
     unmute,
-    close
+    close,
+    playbackRate,
+    setPlaybackRate
   } = usePlayer();
 
   if (!currentEpisode) {
     return null;
   }
 
+  const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
   return (
     <div className="fixed inset-0 bg-background z-50 flex flex-col">
       <div className="flex justify-between p-4">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={isMuted ? unmute : mute}
-          className="h-10 w-10 bg-background/80 backdrop-blur-sm"
-        >
-          {isMuted ? (
-            <VolumeX className="h-5 w-5" />
-          ) : (
-            <Volume2 className="h-5 w-5" />
-          )}
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={isMuted ? unmute : mute}
+            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+          >
+            {isMuted ? (
+              <VolumeX className="h-5 w-5" />
+            ) : (
+              <Volume2 className="h-5 w-5" />
+            )}
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+              >
+                <span className="text-sm">{playbackRate}x</span>
+                <ChevronDown className="h-4 w-4 ml-1" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {speeds.map((speed) => (
+                <DropdownMenuItem
+                  key={speed}
+                  onClick={() => setPlaybackRate(speed)}
+                  className={playbackRate === speed ? "bg-accent" : ""}
+                >
+                  {speed}x
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
         <div className="flex gap-2">
           <Button
             variant="ghost"
