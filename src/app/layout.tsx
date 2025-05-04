@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Figtree } from 'next/font/google';
 
 import { ThemeProvider } from '@/contexts/ThemeContext';
 
@@ -9,6 +10,11 @@ import { getPodFeed } from '@/services/podcast';
 import '@/styles/globals.css';
 
 import { Player } from '@/components/Player';
+
+const figtree = Figtree({
+  subsets: ['latin'],
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'PodPocket - Seu player de podcasts favorito',
@@ -24,7 +30,7 @@ export default async function RootLayout({
 
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body>
+      <body className={figtree.className}>
         <ThemeProvider>
           <Providers episodes={episodes}>
             {children}
