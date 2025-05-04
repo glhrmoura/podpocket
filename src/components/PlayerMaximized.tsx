@@ -33,7 +33,19 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
 
   return (
     <div className="fixed inset-0 bg-background z-50 flex flex-col">
-      <div className="flex justify-end p-4">
+      <div className="flex justify-between p-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={isMuted ? unmute : mute}
+          className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+        >
+          {isMuted ? (
+            <VolumeX className="h-5 w-5" />
+          ) : (
+            <Volume2 className="h-5 w-5" />
+          )}
+        </Button>
         <div className="flex gap-2">
           <Button
             variant="ghost"
@@ -82,19 +94,6 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
           </div>
 
           <div className="relative flex items-center justify-center w-full max-w-2xl">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={isMuted ? unmute : mute}
-              className="h-12 w-12 absolute left-0"
-            >
-              {isMuted ? (
-                <VolumeX className="h-6 w-6" />
-              ) : (
-                <Volume2 className="h-6 w-6" />
-              )}
-            </Button>
-
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <Button
