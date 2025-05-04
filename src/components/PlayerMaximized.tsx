@@ -1,18 +1,20 @@
 'use client';
 
 import { Minimize2, Play, Pause, Rewind, FastForward, Volume2, VolumeX, X, ChevronDown } from 'lucide-react';
+
 import { usePlayer } from '@/contexts/PlayerContext';
-import { Slider } from './ui/slider';
-import { Button } from './ui/button';
-import { ImageWithFallback } from './ui/image';
+
 import { formatTime } from '@/utils/format';
+
+import { Slider } from '@/components/ui/slider';
+import { Button } from '@/components/ui/button';
+import { ImageWithFallback } from '@/components/ui/image';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useEffect } from 'react';
+} from '@/components/ui/dropdown-menu';
 
 interface PlayerMaximizedProps {
   onMinimize?: () => void;
