@@ -4,7 +4,7 @@
 
 ## PodPocket
 
-A modern and elegant podcast player, developed with Next.js and React. The application allows users to listen to their favorite podcasts in one place, with an intuitive interface and advanced features.
+A modern web application for podcast enthusiasts. Discover, listen, and manage your favorite podcasts in one place. With a clean interface and powerful features, PodPocket makes podcast listening more enjoyable and organized.
 
 ### Live
 
