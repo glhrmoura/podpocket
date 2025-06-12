@@ -3,6 +3,13 @@
 import React, { createContext, useContext, useState, useRef, useEffect } from 'react';
 
 import { Episode } from '@/types/episode';
+import {
+  trackPlay,
+  trackPause,
+  trackSeek,
+  trackPlaybackSpeed,
+  trackEpisodeComplete
+} from '@/services/firebase';
 
 interface PlayerContextType {
   currentEpisode: Episode | null;
@@ -77,6 +84,9 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
       setIsPlaying(false);
       setCurrentTime(0);
       localStorage.removeItem('playerState');
+      if (currentEpisode) {
+        trackEpisodeComplete(currentEpisode.title);
+      }
     };
 
     const handleError = (e: ErrorEvent) => {
@@ -201,6 +211,7 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
         .then(() => {
           console.log('Resumed playback');
           setIsPlaying(true);
+          trackPlay(episode.title);
         })
         .catch((error) => {
           console.error('Error resuming playback:', error);
@@ -221,6 +232,7 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
       .then(() => {
         console.log('Playback started successfully');
         setIsPlaying(true);
+        trackPlay(episode.title);
       })
       .catch((error) => {
         console.error('Error playing audio:', error);
@@ -229,111 +241,99 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
   };
 
   const pause = () => {
-    if (!audioRef.current) return;
+    if (!audioRef.current || !currentEpisode) return;
     const audio = audioRef.current;
     audio.pause();
     setIsPlaying(false);
+    trackPause(currentEpisode.title);
   };
 
   const toggle = () => {
-    if (!audioRef.current) return;
-    const audio = audioRef.current;
-
+    if (!currentEpisode) return;
     if (isPlaying) {
       pause();
     } else {
-      audio.play()
-        .then(() => {
-          setIsPlaying(true);
-        })
-        .catch((error) => {
-          console.error('Error playing audio:', error);
-          setIsPlaying(false);
-        });
+      play(currentEpisode);
     }
   };
 
   const seek = (time: number) => {
-    if (!audioRef.current) return;
+    if (!audioRef.current || !currentEpisode) return;
     const audio = audioRef.current;
     audio.currentTime = time;
     setCurrentTime(time);
-    if (currentEpisode) {
-      localStorage.setItem('playerState', JSON.stringify({
-        episodeId: currentEpisode.id,
-        currentTime: time,
-        isPlaying
-      }));
-    }
+    trackSeek(currentEpisode.title, time);
   };
 
   const mute = () => {
     if (!audioRef.current) return;
-    const audio = audioRef.current;
-    audio.muted = true;
+    audioRef.current.muted = true;
     setIsMuted(true);
   };
 
   const unmute = () => {
     if (!audioRef.current) return;
-    const audio = audioRef.current;
-    audio.muted = false;
+    audioRef.current.muted = false;
     setIsMuted(false);
   };
 
   const skipForward = () => {
-    if (!audioRef.current) return;
+    if (!audioRef.current || !currentEpisode) return;
     const audio = audioRef.current;
-    const newTime = Math.min(audio.currentTime + 15, audio.duration);
+    const newTime = Math.min(audio.currentTime + 10, audio.duration);
     audio.currentTime = newTime;
     setCurrentTime(newTime);
+    trackSeek(currentEpisode.title, newTime);
   };
 
   const skipBackward = () => {
-    if (!audioRef.current) return;
+    if (!audioRef.current || !currentEpisode) return;
     const audio = audioRef.current;
-    const newTime = Math.max(audio.currentTime - 15, 0);
+    const newTime = Math.max(audio.currentTime - 10, 0);
     audio.currentTime = newTime;
     setCurrentTime(newTime);
+    trackSeek(currentEpisode.title, newTime);
   };
 
   const setPlaybackRate = (rate: number) => {
-    if (!audioRef.current) return;
+    if (!audioRef.current || !currentEpisode) return;
     const audio = audioRef.current;
     audio.playbackRate = rate;
     setPlaybackRateState(rate);
+    trackPlaybackSpeed(currentEpisode.title, rate);
   };
 
   const close = () => {
-    if (!audioRef.current) return;
+    if (!audioRef.current || !currentEpisode) return;
     const audio = audioRef.current;
     audio.pause();
-    audio.src = '';
     setIsPlaying(false);
     setCurrentEpisode(null);
     setCurrentTime(0);
     localStorage.removeItem('playerState');
   };
 
+  const value = {
+    currentEpisode,
+    isPlaying,
+    duration,
+    currentTime,
+    isMuted,
+    play,
+    pause,
+    toggle,
+    seek,
+    mute,
+    unmute,
+    skipForward,
+    skipBackward,
+    playbackRate,
+    setPlaybackRate,
+    close
+  };
+
   return (
-    <PlayerContext.Provider value={{
-      currentEpisode,
-      isPlaying,
-      duration,
-      currentTime,
-      isMuted,
-      play,
-      pause,
-      toggle,
-      seek,
-      mute,
-      unmute,
-      skipForward,
-      skipBackward,
-      playbackRate,
-      setPlaybackRate,
-      close,
-    }}>
+    <PlayerContext.Provider value={value}>
       {children}
     </PlayerContext.Provider>
   );
@@ -341,10 +341,8 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
 
 export function usePlayer() {
   const context = useContext(PlayerContext);
-
   if (context === undefined) {
     throw new Error('usePlayer must be used within a PlayerProvider');
   }
-
   return context;
 }

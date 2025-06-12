@@ -1,3 +1,5 @@
+'use client';
+
 import { Episode } from '@/types/podcast';
 import { formatDuration, formatPubDate } from '@/utils/format';
 import { useState } from 'react';
