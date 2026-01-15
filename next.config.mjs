@@ -10,6 +10,11 @@ const nextConfig = {
         hostname: 'uploads.jovemnerd.com.br',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'megaphone.imgix.net',
+        pathname: '/**',
+      },
     ],
   },
 };
