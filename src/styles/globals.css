@@ -60,6 +60,10 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
+  /* Classe para elementos fixos/sticky no topo (ex: header) - evita ficar atrás da status bar no iOS PWA */
+  .safe-area-top {
+    top: env(safe-area-inset-top);
+  }
   /* Classe para elementos fixos no rodapé (ex: player) - respeitam a safe area do iOS */
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom);
