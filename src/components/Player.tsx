@@ -60,7 +60,7 @@ export function Player() {
   }
 
   return (
-    <div className="fixed bottom-0 pointer-events-auto left-0 right-0 bg-card border-t border-border px-4 py-3 z-[100] shadow-lg transition-all duration-300">
+    <div className="fixed bottom-0 pointer-events-auto left-0 right-0 bg-card border-t border-border px-4 py-3 z-[100] shadow-lg transition-all duration-300 safe-area-bottom" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
       <div className="container mx-auto !p-0">
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between space-x-3 flex-1 min-w-0 w-full">
