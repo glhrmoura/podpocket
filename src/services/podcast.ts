@@ -6,9 +6,12 @@ import { XmlItem, XmlResult, Episode } from '@/types/podcast';
 
 import { generateId } from '@/utils/id';
 
-export async function getPodFeed(): Promise<Episode[]> {
+export async function getPodFeed(options?: { fresh?: boolean }): Promise<Episode[]> {
   try {
-    const response = await fetch(process.env.PODCAST_FEED_URL as string);
+    const response = await fetch(
+      process.env.PODCAST_FEED_URL as string,
+      options?.fresh ? { cache: 'no-store' } : {}
+    );
     
     if (!response.ok) {
       throw new Error(`Failed to fetch podcast feed: ${response.status} ${response.statusText}`);
