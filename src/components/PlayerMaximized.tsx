@@ -111,7 +111,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
         </div>
       </div>
       <div
-        className="flex-1 flex items-center justify-center p-8 overflow-y-auto"
+        className="flex-1 flex items-center justify-center p-8"
         style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
       >
         <div className="max-w-4xl w-full flex flex-col items-center gap-8">
