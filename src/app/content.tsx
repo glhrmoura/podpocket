@@ -1,10 +1,13 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { Loader2 } from 'lucide-react';
 
 import { Episode } from '@/types/episode';
 import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
+import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
+import { getPodFeed } from '@/services/podcast';
 
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
@@ -14,16 +17,32 @@ const ITEMS_PER_PAGE = 10;
 
 export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
   const { resetMeta } = useMeta();
+  const [episodes, setEpisodes] = useState(podcastFeed);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
   const [page, setPage] = useState(1);
 
+  useEffect(() => {
+    setEpisodes(podcastFeed);
+  }, [podcastFeed]);
+
+  const handleRefresh = useCallback(async () => {
+    const feed = await getPodFeed({ fresh: true });
+    setEpisodes(feed);
+    setPage(1);
+  }, []);
+
+  const { pullDistance, isRefreshing, isReady } = usePullToRefresh({
+    onRefresh: handleRefresh,
+    enabled: !selectedEpisode,
+  });
+
   const filteredEpisodes = useMemo(() => {
-    if (!podcastFeed) return [];
-    if (!searchQuery) return podcastFeed;
+    if (!episodes) return [];
+    if (!searchQuery) return episodes;
     
     const normalizedQuery = normalizeText(searchQuery);
-    return podcastFeed.filter((episode: Episode) => {
+    return episodes.filter((episode: Episode) => {
       const normalizedTitle = normalizeText(episode.title);
       const normalizedDescription = normalizeText(episode.description);
       
@@ -32,7 +51,7 @@ export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
         normalizedDescription.includes(normalizedQuery)
       );
     });
-  }, [podcastFeed, searchQuery]);
+  }, [episodes, searchQuery]);
 
   const visibleEpisodes = useMemo(() => {
     const end = page * ITEMS_PER_PAGE;
@@ -66,7 +85,22 @@ export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
   return (
     <div className="min-h-dvh bg-background">
       <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-      <main className="page-main">
+      <main
+        className="page-main transition-transform duration-200 md:transition-none"
+        style={{ transform: pullDistance > 0 || isRefreshing ? `translateY(${pullDistance}px)` : undefined }}
+      >
+        <div
+          className="md:hidden flex items-center justify-center text-base text-muted-foreground overflow-hidden py-2"
+          style={{ height: pullDistance > 0 || isRefreshing ? Math.max(pullDistance, isRefreshing ? 64 : 0) : 0 }}
+        >
+          {isRefreshing ? (
+            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          ) : isReady ? (
+            <span>Solte para atualizar</span>
+          ) : pullDistance > 0 ? (
+            <span>Puxe para atualizar</span>
+          ) : null}
+        </div>
         <div className="page-heading">
           <h1 className="page-heading-title">Últimos Episódios</h1>
           <p className="page-heading-description">
