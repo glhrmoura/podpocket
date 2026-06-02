@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 
 import { Episode } from '@/types/episode';
 import { normalizeText } from '@/utils/text';
+import { useMeta } from '@/contexts/PageMetaContext';
 
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
@@ -12,6 +13,7 @@ import { EpisodeModal } from '@/components/EpisodeModal';
 const ITEMS_PER_PAGE = 10;
 
 export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
+  const { resetMeta } = useMeta();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
   const [page, setPage] = useState(1);
@@ -54,16 +56,20 @@ export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
   }, [visibleEpisodes.length, filteredEpisodes.length]);
 
   useEffect(() => {
+    resetMeta();
+  }, [resetMeta]);
+
+  useEffect(() => {
     setPage(1);
   }, [searchQuery]);
   
   return (
     <div className="min-h-dvh bg-background">
       <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-      <main className="container mx-auto px-4 pb-8 pt-[calc(9rem+env(safe-area-inset-top))]">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Últimos Episódios</h1>
-          <p className="text-muted-foreground">
+      <main className="page-main">
+        <div className="page-heading">
+          <h1 className="page-heading-title">Últimos Episódios</h1>
+          <p className="page-heading-description">
             Ouça os episódios mais recentes no PodPocket
           </p>
         </div>
