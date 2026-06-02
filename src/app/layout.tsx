@@ -70,13 +70,15 @@ export default async function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body className={figtree.className}>
-        <ThemeProvider>
-          <Providers episodes={episodes}>
-            <PageViewTracker />
-            {children}
-            <Player />
-          </Providers>
-        </ThemeProvider>
+        <div id="root">
+          <ThemeProvider>
+            <Providers episodes={episodes}>
+              <PageViewTracker />
+              {children}
+              <Player />
+            </Providers>
+          </ThemeProvider>
+        </div>
       </body>
     </html>
   );

@@ -58,9 +58,9 @@ export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
   }, [searchQuery]);
   
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-dvh bg-background">
       <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-      <main className="flex-grow container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 pt-24 pb-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Últimos Episódios</h1>
           <p className="text-muted-foreground">
