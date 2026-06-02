@@ -49,22 +49,20 @@
 @layer base {
   * {
     @apply border-border;
-    /* Evita o bounce/rubber band no final do scroll no iOS */
     overscroll-behavior: none;
   }
   body {
     @apply bg-background text-foreground;
-    /* Safe area: evita que o conteúdo fique coberto pela status bar e home indicator no iPhone (PWA iOS) */
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
-  /* Classe para elementos fixos/sticky no topo (ex: header) - evita ficar atrás da status bar no iOS PWA */
-  .safe-area-top {
-    top: env(safe-area-inset-top);
+  #root {
+    min-height: 100vh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
   }
-  /* Classe para elementos fixos no rodapé (ex: player) - respeitam a safe area do iOS */
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom);
   }
