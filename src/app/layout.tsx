@@ -10,6 +10,8 @@ import '@/styles/globals.css';
 
 import { Player } from '@/components/Player';
 
+import packageJson from '../../package.json';
+
 const figtree = Figtree({
   subsets: ['latin'],
   display: 'swap',
@@ -76,6 +78,9 @@ export default async function RootLayout({
               <PageViewTracker />
               {children}
               <Player />
+              <span className="fixed bottom-2 right-2 z-[1] text-[10px] text-muted-foreground/25 pointer-events-none select-none">
+                v{packageJson.version}
+              </span>
             </Providers>
           </ThemeProvider>
         </div>
