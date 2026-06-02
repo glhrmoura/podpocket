@@ -14,7 +14,10 @@ interface HeaderProps {
 export function Header({ searchQuery = '', setSearchQuery }: HeaderProps) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
-      <div className="container mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div
+        className="container mx-auto px-4 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+        style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}
+      >
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center">
             <svg className="h-6 w-6 text-primary mr-2" width="370" height="370" viewBox="0 0 370 370" fill="none" xmlns="http://www.w3.org/2000/svg">
