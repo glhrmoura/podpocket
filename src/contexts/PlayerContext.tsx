@@ -10,6 +10,7 @@ import {
   trackPlaybackSpeed,
   trackEpisodeComplete
 } from '@/services/firebase';
+import { upsertPlaybackEntry } from '@/utils/playbackHistory';
 
 interface PlayerContextType {
   currentEpisode: Episode | null;
@@ -17,7 +18,7 @@ interface PlayerContextType {
   duration: number;
   currentTime: number;
   isMuted: boolean;
-  play: (episode: Episode) => void;
+  play: (episode: Episode, startTime?: number) => void;
   pause: () => void;
   toggle: () => void;
   seek: (time: number) => void;
@@ -47,6 +48,7 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hasUserInteracted = useRef(false);
   const intervalRef = useRef<NodeJS.Timeout>();
+  const lastHistorySaveRef = useRef(0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -176,6 +178,14 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
               currentTime: newTime,
               isPlaying
             }));
+            const now = Date.now();
+            if (now - lastHistorySaveRef.current >= 5000) {
+              lastHistorySaveRef.current = now;
+              upsertPlaybackEntry(
+                { ...currentEpisode, duration: audioRef.current?.duration || currentEpisode.duration },
+                newTime
+              );
+            }
           }
         }
       }, 100);
@@ -190,28 +200,33 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
     };
   }, [isPlaying, currentEpisode]);
 
-  const play = (episode: Episode) => {
+  const play = (episode: Episode, startTime?: number) => {
     if (!audioRef.current) {
       console.error('Audio element not initialized');
       return;
     }
 
     const audio = audioRef.current;
+    const resumeTime = startTime ?? 0;
     console.log('Playing episode:', episode.title);
     console.log('Audio URL:', episode.audioUrl);
 
-    localStorage.setItem('playerState', JSON.stringify({
-      episodeId: episode.id,
-      currentTime: 0,
-      isPlaying: true
-    }));
-
     if (currentEpisode?.id === episode.id) {
+      if (startTime !== undefined) {
+        audio.currentTime = startTime;
+        setCurrentTime(startTime);
+      }
+      localStorage.setItem('playerState', JSON.stringify({
+        episodeId: episode.id,
+        currentTime: audio.currentTime,
+        isPlaying: true
+      }));
       audio.play()
         .then(() => {
           console.log('Resumed playback');
           setIsPlaying(true);
           trackPlay(episode.title);
+          upsertPlaybackEntry(episode, audio.currentTime);
         })
         .catch((error) => {
           console.error('Error resuming playback:', error);
@@ -220,10 +235,17 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
       return;
     }
 
+    localStorage.setItem('playerState', JSON.stringify({
+      episodeId: episode.id,
+      currentTime: resumeTime,
+      isPlaying: true
+    }));
+    upsertPlaybackEntry(episode, resumeTime);
+
     setCurrentEpisode(episode);
-    setCurrentTime(0);
+    setCurrentTime(resumeTime);
     audio.src = episode.audioUrl;
-    audio.currentTime = 0;
+    audio.currentTime = resumeTime;
     audio.load();
     audio.playbackRate = playbackRate;
     audio.muted = isMuted;
@@ -246,6 +268,10 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
     audio.pause();
     setIsPlaying(false);
     trackPause(currentEpisode.title);
+    upsertPlaybackEntry(
+      { ...currentEpisode, duration: audio.duration || currentEpisode.duration },
+      audio.currentTime
+    );
   };
 
   const toggle = () => {
@@ -263,6 +289,10 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
     audio.currentTime = time;
     setCurrentTime(time);
     trackSeek(currentEpisode.title, time);
+    upsertPlaybackEntry(
+      { ...currentEpisode, duration: audio.duration || currentEpisode.duration },
+      time
+    );
   };
 
   const mute = () => {
