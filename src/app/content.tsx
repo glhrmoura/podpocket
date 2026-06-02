@@ -60,7 +60,7 @@ export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
   return (
     <div className="min-h-dvh bg-background">
       <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-      <main className="container mx-auto px-4 pb-8 pt-[calc(8rem+env(safe-area-inset-top))] md:pt-[calc(6rem+env(safe-area-inset-top))]">
+      <main className="container mx-auto px-4 pb-8 pt-[calc(9rem+env(safe-area-inset-top))]">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Últimos Episódios</h1>
           <p className="text-muted-foreground">
