@@ -45,8 +45,15 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
   const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
   return (
-    <div className="fixed top-0 inset-0 bg-background z-50 flex flex-col max-h-dvh">
-      <div className="flex justify-between p-4">
+    <div className="fixed inset-0 bg-background z-[100] flex flex-col max-h-dvh">
+      <div
+        className="flex justify-between px-4 pb-4 shrink-0"
+        style={{
+          paddingTop: 'calc(1rem + env(safe-area-inset-top))',
+          paddingLeft: 'calc(1rem + env(safe-area-inset-left))',
+          paddingRight: 'calc(1rem + env(safe-area-inset-right))',
+        }}
+      >
         <div className="flex gap-2">
           <Button
             variant="ghost"
@@ -103,7 +110,10 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
           </Button>
         </div>
       </div>
-      <div className="flex-1 flex items-center justify-center p-8">
+      <div
+        className="flex-1 flex items-center justify-center p-8 overflow-y-auto"
+        style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
+      >
         <div className="max-w-4xl w-full flex flex-col items-center gap-8">
           <div className="w-full aspect-square max-w-xs relative">
             <ImageWithFallback
