@@ -4,6 +4,7 @@ import { ThemeProvider } from 'next-themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { PlayerProvider } from '@/contexts/PlayerContext';
+import { PageMetaProvider } from '@/contexts/PageMetaContext';
 
 import { Episode } from '@/types/episode';
 
@@ -23,7 +24,9 @@ export function Providers({ children, episodes }: ProvidersProps) {
         disableTransitionOnChange
       >
         <PlayerProvider episodes={episodes}>
-          {children}
+          <PageMetaProvider>
+            {children}
+          </PageMetaProvider>
         </PlayerProvider>
       </ThemeProvider>
     </QueryClientProvider>
