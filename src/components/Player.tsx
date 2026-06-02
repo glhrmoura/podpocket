@@ -53,6 +53,16 @@ export function Player() {
     setDuration(initialDuration);
   }, [initialDuration]);
 
+  useEffect(() => {
+    if (!isMaximized) return;
+
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMaximized]);
+
   if (!currentEpisode) return null;
 
   if (isMaximized) {
