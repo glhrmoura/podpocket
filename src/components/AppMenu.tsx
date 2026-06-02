@@ -32,10 +32,23 @@ export function AppMenu() {
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="flex flex-col gap-0 p-0 w-[280px] sm:max-w-[280px]">
-        <SheetHeader className="px-6 pt-6 pb-4 border-b border-border text-left">
+        <SheetHeader
+          className="px-6 pb-4 border-b border-border text-left"
+          style={{
+            paddingTop: 'calc(1.5rem + env(safe-area-inset-top))',
+            paddingLeft: 'calc(1.5rem + env(safe-area-inset-left))',
+            paddingRight: 'calc(1.5rem + env(safe-area-inset-right))',
+          }}
+        >
           <SheetTitle className="text-primary">PodPocket</SheetTitle>
         </SheetHeader>
-        <nav className="flex-1 px-4 py-4 space-y-1">
+        <nav
+          className="flex-1 px-4 py-4 space-y-1"
+          style={{
+            paddingLeft: 'calc(1rem + env(safe-area-inset-left))',
+            paddingRight: 'calc(1rem + env(safe-area-inset-right))',
+          }}
+        >
           {menuItems.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
@@ -52,7 +65,14 @@ export function AppMenu() {
             </Link>
           ))}
         </nav>
-        <div className="mt-auto border-t border-border px-6 py-5 space-y-4">
+        <div
+          className="mt-auto border-t border-border px-6 py-5 space-y-4"
+          style={{
+            paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))',
+            paddingLeft: 'calc(1.5rem + env(safe-area-inset-left))',
+            paddingRight: 'calc(1.5rem + env(safe-area-inset-right))',
+          }}
+        >
           <div>
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
               Desenvolvedor
