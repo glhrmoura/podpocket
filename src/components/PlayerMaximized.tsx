@@ -71,14 +71,13 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
-                className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+                className="h-10 px-3 bg-background/80 backdrop-blur-sm"
               >
                 <span className="text-sm">{playbackRate}x</span>
                 <ChevronDown className="h-4 w-4 ml-1" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
+            <DropdownMenuContent align="start" className="z-[110]">
               {speeds.map((speed) => (
                 <DropdownMenuItem
                   key={speed}
