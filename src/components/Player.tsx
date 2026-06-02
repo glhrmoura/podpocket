@@ -54,14 +54,26 @@ export function Player() {
   }, [initialDuration]);
 
   useEffect(() => {
-    if (!isMaximized) return;
+    if (!currentEpisode) {
+      setIsMaximized(false);
+      setIsMinimized(false);
+    }
+  }, [currentEpisode]);
+
+  useEffect(() => {
+    const shouldLockScroll = isMaximized && !!currentEpisode;
+
+    if (!shouldLockScroll) {
+      document.body.style.overflow = 'unset';
+      return;
+    }
 
     document.body.style.overflow = 'hidden';
 
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [isMaximized]);
+  }, [isMaximized, currentEpisode]);
 
   if (!currentEpisode) return null;
 
