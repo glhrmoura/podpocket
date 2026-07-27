@@ -239,7 +239,7 @@ function PodcastEpisodesHeading({
   return (
     <div className="page-heading">
       {loading ? (
-        <Skeleton className="mb-3 h-4 w-28 rounded-md bg-primary/20" />
+        <Skeleton className="mb-3 h-4 w-28 rounded-md bg-muted/40" />
       ) : (
         <p className="mb-3 text-sm font-medium text-primary">
           {count} episódio{count === 1 ? '' : 's'}

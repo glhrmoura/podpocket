@@ -4,24 +4,31 @@ interface EpisodeGridSkeletonProps {
   count?: number;
 }
 
+const bone = 'rounded-md bg-muted/40';
+
 export function EpisodeGridSkeleton({ count = 8 }: EpisodeGridSkeletonProps) {
   return (
     <div className="catalog-grid" aria-hidden>
       {Array.from({ length: count }, (_, index) => (
         <div
           key={index}
-          className="overflow-hidden rounded-3xl border border-border/40 bg-card/50"
+          className="flex h-full flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/80 shadow-sm"
         >
-          <Skeleton className="aspect-square rounded-none bg-muted/50" />
-          <div className="space-y-3 p-4">
-            <Skeleton className="h-3 w-20 rounded-md bg-muted/45" />
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-[90%] rounded-md bg-muted/50" />
-              <Skeleton className="h-4 w-[62%] rounded-md bg-muted/40" />
+          <div className="relative aspect-square overflow-hidden bg-muted/40">
+            <Skeleton className={`absolute inset-0 rounded-none ${bone}`} />
+          </div>
+          <div className="flex flex-grow flex-col p-4">
+            <div className="mb-2 h-3">
+              <Skeleton className={`h-3 w-24 ${bone}`} />
             </div>
-            <div className="space-y-2 pt-1">
-              <Skeleton className="h-3 w-full rounded-md bg-muted/35" />
-              <Skeleton className="h-3 w-[85%] rounded-md bg-muted/30" />
+            <div className="mb-2 flex min-h-[2.75rem] flex-col justify-start gap-2">
+              <Skeleton className={`h-4 w-full ${bone}`} />
+              <Skeleton className={`h-4 w-[78%] ${bone}`} />
+            </div>
+            <div className="flex min-h-[4.25rem] flex-col justify-start gap-2">
+              <Skeleton className={`h-3.5 w-full ${bone}`} />
+              <Skeleton className={`h-3.5 w-full ${bone}`} />
+              <Skeleton className={`h-3.5 w-[70%] ${bone}`} />
             </div>
           </div>
         </div>
