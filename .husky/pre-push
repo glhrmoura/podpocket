@@ -1,14 +1,1 @@
 #!/usr/bin/env sh
-
-yarn pre-push || exit 1
-
-remote="${1:-origin}"
-
-if ! HUSKY=0 git push "$remote" HEAD; then
-  exit 1
-fi
-
-echo "✅ Push complete, including version bump."
-
-kill -PIPE "$PPID" 2>/dev/null || kill -TERM "$PPID" 2>/dev/null || true
-exit 0

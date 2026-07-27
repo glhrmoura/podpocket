@@ -25,8 +25,6 @@ try {
     execSync('git add package-lock.json');
   }
   execSync(`git commit -m "chore: bump version to ${newVersion}"`);
-
-  console.log(`🚀 Version ${newVersion} committed; including it in this push`);
 } catch (error) {
   console.error('❌ Error updating version:', error.message);
   process.exit(1);
