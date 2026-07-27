@@ -36,6 +36,7 @@ export function Header({ searchQuery = '', setSearchQuery }: HeaderProps) {
   const router = useRouter();
   const { title } = useMeta();
   const isSubpage = Boolean(title);
+  const hasSearch = Boolean(setSearchQuery);
 
   const handleBack = () => {
     if (typeof window !== 'undefined' && window.history.length > 1) {
@@ -45,28 +46,43 @@ export function Header({ searchQuery = '', setSearchQuery }: HeaderProps) {
     }
   };
 
+  const searchField = (
+    <div className="relative w-full md:w-80">
+      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <Input
+        placeholder="Buscar episódios..."
+        className="pl-10"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery?.(e.target.value)}
+      />
+    </div>
+  );
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
       <div
-        className="container mx-auto px-4 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+        className="container mx-auto px-4 pb-4"
         style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}
       >
         {isSubpage && (
-          <div className="md:hidden grid grid-cols-[2.5rem_1fr_auto] items-center w-full gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleBack}
-              aria-label="Voltar"
-              className="shrink-0"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <h1 className="text-lg font-semibold text-center truncate px-2">{title}</h1>
-            <div className="flex items-center gap-1 shrink-0">
-              <ThemeToggle />
-              <AppMenu />
+          <div className="md:hidden flex flex-col gap-4 w-full">
+            <div className="grid grid-cols-[2.5rem_1fr_auto] items-center w-full gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleBack}
+                aria-label="Voltar"
+                className="shrink-0"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <h1 className="text-lg font-semibold text-center truncate px-2">{title}</h1>
+              <div className="flex items-center gap-1 shrink-0">
+                <ThemeToggle />
+                <AppMenu />
+              </div>
             </div>
+            {hasSearch && searchField}
           </div>
         )}
         <div
@@ -82,18 +98,13 @@ export function Header({ searchQuery = '', setSearchQuery }: HeaderProps) {
               <AppMenu />
             </div>
           </div>
-          <div className="flex items-center gap-4 w-full md:w-auto">
-            {setSearchQuery && (
-              <div className="relative w-full md:w-80">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Buscar episódios..."
-                  className="pl-10"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
+          <div
+            className={cn(
+              'items-center gap-4 w-full md:w-auto',
+              hasSearch ? 'flex' : 'hidden md:flex'
             )}
+          >
+            {hasSearch && searchField}
             <div className="hidden md:flex items-center gap-1">
               <ThemeToggle />
               <AppMenu />
