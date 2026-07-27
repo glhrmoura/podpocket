@@ -12,7 +12,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "pre-push": "node scripts/up-version.js",
+    "deploy": "node scripts/deploy.js",
     "prepare": "husky"
   },
   "dependencies": {
