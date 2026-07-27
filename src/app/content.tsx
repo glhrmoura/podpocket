@@ -36,7 +36,7 @@ export function Content() {
   }, [searchQuery]);
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="page-shell">
       <Header
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -44,20 +44,24 @@ export function Content() {
       />
       <main className="page-main">
         <div className="page-heading">
+          <p className="text-sm font-medium text-primary mb-3">
+            {filteredPodcasts.length} podcast
+            {filteredPodcasts.length === 1 ? '' : 's'}
+          </p>
           <h1 className="page-heading-title">Escolha um podcast</h1>
           <p className="page-heading-description">
-            Selecione o feed que deseja ouvir no PodPocket
+            Explore feeds e continue ouvindo no PodPocket
           </p>
         </div>
         {filteredPodcasts.length === 0 ? (
-          <div className="text-center py-20">
-            <h2 className="text-xl font-bold">Nenhum podcast encontrado</h2>
-            <p className="text-muted-foreground mt-2">
+          <div className="page-empty">
+            <h2 className="page-empty-title">Nenhum podcast encontrado</h2>
+            <p className="page-empty-description">
               Tente uma busca diferente.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="catalog-grid">
             {filteredPodcasts.map((podcast) => (
               <PodcastCard key={podcast.id} podcast={podcast} />
             ))}
