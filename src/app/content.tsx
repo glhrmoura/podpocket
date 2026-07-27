@@ -1,137 +1,36 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
 
-import { Episode } from '@/types/episode';
-import { normalizeText } from '@/utils/text';
+import { PODCASTS } from '@/constants/podcasts';
 import { useMeta } from '@/contexts/PageMetaContext';
-import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
-import { getPodFeed } from '@/services/podcast';
 
 import { Header } from '@/components/Header';
-import { EpisodeCard } from '@/components/EpisodeCard';
-import { EpisodeModal } from '@/components/EpisodeModal';
+import { PodcastCard } from '@/components/PodcastCard';
 
-const ITEMS_PER_PAGE = 10;
-
-export function Content({ podcastFeed = [] }: { podcastFeed: Episode[] }) {
+export function Content() {
   const { resetMeta } = useMeta();
-  const [episodes, setEpisodes] = useState(podcastFeed);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
-  const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    setEpisodes(podcastFeed);
-  }, [podcastFeed]);
-
-  const handleRefresh = useCallback(async () => {
-    const feed = await getPodFeed({ fresh: true });
-    setEpisodes(feed);
-    setPage(1);
-  }, []);
-
-  const { pullDistance, isRefreshing, isReady } = usePullToRefresh({
-    onRefresh: handleRefresh,
-    enabled: !selectedEpisode,
-  });
-
-  const filteredEpisodes = useMemo(() => {
-    if (!episodes) return [];
-    if (!searchQuery) return episodes;
-    
-    const normalizedQuery = normalizeText(searchQuery);
-    return episodes.filter((episode: Episode) => {
-      const normalizedTitle = normalizeText(episode.title);
-      const normalizedDescription = normalizeText(episode.description);
-      
-      return (
-        normalizedTitle.includes(normalizedQuery) ||
-        normalizedDescription.includes(normalizedQuery)
-      );
-    });
-  }, [episodes, searchQuery]);
-
-  const visibleEpisodes = useMemo(() => {
-    const end = page * ITEMS_PER_PAGE;
-    return filteredEpisodes.slice(0, end);
-  }, [filteredEpisodes, page]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.innerHeight + window.scrollY;
-      const documentHeight = document.documentElement.scrollHeight;
-      
-      if (documentHeight - scrollPosition < 100) {
-        if (visibleEpisodes.length < filteredEpisodes.length) {
-          setPage(prev => prev + 1);
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [visibleEpisodes.length, filteredEpisodes.length]);
 
   useEffect(() => {
     resetMeta();
   }, [resetMeta]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [searchQuery]);
-  
   return (
     <div className="min-h-dvh bg-background">
-      <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-      <main
-        className="page-main transition-transform duration-200 md:transition-none"
-        style={{ transform: pullDistance > 0 || isRefreshing ? `translateY(${pullDistance}px)` : undefined }}
-      >
-        <div
-          className="md:hidden flex items-center justify-center text-base text-muted-foreground overflow-hidden py-2"
-          style={{ height: pullDistance > 0 || isRefreshing ? Math.max(pullDistance, isRefreshing ? 64 : 0) : 0 }}
-        >
-          {isRefreshing ? (
-            <Loader2 className="h-7 w-7 animate-spin text-primary" />
-          ) : isReady ? (
-            <span>Solte para atualizar</span>
-          ) : pullDistance > 0 ? (
-            <span>Puxe para atualizar</span>
-          ) : null}
-        </div>
+      <Header />
+      <main className="page-main-sub">
         <div className="page-heading">
-          <h1 className="page-heading-title">Últimos Episódios</h1>
+          <h1 className="page-heading-title">Escolha um podcast</h1>
           <p className="page-heading-description">
-            Ouça os episódios mais recentes no PodPocket
+            Selecione o feed que deseja ouvir no PodPocket
           </p>
         </div>
-        {filteredEpisodes.length === 0 ? (
-          <div className="text-center py-20">
-            <h2 className="text-xl font-bold">Nenhum episódio encontrado</h2>
-            <p className="text-muted-foreground mt-2">Tente uma busca diferente.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            {visibleEpisodes.map((episode, index) => (
-              <EpisodeCard
-                key={episode.id}
-                episode={episode}
-                index={index + 1}
-                onClick={() => setSelectedEpisode(episode)}
-              />
-            ))}
-          </div>
-        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {PODCASTS.map((podcast) => (
+            <PodcastCard key={podcast.id} podcast={podcast} />
+          ))}
+        </div>
       </main>
-      {selectedEpisode && (
-        <EpisodeModal
-          episode={selectedEpisode}
-          isOpen={!!selectedEpisode}
-          onClose={() => setSelectedEpisode(null)}
-        />
-      )}
     </div>
   );
 }
