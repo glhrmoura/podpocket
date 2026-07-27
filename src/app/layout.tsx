@@ -24,6 +24,9 @@ export const metadata: Metadata = {
     title: 'PodPocket',
     statusBarStyle: 'black-translucent',
   },
+  other: {
+    'mobile-web-app-capable': 'yes',
+  },
   formatDetection: {
     telephone: false,
   },

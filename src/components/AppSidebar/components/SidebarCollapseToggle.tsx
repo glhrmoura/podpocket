@@ -3,7 +3,6 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { useSidebar } from '@/components/AppSidebar/context/SidebarContext';
 
 export function SidebarCollapseToggle() {
@@ -17,10 +16,7 @@ export function SidebarCollapseToggle() {
       onClick={toggleCollapsed}
       aria-label={collapsed ? 'Expandir menu' : 'Retrair menu'}
       title={collapsed ? 'Expandir' : 'Retrair'}
-      className={cn(
-        'fixed top-[calc(var(--app-topbar-height)/2)] z-[60] hidden h-8 w-8 -translate-y-1/2 rounded-xl border border-border/60 bg-background text-muted-foreground shadow-sm transition-[left,transform] duration-[0.25s] ease-in-out hover:bg-muted hover:text-foreground md:inline-flex',
-        collapsed ? 'translate-x-2' : '-translate-x-1/2'
-      )}
+      className="fixed top-[calc(var(--app-topbar-height)/2)] z-[60] hidden h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border/60 bg-background text-muted-foreground shadow-sm transition-[left] duration-[0.25s] ease-in-out hover:bg-muted hover:text-foreground md:inline-flex"
       style={{ left: 'var(--sidebar-width)' }}
     >
       {collapsed ? (

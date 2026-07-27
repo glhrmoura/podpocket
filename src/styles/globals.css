@@ -122,6 +122,7 @@
       height: var(--app-topbar-height);
       padding-top: 0;
       padding-bottom: 0;
+      padding-left: 2.75rem;
     }
 
     .app-player {
