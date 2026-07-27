@@ -78,7 +78,7 @@ export const EpisodeCard = memo(function EpisodeCard({
               {episode.title}
             </h3>
             {plainDescription ? (
-              <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
+              <p className="hidden text-sm text-muted-foreground leading-relaxed sm:line-clamp-2 md:line-clamp-3">
                 {plainDescription}
               </p>
             ) : null}
