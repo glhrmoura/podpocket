@@ -78,7 +78,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
       onClick={handleOverlayClick}
     >
       <div
-        className="relative flex h-auto max-h-[80dvh] w-full flex-col overflow-hidden rounded-3xl bg-background shadow-2xl md:max-w-3xl"
+        className="relative flex h-auto max-h-[90dvh] w-full flex-col overflow-hidden rounded-3xl bg-background shadow-2xl md:max-w-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute right-3 top-3 z-10 md:right-4 md:top-4">
