@@ -89,7 +89,9 @@
   }
 
   .app-header {
-    @apply fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/55;
+    @apply fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/95;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
     transition: left 0.25s ease;
   }
 
@@ -135,36 +137,13 @@
     @apply min-h-dvh bg-background relative;
   }
 
-  .page-shell::before {
-    content: '';
-    pointer-events: none;
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background:
-      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.12), transparent 60%),
-      radial-gradient(ellipse 40% 30% at 100% 0%, hsl(var(--primary) / 0.06), transparent 50%);
-  }
-
-  .dark .page-shell::before {
-    background:
-      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.08), transparent 60%),
-      radial-gradient(ellipse 40% 30% at 100% 0%, hsl(var(--primary) / 0.04), transparent 50%);
-  }
-
-  @media (min-width: 768px) {
-    .page-shell::before {
-      left: var(--sidebar-width);
-    }
-  }
-
   .page-main {
-    @apply container mx-auto px-4 pb-12 relative z-[1];
+    @apply container mx-auto px-4 pb-12 relative;
     padding-top: calc(7.5rem + env(safe-area-inset-top));
   }
 
   .page-main-sub {
-    @apply container mx-auto px-4 pb-12 relative z-[1];
+    @apply container mx-auto px-4 pb-12 relative;
     padding-top: calc(5rem + env(safe-area-inset-top));
   }
 

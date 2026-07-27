@@ -23,14 +23,6 @@ export function SidebarPanel({
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden">
       <div
-        className="pointer-events-none absolute inset-0 -z-10"
-        aria-hidden
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 40% at 0% 0%, hsl(var(--primary) / 0.1), transparent 55%)',
-        }}
-      />
-      <div
         className={cn(
           'app-sidebar-header',
           collapsed

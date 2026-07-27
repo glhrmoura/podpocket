@@ -25,7 +25,6 @@ export function PodcastCard({ podcast }: PodcastCardProps) {
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 fallbackSize={80}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             </div>
             <div className="pt-4 px-0.5 flex flex-col flex-grow">
               {podcast.author ? (
