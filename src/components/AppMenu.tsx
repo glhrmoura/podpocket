@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, Github, Mail, Home, History } from 'lucide-react';
+import { Menu, Github, Mail, History, Podcast } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import packageJson from '../../package.json';
 
 const menuItems = [
-  { href: '/', label: 'Início', icon: Home },
+  { href: '/', label: 'Podcasts', icon: Podcast },
   { href: '/reproduzidos', label: 'Lista de reprodução', icon: History },
 ];
 
@@ -55,7 +55,7 @@ export function AppMenu() {
               href={href}
               className={cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors',
-                pathname === href
+                pathname === href || (href === '/' && pathname.startsWith('/podcast/'))
                   ? 'bg-primary/10 text-primary font-medium'
                   : 'text-foreground hover:bg-muted'
               )}
