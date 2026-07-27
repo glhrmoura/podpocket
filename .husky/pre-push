@@ -1,1 +1,1 @@
-#!/usr/bin/env sh
+yarn pre-push

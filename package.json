@@ -13,7 +13,6 @@
     "start": "next start",
     "lint": "next lint",
     "pre-push": "node scripts/up-version.js",
-    "push": "node scripts/push.js",
     "prepare": "husky"
   },
   "dependencies": {
