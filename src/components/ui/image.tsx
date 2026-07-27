@@ -36,7 +36,7 @@ export const ImageWithFallback = memo(function ImageWithFallback({
     return (
       <div
         className={cn(
-          'w-full h-full bg-muted flex items-center justify-center rounded-md',
+          'w-full h-full bg-muted flex items-center justify-center rounded-xl',
           fill && 'absolute inset-0',
           fallbackClassName
         )}
