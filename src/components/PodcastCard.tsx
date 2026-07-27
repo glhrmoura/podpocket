@@ -16,10 +16,10 @@ interface PodcastCardProps {
 export function PodcastCard({ podcast, priority = false }: PodcastCardProps) {
   return (
     <Link href={`/podcast/${podcast.id}`} className="group block h-full">
-      <Card className="media-card cursor-pointer border-0 bg-transparent shadow-none hover:shadow-none hover:translate-y-0">
-        <CardContent className="p-0">
-          <div className="flex flex-col h-full">
-            <div className="relative aspect-square overflow-hidden rounded-3xl bg-muted ring-1 ring-border/50">
+      <Card className="isolate h-full cursor-pointer overflow-hidden rounded-3xl border border-border/50 bg-card/40 backdrop-blur-sm shadow-none transition-colors hover:border-primary hover:bg-card/70">
+        <CardContent className="p-0 overflow-hidden rounded-[inherit]">
+          <div className="flex h-full flex-col overflow-hidden rounded-[inherit]">
+            <div className="relative aspect-square overflow-hidden rounded-t-[calc(1.5rem-1px)] bg-muted">
               <ImageWithFallback
                 fill
                 priority={priority}
@@ -29,17 +29,17 @@ export function PodcastCard({ podcast, priority = false }: PodcastCardProps) {
                 fallbackSize={80}
               />
             </div>
-            <div className="pt-4 px-0.5 flex flex-col flex-grow">
+            <div className="px-2.5 pb-2.5 pt-3 sm:px-3 sm:pb-3 sm:pt-4 flex flex-col flex-grow">
               {podcast.author || podcast.category ? (
-                <p className="text-xs font-medium uppercase tracking-wider text-primary/80 mb-1.5 line-clamp-1">
+                <p className="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-primary/80 mb-1 sm:mb-1.5 line-clamp-1">
                   {podcast.author || getCategoryLabel(podcast.category)}
                 </p>
               ) : null}
-              <h3 className="text-lg font-semibold tracking-tight leading-snug mb-1.5 line-clamp-2 group-hover:text-primary transition-colors">
+              <h3 className="text-sm sm:text-lg font-semibold tracking-tight leading-snug mb-1 sm:mb-1.5 line-clamp-2 group-hover:text-primary transition-colors">
                 {podcast.name}
               </h3>
               {podcast.description ? (
-                <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
+                <p className="mt-0 hidden text-sm text-muted-foreground leading-relaxed sm:line-clamp-2">
                   {podcast.description}
                 </p>
               ) : null}

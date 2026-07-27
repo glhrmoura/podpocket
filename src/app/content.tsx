@@ -138,7 +138,7 @@ export function Content({ podcasts }: ContentProps) {
           </p>
         </div>
 
-        <div className="mb-8 ml-auto grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">
+        <div className="mb-8 ml-auto grid grid-cols-2 gap-2 sm:gap-3 w-full max-w-xl">
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger aria-label="Categoria" className="relative pl-11">
               <LayoutGrid className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
