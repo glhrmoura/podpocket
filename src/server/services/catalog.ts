@@ -39,10 +39,10 @@ function buildPodcastCatalog(entries: PodcastRssEntry[]): PodcastCatalogRecord[]
     .filter((entry) => Boolean(entry.rss))
     .map((entry) => {
       const meta = PODCAST_META_BY_TITLE[entry.title] || {};
-      let id = meta.id || slugify(entry.title) || `podcast-${entry.n}`;
+      let id = meta.id || slugify(entry.title) || `podcast-${entry.id}`;
 
       if (usedIds.has(id)) {
-        id = `${id}-${entry.n}`;
+        id = `${id}-${entry.id}`;
       }
 
       usedIds.add(id);
