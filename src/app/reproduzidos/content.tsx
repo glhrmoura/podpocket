@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 import { useMeta } from '@/contexts/PageMetaContext';
 
 import { Header } from '@/components/Header';
+import { BackButton } from '@/components/BackButton';
 import { PlayedEpisodeItem } from '@/components/PlayedEpisodeItem';
 import { usePlaybackHistory } from '@/hooks/use-playback-history';
 
@@ -12,7 +13,7 @@ export function ReproduzidosContent() {
   const history = usePlaybackHistory();
   const { title, setTitle, resetMeta } = useMeta();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setTitle('Lista de reprodução');
     return () => resetMeta();
   }, [setTitle, resetMeta]);
@@ -22,6 +23,7 @@ export function ReproduzidosContent() {
       <Header />
       <main className="page-main-sub">
         <div className="page-heading">
+          <BackButton className="hidden md:inline-flex mb-4 -ml-3" />
           <h1 className="page-heading-title hidden md:block">{title}</h1>
           <p className="page-heading-description">
             Episódios que você começou a ouvir e o progresso de cada um
