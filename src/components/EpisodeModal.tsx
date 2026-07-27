@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Play, Pause, Clock, CalendarDays, X } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { Episode } from '@/types/episode';
@@ -19,79 +20,50 @@ interface EpisodeModalProps {
 export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
   const [isExpanded, setIsExpanded] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const touchStartY = useRef(0);
+  const [mounted, setMounted] = useState(false);
+  const onCloseRef = useRef(onClose);
+
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     setIsExpanded(false);
   }, [episode?.id]);
 
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
 
-    if (!isOpen) return;
+    const html = document.documentElement;
+    const { body } = document;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
 
-    const scrollY = window.scrollY;
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
     document.addEventListener('keydown', handleEscape);
-    document.body.style.overflow = 'hidden';
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.left = '0';
-    document.body.style.right = '0';
-    document.body.style.width = '100%';
 
     return () => {
       document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = '';
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.left = '';
-      document.body.style.right = '';
-      document.body.style.width = '';
-      window.scrollTo(0, scrollY);
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
     };
-  }, [isOpen, onClose]);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!isOpen || !el) return;
-
-    const onTouchStart = (e: TouchEvent) => {
-      touchStartY.current = e.touches[0]?.clientY ?? 0;
-    };
-
-    const onTouchMove = (e: TouchEvent) => {
-      const currentY = e.touches[0]?.clientY ?? 0;
-      const deltaY = currentY - touchStartY.current;
-      const { scrollTop, scrollHeight, clientHeight } = el;
-      const canScroll = scrollHeight > clientHeight + 1;
-      const atTop = scrollTop <= 0;
-      const atBottom = scrollTop + clientHeight >= scrollHeight - 1;
-
-      if (!canScroll || (atTop && deltaY > 0) || (atBottom && deltaY < 0)) {
-        e.preventDefault();
-      }
-    };
-
-    el.addEventListener('touchstart', onTouchStart, { passive: true });
-    el.addEventListener('touchmove', onTouchMove, { passive: false });
-
-    return () => {
-      el.removeEventListener('touchstart', onTouchStart);
-      el.removeEventListener('touchmove', onTouchMove);
-    };
-  }, [isOpen, episode?.id, isExpanded]);
+  }, [isOpen]);
 
   const descriptionHtml = useMemo(
     () => formatEpisodeDescription(episode?.description || ''),
     [episode?.description]
   );
 
-  if (!episode || !isOpen) return null;
+  if (!mounted || !episode || !isOpen) return null;
 
   const isCurrentEpisode = currentEpisode?.id === episode.id;
   const isEpisodePlaying = isCurrentEpisode && isPlaying;
@@ -110,7 +82,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
     }
   };
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center overscroll-none bg-black/80 p-4 md:p-6"
       style={{
@@ -137,10 +109,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
           </Button>
         </div>
 
-        <div
-          ref={scrollRef}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-y-none touch-pan-y max-md:[scrollbar-width:none] max-md:[-ms-overflow-style:none] max-md:[&::-webkit-scrollbar]:hidden md:[&::-webkit-scrollbar]:w-[5px] md:[&::-webkit-scrollbar-track]:bg-transparent md:[&::-webkit-scrollbar-thumb]:bg-primary/70"
-        >
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-none touch-pan-y max-md:[scrollbar-width:none] max-md:[-ms-overflow-style:none] max-md:[&::-webkit-scrollbar]:hidden md:[&::-webkit-scrollbar]:w-[5px] md:[&::-webkit-scrollbar-track]:bg-transparent md:[&::-webkit-scrollbar-thumb]:bg-primary/70">
           <div className="flex flex-col gap-6 p-5 pt-14 md:gap-8 md:p-8 md:pt-8">
             <div className="flex flex-col gap-5 md:flex-row md:items-start md:gap-8">
               <div className="mx-auto w-44 shrink-0 sm:w-52 md:mx-0 md:w-56">
@@ -217,6 +186,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
