@@ -16,6 +16,9 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://podpocket.vercel.app'
+  ),
   title: 'PodPocket - Seu player de podcasts favorito',
   description:
     'Seu player de podcasts favorito. Ouça seus podcasts favoritos em um só lugar.',
