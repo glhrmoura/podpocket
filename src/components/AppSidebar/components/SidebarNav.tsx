@@ -17,16 +17,22 @@ const icons = {
 
 interface SidebarNavProps {
   closeOnNavigate?: boolean;
+  collapsed?: boolean;
 }
 
-export function SidebarNav({ closeOnNavigate = false }: SidebarNavProps) {
+export function SidebarNav({
+  closeOnNavigate = false,
+  collapsed = false,
+}: SidebarNavProps) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex-1 px-3 py-5">
-      <p className="mb-3 px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70">
-        Navegação
-      </p>
+    <nav className={cn('flex-1 py-5', collapsed ? 'px-2' : 'px-3')}>
+      {!collapsed ? (
+        <p className="mb-3 px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70">
+          Navegação
+        </p>
+      ) : null}
       <div className="space-y-1">
         {menuItems.map(({ href, label, iconName }) => {
           const Icon = icons[iconName];
@@ -34,14 +40,19 @@ export function SidebarNav({ closeOnNavigate = false }: SidebarNavProps) {
           const link = (
             <Link
               href={href}
+              title={label}
+              aria-label={label}
               className={cn(
-                'group relative flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition-all duration-200',
+                'group relative flex items-center rounded-xl text-sm transition-all duration-200',
+                collapsed
+                  ? 'justify-center px-0 py-3'
+                  : 'gap-3 px-3 py-3',
                 active
                   ? 'bg-primary/10 font-medium text-primary shadow-sm shadow-primary/5'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
               )}
             >
-              {active ? (
+              {active && !collapsed ? (
                 <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary" />
               ) : null}
               <span
@@ -54,7 +65,7 @@ export function SidebarNav({ closeOnNavigate = false }: SidebarNavProps) {
               >
                 <Icon className="h-4 w-4" />
               </span>
-              <span className="truncate">{label}</span>
+              {!collapsed ? <span className="truncate">{label}</span> : null}
             </Link>
           );
 
