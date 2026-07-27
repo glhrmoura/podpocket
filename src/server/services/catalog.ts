@@ -53,6 +53,7 @@ function buildPodcastCatalog(entries: PodcastRssEntry[]): PodcastCatalogRecord[]
         author: meta.author || entry.author || '',
         description: meta.description || entry.description || '',
         imageUrl: meta.imageUrl || entry.imageUrl || '',
+        category: entry.category || '',
         rssTitle: entry.title,
       };
     });
@@ -73,6 +74,7 @@ function toPublicItem(record: PodcastCatalogRecord): PodcastCatalogItem {
     author: record.author,
     description: record.description,
     imageUrl: record.imageUrl,
+    category: record.category,
   };
 }
 

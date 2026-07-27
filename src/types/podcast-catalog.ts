@@ -4,4 +4,5 @@ export interface PodcastCatalogItem {
   author: string;
   description: string;
   imageUrl: string;
+  category: string;
 }

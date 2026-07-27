@@ -3,7 +3,8 @@ export interface PodcastRssEntry {
   title: string;
   rss: string | null;
   page: string;
-  imageUrl?: string;
-  author?: string;
-  description?: string;
+  imageUrl?: string | null;
+  author?: string | null;
+  description?: string | null;
+  category?: string | null;
 }
