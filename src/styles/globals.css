@@ -70,13 +70,34 @@
 }
 
 @layer components {
+  .page-shell {
+    @apply min-h-dvh bg-background relative;
+  }
+
+  .page-shell::before {
+    content: '';
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.12), transparent 60%),
+      radial-gradient(ellipse 40% 30% at 100% 0%, hsl(var(--primary) / 0.06), transparent 50%);
+  }
+
+  .dark .page-shell::before {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.08), transparent 60%),
+      radial-gradient(ellipse 40% 30% at 100% 0%, hsl(var(--primary) / 0.04), transparent 50%);
+  }
+
   .page-main {
-    @apply container mx-auto px-4 pb-8;
+    @apply container mx-auto px-4 pb-12 relative z-[1];
     padding-top: calc(9.5rem + env(safe-area-inset-top));
   }
 
   .page-main-sub {
-    @apply container mx-auto px-4 pb-8;
+    @apply container mx-auto px-4 pb-12 relative z-[1];
     padding-top: calc(6rem + env(safe-area-inset-top));
   }
 
@@ -88,15 +109,37 @@
   }
 
   .page-heading {
-    @apply mb-8;
+    @apply mb-10 max-w-2xl;
   }
 
   .page-heading-title {
-    @apply text-3xl font-bold mb-2;
+    @apply text-3xl md:text-4xl font-bold tracking-tight mb-3;
   }
 
   .page-heading-description {
-    @apply text-muted-foreground;
+    @apply text-muted-foreground text-base md:text-lg leading-relaxed;
+  }
+
+  .page-empty {
+    @apply flex flex-col items-center justify-center text-center py-24 px-4;
+  }
+
+  .page-empty-title {
+    @apply text-xl font-semibold tracking-tight;
+  }
+
+  .page-empty-description {
+    @apply text-muted-foreground mt-2 max-w-sm;
+  }
+
+  .catalog-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6;
+  }
+
+  .media-card {
+    @apply h-full overflow-hidden rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm
+      shadow-sm transition-all duration-300 ease-out
+      hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-0.5;
   }
 }
 
