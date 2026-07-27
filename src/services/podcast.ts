@@ -3,29 +3,53 @@
 import { parseString } from 'xml2js';
 
 import { XmlItem, XmlResult, Episode } from '@/types/podcast';
-import { getPodcastIds } from '@/constants/podcasts';
 
 import { generateId } from '@/utils/id';
 import { parseDuration } from '@/utils/duration';
+import { getFeedUrlByPodcastId } from '@/services/podcast-feeds';
 
-const FEED_URLS: Record<string, string> = {
-  nerdcast: process.env.PODCAST_FEED_URL as string,
-  rapaduracast:
-    process.env.RAPADURA_CAST_FEED_URL ||
-    'https://anchor.fm/s/f064cfa8/podcast/rss',
-  scicast:
-    process.env.SCICAST_FEED_URL ||
-    'https://www.omnycontent.com/d/playlist/f7f86f6a-2fbd-4ac7-ab53-b01900e5d187/29a40f8a-f647-4a82-b434-b03f00cd7866/638fd98e-8c28-49db-9cab-b03f00cd788c/podcast.rss',
-};
+function firstText(value?: string[]): string {
+  return value?.[0]?.toString?.() || '';
+}
 
-function getFeedUrl(feedId: string): string {
-  const feedUrl = FEED_URLS[feedId];
+function getAudioUrl(item: XmlItem): string {
+  const enclosureUrl = item.enclosure?.find((entry) => entry?.$?.url)?.$?.url;
+  if (enclosureUrl) return enclosureUrl;
 
-  if (!feedUrl) {
-    throw new Error(`Unknown podcast feed: ${feedId}`);
+  const mediaUrl = item['media:content']?.find((entry) => {
+    const type = entry?.$?.type || '';
+    return entry?.$?.url && (!type || type.startsWith('audio'));
+  })?.$?.url;
+
+  return mediaUrl || '';
+}
+
+function getDescription(item: XmlItem): string {
+  return (
+    firstText(item.description) ||
+    firstText(item['content:encoded']) ||
+    firstText(item['itunes:summary']) ||
+    ''
+  );
+}
+
+function parseEpisode(item: XmlItem): Episode | null {
+  const title = firstText(item.title).trim();
+  const audioUrl = getAudioUrl(item);
+
+  if (!title || !audioUrl) {
+    return null;
   }
 
-  return feedUrl;
+  return {
+    id: generateId(title),
+    title,
+    description: getDescription(item),
+    audioUrl,
+    imageUrl: item['itunes:image']?.[0]?.$?.href || '',
+    duration: parseDuration(firstText(item['itunes:duration'])),
+    publishedAt: firstText(item.pubDate),
+  };
 }
 
 function parseEpisodes(xml: string): Promise<Episode[]> {
@@ -37,20 +61,10 @@ function parseEpisodes(xml: string): Promise<Episode[]> {
       }
 
       try {
-        const items = result.rss.channel[0].item;
-        const parsedEpisodes = items.map((item: XmlItem) => {
-          const audioUrl = item.enclosure[0].$.url;
-
-          return {
-            id: generateId(item.title[0]),
-            title: item.title[0],
-            description: item.description[0],
-            audioUrl,
-            imageUrl: item['itunes:image']?.[0]?.$.href || '',
-            duration: parseDuration(item['itunes:duration']?.[0]),
-            publishedAt: item.pubDate[0],
-          };
-        });
+        const items = result?.rss?.channel?.[0]?.item || [];
+        const parsedEpisodes = items
+          .map((item) => parseEpisode(item))
+          .filter((episode): episode is Episode => Boolean(episode));
 
         resolve(parsedEpisodes);
       } catch (error) {
@@ -65,8 +79,11 @@ export async function getPodFeed(
   options?: { fresh?: boolean }
 ): Promise<Episode[]> {
   try {
-    const response = await fetch(getFeedUrl(feedId), {
+    const response = await fetch(getFeedUrlByPodcastId(feedId), {
       ...(options?.fresh ? { cache: 'no-store' } : {}),
+      headers: {
+        accept: 'application/rss+xml, application/xml, text/xml, */*',
+      },
     });
 
     if (!response.ok) {
@@ -80,15 +97,4 @@ export async function getPodFeed(
   } catch (error) {
     throw error;
   }
-}
-
-export async function getAllPodFeeds(options?: {
-  fresh?: boolean;
-}): Promise<Episode[]> {
-  const feedIds = getPodcastIds();
-  const feeds = await Promise.all(
-    feedIds.map((feedId) => getPodFeed(feedId, options))
-  );
-
-  return feeds.flat();
 }
