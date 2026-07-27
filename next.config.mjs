@@ -17,6 +17,11 @@ const nextConfig = {
         hostname: 'megaphone.imgix.net',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'd3t3ozftmdmh3i.cloudfront.net',
+        pathname: '/**',
+      },
     ],
   },
 };
