@@ -77,8 +77,8 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
 
   return (
     <div>
-      <div className="md:hidden flex gap-4 p-4 rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm hover:border-primary/30 transition-colors">
-        <div className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden ring-1 ring-border/50">
+      <div className="md:hidden flex gap-4 p-4 rounded-3xl border border-border/60 bg-card/80 backdrop-blur-sm hover:border-primary/30 transition-colors">
+        <div className="relative w-16 h-16 shrink-0 rounded-2xl overflow-hidden ring-1 ring-border/50">
           <ImageWithFallback
             fill
             src={entry.imageUrl}
