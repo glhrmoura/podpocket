@@ -1,22 +1,38 @@
+'use client';
+
 import Link from 'next/link';
 
 import { SheetClose } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 
 import { PodPocketMark } from './PodPocketMark';
 
 interface SidebarBrandProps {
   closeOnNavigate?: boolean;
+  collapsed?: boolean;
 }
 
-export function SidebarBrand({ closeOnNavigate = false }: SidebarBrandProps) {
+export function SidebarBrand({
+  closeOnNavigate = false,
+  collapsed = false,
+}: SidebarBrandProps) {
   const brand = (
-    <Link href="/" className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/20">
+    <Link
+      href="/"
+      className={cn(
+        'flex min-w-0 items-center gap-2.5',
+        collapsed && 'justify-center'
+      )}
+      title="PodPocket"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/20">
         <PodPocketMark className="h-5 w-5 text-primary" />
       </span>
-      <span className="text-xl font-bold tracking-tight text-primary">
-        PodPocket
-      </span>
+      {!collapsed ? (
+        <span className="truncate text-xl font-bold tracking-tight text-primary">
+          PodPocket
+        </span>
+      ) : null}
     </Link>
   );
 
