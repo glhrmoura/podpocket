@@ -33,7 +33,9 @@ export function SidebarPanel({
       <div
         className={cn(
           'app-sidebar-header',
-          collapsed ? 'justify-center gap-2 px-2' : 'gap-2 px-6',
+          collapsed
+            ? 'h-auto min-h-[var(--app-topbar-height)] flex-col justify-center gap-1 px-2 py-3'
+            : 'gap-2 px-6',
           showCollapseToggle && !collapsed && 'justify-between'
         )}
         style={

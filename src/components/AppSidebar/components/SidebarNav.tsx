@@ -45,7 +45,7 @@ export function SidebarNav({
               className={cn(
                 'group relative flex items-center rounded-xl text-sm transition-all duration-200',
                 collapsed
-                  ? 'justify-center px-0 py-3'
+                  ? 'justify-center p-2.5'
                   : 'gap-3 px-3 py-3',
                 active
                   ? 'bg-primary/10 font-medium text-primary shadow-sm shadow-primary/5'
@@ -55,16 +55,20 @@ export function SidebarNav({
               {active && !collapsed ? (
                 <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary" />
               ) : null}
-              <span
-                className={cn(
-                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors',
-                  active
-                    ? 'bg-primary/15 text-primary'
-                    : 'bg-muted/50 text-muted-foreground group-hover:bg-muted group-hover:text-foreground'
-                )}
-              >
-                <Icon className="h-4 w-4" />
-              </span>
+              {collapsed ? (
+                <Icon className="h-5 w-5" />
+              ) : (
+                <span
+                  className={cn(
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors',
+                    active
+                      ? 'bg-primary/15 text-primary'
+                      : 'bg-muted/50 text-muted-foreground group-hover:bg-muted group-hover:text-foreground'
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+              )}
               {!collapsed ? <span className="truncate">{label}</span> : null}
             </Link>
           );
