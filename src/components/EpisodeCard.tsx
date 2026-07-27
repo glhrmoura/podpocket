@@ -35,7 +35,7 @@ export const EpisodeCard = memo(function EpisodeCard({
           <div className="relative aspect-square overflow-hidden bg-muted">
             <ImageWithFallback
               fill
-              priority={index <= 4}
+              priority={index <= 8}
               src={episode.imageUrl}
               alt={episode.title}
               className="object-cover transition-transform duration-500 ease-out md:group-hover:scale-105"

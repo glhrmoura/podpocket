@@ -74,7 +74,7 @@ export function Content({ podcasts }: ContentProps) {
               <PodcastCard
                 key={podcast.id}
                 podcast={podcast}
-                priority={index < 4}
+                priority={index < 8}
               />
             ))}
           </div>
