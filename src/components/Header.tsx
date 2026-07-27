@@ -56,7 +56,7 @@ export function Header({
       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
       <Input
         placeholder={searchPlaceholder}
-        className="pl-10"
+        className="pl-10 h-10 rounded-xl border-border/60 bg-muted/40 focus-visible:bg-background transition-colors"
         value={searchQuery}
         onChange={(e) => setSearchQuery?.(e.target.value)}
       />
@@ -64,7 +64,7 @@ export function Header({
   );
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/55">
       <div
         className="container mx-auto px-4 pb-4"
         style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}
