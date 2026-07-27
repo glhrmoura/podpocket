@@ -17,7 +17,7 @@ export function PodcastCard({ podcast }: PodcastCardProps) {
       <Card className="media-card cursor-pointer border-0 bg-transparent shadow-none hover:shadow-none hover:translate-y-0">
         <CardContent className="p-0">
           <div className="flex flex-col h-full">
-            <div className="relative aspect-square overflow-hidden rounded-2xl bg-muted ring-1 ring-border/50">
+            <div className="relative aspect-square overflow-hidden rounded-3xl bg-muted ring-1 ring-border/50">
               <ImageWithFallback
                 fill
                 src={podcast.imageUrl}
