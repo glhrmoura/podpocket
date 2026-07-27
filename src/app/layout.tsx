@@ -6,6 +6,7 @@ import { Providers } from '@/providers';
 import { PageViewTracker } from '@/components/PageViewTracker';
 import { AppShell } from '@/components/AppShell';
 import { Player } from '@/components/Player';
+import NextTopLoader from 'nextjs-toploader';
 
 import '@/styles/globals.css';
 
@@ -70,6 +71,13 @@ export default function RootLayout({
         <div id="root">
           <ThemeProvider>
             <Providers>
+              <NextTopLoader
+                color="#29E0A9"
+                height={3}
+                showSpinner={false}
+                shadow="0 0 10px #29E0A9,0 0 5px #29E0A9"
+                zIndex={9999}
+              />
               <AppShell>
                 <PageViewTracker />
                 {children}
