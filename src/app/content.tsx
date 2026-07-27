@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 
 import { PODCASTS } from '@/constants/podcasts';
 import { normalizeText } from '@/utils/text';
@@ -10,12 +10,16 @@ import { Header } from '@/components/Header';
 import { PodcastCard } from '@/components/PodcastCard';
 
 export function Content() {
-  const { resetMeta } = useMeta();
+  const { setMeta } = useMeta();
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    resetMeta();
-  }, [resetMeta]);
+  useLayoutEffect(() => {
+    setMeta({
+      title: 'Podcasts',
+      icon: 'podcast',
+      parent: null,
+    });
+  }, [setMeta]);
 
   const filteredPodcasts = useMemo(() => {
     if (!searchQuery) return PODCASTS;
