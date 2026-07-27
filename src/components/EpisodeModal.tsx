@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Play, Pause, Clock, CalendarDays, X } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { Episode } from '@/types/episode';
 import { formatDuration, formatPubDate } from '@/utils/format';
+import { formatEpisodeDescription } from '@/utils/text';
 import { Button } from '@/components/ui/button';
 import { ImageWithFallback } from '@/components/ui/image';
+import { cn } from '@/lib/utils';
 
 interface EpisodeModalProps {
   episode: Episode | null;
@@ -16,6 +18,11 @@ interface EpisodeModalProps {
 
 export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  useEffect(() => {
+    setIsExpanded(false);
+  }, [episode?.id]);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -34,6 +41,11 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
       document.body.style.overflow = 'unset';
     };
   }, [isOpen, onClose]);
+
+  const descriptionHtml = useMemo(
+    () => formatEpisodeDescription(episode?.description || ''),
+    [episode?.description]
+  );
 
   if (!episode || !isOpen) return null;
 
@@ -140,9 +152,20 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
                 Descrição
               </h3>
               <div
-                className="text-sm leading-relaxed text-muted-foreground break-words [&_a]:text-primary [&_a]:underline-offset-2 hover:[&_a]:underline"
-                dangerouslySetInnerHTML={{ __html: episode.description }}
+                className={cn(
+                  'episode-description',
+                  !isExpanded && 'line-clamp-4'
+                )}
+                dangerouslySetInnerHTML={{ __html: descriptionHtml }}
               />
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-10 w-full rounded-xl border border-border/60 bg-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                onClick={() => setIsExpanded((current) => !current)}
+              >
+                {isExpanded ? 'Ver menos' : 'Ver mais'}
+              </Button>
             </section>
           </div>
         </div>
