@@ -4,18 +4,22 @@ import { cn } from '@/lib/utils';
 
 import { useSidebar } from '@/components/AppSidebar/context/SidebarContext';
 import { SidebarPanel } from '@/components/AppSidebar/components/SidebarPanel';
+import { SidebarCollapseToggle } from '@/components/AppSidebar/components/SidebarCollapseToggle';
 import { MobileSidebar } from '@/components/AppSidebar/components/MobileSidebar';
 
 export function AppSidebar() {
   const { collapsed } = useSidebar();
 
   return (
-    <aside
-      className={cn('app-sidebar hidden md:flex')}
-      data-collapsed={collapsed ? 'true' : 'false'}
-    >
-      <SidebarPanel collapsed={collapsed} showCollapseToggle />
-    </aside>
+    <>
+      <aside
+        className={cn('app-sidebar hidden md:flex')}
+        data-collapsed={collapsed ? 'true' : 'false'}
+      >
+        <SidebarPanel collapsed={collapsed} />
+      </aside>
+      <SidebarCollapseToggle />
+    </>
   );
 }
 

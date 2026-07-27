@@ -3,7 +3,6 @@
 import { cn } from '@/lib/utils';
 
 import { SidebarBrand } from '@/components/AppSidebar/components/SidebarBrand';
-import { SidebarCollapseToggle } from '@/components/AppSidebar/components/SidebarCollapseToggle';
 import { SidebarFooter } from '@/components/AppSidebar/components/SidebarFooter';
 import { SidebarNav } from '@/components/AppSidebar/components/SidebarNav';
 
@@ -11,24 +10,19 @@ interface SidebarPanelProps {
   closeOnNavigate?: boolean;
   showClosePadding?: boolean;
   collapsed?: boolean;
-  showCollapseToggle?: boolean;
 }
 
 export function SidebarPanel({
   closeOnNavigate = false,
   showClosePadding = false,
   collapsed = false,
-  showCollapseToggle = false,
 }: SidebarPanelProps) {
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden">
       <div
         className={cn(
           'app-sidebar-header',
-          collapsed
-            ? 'h-auto min-h-[var(--app-topbar-height)] flex-col justify-center gap-1 px-2 py-3'
-            : 'gap-2 px-6',
-          showCollapseToggle && !collapsed && 'justify-between'
+          collapsed ? 'justify-center px-2' : 'px-6'
         )}
         style={
           showClosePadding
@@ -38,19 +32,12 @@ export function SidebarPanel({
             : undefined
         }
       >
-        <div
-          className={cn(
-            'min-w-0',
-            showCollapseToggle && !collapsed && 'flex-1',
-            collapsed && 'flex justify-center'
-          )}
-        >
+        <div className={cn('min-w-0', collapsed && 'flex justify-center')}>
           <SidebarBrand
             closeOnNavigate={closeOnNavigate}
             collapsed={collapsed}
           />
         </div>
-        {showCollapseToggle ? <SidebarCollapseToggle /> : null}
       </div>
       <SidebarNav closeOnNavigate={closeOnNavigate} collapsed={collapsed} />
       <SidebarFooter collapsed={collapsed} />
