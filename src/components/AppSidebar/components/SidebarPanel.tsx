@@ -32,16 +32,17 @@ export function SidebarPanel({
       />
       <div
         className={cn(
-          'border-b border-border/40 pb-5',
-          collapsed ? 'flex flex-col items-center gap-3 px-2' : 'px-6',
-          showCollapseToggle && !collapsed && 'flex items-center gap-2'
+          'app-sidebar-header',
+          collapsed ? 'justify-center gap-2 px-2' : 'gap-2 px-6',
+          showCollapseToggle && !collapsed && 'justify-between'
         )}
-        style={{
-          paddingTop: 'calc(1.5rem + env(safe-area-inset-top))',
-          paddingRight: showClosePadding
-            ? 'calc(3.5rem + env(safe-area-inset-right))'
-            : undefined,
-        }}
+        style={
+          showClosePadding
+            ? {
+                paddingRight: 'calc(3.5rem + env(safe-area-inset-right))',
+              }
+            : undefined
+        }
       >
         <div
           className={cn(

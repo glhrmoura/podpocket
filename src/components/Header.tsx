@@ -80,10 +80,7 @@ export function Header({
 
   return (
     <header className="app-header">
-      <div
-        className="container mx-auto px-4 pb-3"
-        style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}
-      >
+      <div className="app-header-inner max-md:pb-3 max-md:pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <div className="md:hidden flex flex-col gap-3 w-full">
           <div className="flex h-9 w-full items-center gap-2">
             {canGoBack ? (
@@ -110,7 +107,7 @@ export function Header({
           {hasSearch ? searchField : null}
         </div>
 
-        <div className="hidden md:flex md:h-9 md:items-center justify-between gap-4 w-full">
+        <div className="hidden md:flex h-full w-full items-center justify-between gap-4">
           {titleBar}
           <div className="flex h-9 items-center gap-4">
             {hasSearch && searchField}

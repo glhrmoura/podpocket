@@ -24,6 +24,7 @@
   --ring: 240 5.9% 10%;
   --sidebar-width: 17.5rem;
   --sidebar-width-collapsed: 4.5rem;
+  --app-topbar-height: 70px;
 }
 
 .dark {
@@ -92,6 +93,14 @@
     transition: left 0.25s ease;
   }
 
+  .app-header-inner {
+    @apply container mx-auto h-full px-4;
+  }
+
+  .app-sidebar-header {
+    @apply flex h-[var(--app-topbar-height)] shrink-0 items-center border-b border-border/40;
+  }
+
   .app-player {
     transition: left 0.25s ease;
   }
@@ -103,6 +112,14 @@
 
     .app-header {
       left: var(--sidebar-width);
+      height: var(--app-topbar-height);
+    }
+
+    .app-header-inner {
+      @apply flex items-center;
+      height: var(--app-topbar-height);
+      padding-top: 0;
+      padding-bottom: 0;
     }
 
     .app-player {
@@ -154,7 +171,7 @@
   @media (min-width: 768px) {
     .page-main,
     .page-main-sub {
-      padding-top: calc(4.75rem + 1.5rem);
+      padding-top: calc(var(--app-topbar-height) + 1.5rem);
     }
   }
 

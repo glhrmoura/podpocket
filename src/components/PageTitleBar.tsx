@@ -29,12 +29,12 @@ export function PageTitleBar({
   const Icon = pageIcons[icon];
 
   return (
-    <div className={cn('flex min-w-0 items-center gap-3', className)}>
+    <div className={cn('flex h-9 min-w-0 items-center gap-3', className)}>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted/60 text-foreground">
         <Icon className="h-4 w-4" />
       </span>
       <div className="h-5 w-px shrink-0 bg-border" aria-hidden />
-      <div className="flex min-w-0 items-center gap-1.5 text-sm">
+      <div className="flex min-w-0 items-center gap-1.5 text-sm leading-none">
         {parent ? (
           <>
             <Link
@@ -46,7 +46,7 @@ export function PageTitleBar({
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
           </>
         ) : null}
-        <h1 className="truncate font-semibold tracking-tight text-foreground">
+        <h1 className="truncate font-semibold tracking-tight text-foreground leading-none">
           {title}
         </h1>
       </div>

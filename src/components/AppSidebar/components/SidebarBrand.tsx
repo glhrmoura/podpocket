@@ -20,7 +20,7 @@ export function SidebarBrand({
     <Link
       href="/"
       className={cn(
-        'flex min-w-0 items-center gap-2.5',
+        'flex h-9 min-w-0 items-center gap-2.5',
         collapsed && 'justify-center'
       )}
       title="PodPocket"
@@ -29,7 +29,7 @@ export function SidebarBrand({
         <PodPocketMark className="h-5 w-5 text-primary" />
       </span>
       {!collapsed ? (
-        <span className="truncate text-xl font-bold tracking-tight text-primary">
+        <span className="truncate text-xl font-bold leading-none tracking-tight text-primary">
           PodPocket
         </span>
       ) : null}
