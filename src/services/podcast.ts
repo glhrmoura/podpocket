@@ -13,6 +13,9 @@ const FEED_URLS: Record<string, string> = {
   rapaduracast:
     process.env.RAPADURA_CAST_FEED_URL ||
     'https://anchor.fm/s/f064cfa8/podcast/rss',
+  scicast:
+    process.env.SCICAST_FEED_URL ||
+    'https://www.omnycontent.com/d/playlist/f7f86f6a-2fbd-4ac7-ab53-b01900e5d187/29a40f8a-f647-4a82-b434-b03f00cd7866/638fd98e-8c28-49db-9cab-b03f00cd788c/podcast.rss',
 };
 
 function getFeedUrl(feedId: string): string {

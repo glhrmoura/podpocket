@@ -25,6 +25,15 @@ export const PODCASTS: PodcastCatalogItem[] = [
     imageUrl:
       'https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/40231386/40231386-1732316518687-5bf687ab2930a.jpg',
   },
+  {
+    id: 'scicast',
+    name: 'Scicast',
+    author: 'Portal Deviante',
+    description:
+      'O podcast sobre ciência mais divertido da internet brasileira traz semanalmente informação, cultura e diversão envolvendo o público e tornando o aprendizado leve, simples e descomplicado.',
+    imageUrl:
+      'https://www.omnycontent.com/d/playlist/f7f86f6a-2fbd-4ac7-ab53-b01900e5d187/29a40f8a-f647-4a82-b434-b03f00cd7866/638fd98e-8c28-49db-9cab-b03f00cd788c/image.jpg?t=1696030987&size=Large',
+  },
 ];
 
 export function getPodcastById(id: string): PodcastCatalogItem | undefined {
