@@ -193,6 +193,52 @@
       shadow-sm transition-all duration-300 ease-out
       hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-0.5;
   }
+
+  .episode-description {
+    @apply text-sm leading-relaxed text-muted-foreground break-words;
+  }
+
+  .episode-description a {
+    @apply text-primary underline-offset-2 hover:underline;
+  }
+
+  .episode-description p {
+    @apply mb-3.5;
+  }
+
+  .episode-description p:last-child {
+    @apply mb-0;
+  }
+
+  .episode-description .episode-desc-title {
+    @apply mt-5 mb-1.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-foreground first:mt-0;
+  }
+
+  .episode-description h1,
+  .episode-description h2,
+  .episode-description h3,
+  .episode-description h4,
+  .episode-description h5,
+  .episode-description h6 {
+    @apply mt-5 mb-1.5 text-[13px] font-semibold uppercase tracking-wide text-foreground first:mt-0;
+  }
+
+  .episode-description strong,
+  .episode-description b {
+    @apply font-semibold text-foreground;
+  }
+
+  .episode-description ul {
+    @apply my-3 list-disc pl-5;
+  }
+
+  .episode-description ol {
+    @apply my-3 list-decimal pl-5;
+  }
+
+  .episode-description li {
+    @apply mb-1.5;
+  }
 }
 
 ::-webkit-scrollbar {
