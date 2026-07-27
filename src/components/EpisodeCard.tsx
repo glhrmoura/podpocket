@@ -9,6 +9,7 @@ import { usePlayer } from '@/contexts/PlayerContext';
 import { Episode } from '@/types/episode';
 
 import { formatPubDate, formatDuration } from '@/utils/format';
+import { stripHtml } from '@/utils/text';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -27,6 +28,7 @@ export const EpisodeCard = memo(function EpisodeCard({
 }: EpisodeCardProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
   const isCurrentEpisode = currentEpisode?.id === episode.id;
+  const plainDescription = stripHtml(episode.description);
 
   return (
     <Card className="media-card cursor-pointer group" onClick={onClick}>
@@ -35,7 +37,7 @@ export const EpisodeCard = memo(function EpisodeCard({
           <div className="relative aspect-square overflow-hidden bg-muted">
             <ImageWithFallback
               fill
-              priority={index <= 8}
+              priority={index <= 2}
               src={episode.imageUrl}
               alt={episode.title}
               className="object-cover transition-transform duration-500 ease-out md:group-hover:scale-105"
@@ -75,10 +77,11 @@ export const EpisodeCard = memo(function EpisodeCard({
             <h3 className="text-base font-semibold tracking-tight leading-snug mb-2 line-clamp-2 md:group-hover:text-primary transition-colors">
               {episode.title}
             </h3>
-            <div
-              className="text-sm text-muted-foreground leading-relaxed line-clamp-3"
-              dangerouslySetInnerHTML={{ __html: episode.description }}
-            />
+            {plainDescription ? (
+              <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
+                {plainDescription}
+              </p>
+            ) : null}
           </div>
         </div>
       </CardContent>

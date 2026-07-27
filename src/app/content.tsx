@@ -7,6 +7,7 @@ import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
 import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
 import { Header } from '@/components/Header';
 import { PodcastCard } from '@/components/PodcastCard';
@@ -107,21 +108,12 @@ export function Content({ podcasts }: ContentProps) {
     return filteredPodcasts.slice(0, page * ITEMS_PER_PAGE);
   }, [filteredPodcasts, page]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.innerHeight + window.scrollY;
-      const documentHeight = document.documentElement.scrollHeight;
+  const hasMore = visiblePodcasts.length < filteredPodcasts.length;
 
-      if (documentHeight - scrollPosition < 200) {
-        if (visiblePodcasts.length < filteredPodcasts.length) {
-          setPage((prev) => prev + 1);
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [visiblePodcasts.length, filteredPodcasts.length]);
+  const loadMoreRef = useInfiniteScroll({
+    enabled: hasMore,
+    onLoadMore: () => setPage((prev) => prev + 1),
+  });
 
   useEffect(() => {
     setPage(1);
@@ -188,15 +180,20 @@ export function Content({ podcasts }: ContentProps) {
             </p>
           </div>
         ) : (
-          <div className="catalog-grid">
-            {visiblePodcasts.map((podcast, index) => (
-              <PodcastCard
-                key={podcast.id}
-                podcast={podcast}
-                priority={index < 8}
-              />
-            ))}
-          </div>
+          <>
+            <div className="catalog-grid">
+              {visiblePodcasts.map((podcast, index) => (
+                <PodcastCard
+                  key={podcast.id}
+                  podcast={podcast}
+                  priority={index < 2}
+                />
+              ))}
+            </div>
+            {hasMore ? (
+              <div ref={loadMoreRef} className="h-1 w-full" aria-hidden />
+            ) : null}
+          </>
         )}
       </main>
     </div>

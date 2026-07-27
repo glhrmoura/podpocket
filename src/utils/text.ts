@@ -5,6 +5,25 @@ export function normalizeText(text: string): string {
     .toLowerCase();
 }
 
+export function stripHtml(html: string): string {
+  if (!html) return '';
+
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/p>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 const CAMEL_OR_PASCAL =
   /^[A-ZÀ-Ú][A-Za-zÀ-ú0-9]*(?:[A-ZÀ-Ú][A-Za-zÀ-ú0-9]*)+$/;
 

@@ -62,15 +62,19 @@ export function Player() {
   useEffect(() => {
     const shouldLockScroll = isMaximized && !!currentEpisode;
 
-    if (!shouldLockScroll) {
-      document.body.style.overflow = 'unset';
-      return;
-    }
+    if (!shouldLockScroll) return;
 
-    document.body.style.overflow = 'hidden';
+    const html = document.documentElement;
+    const { body } = document;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
 
     return () => {
-      document.body.style.overflow = 'unset';
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
     };
   }, [isMaximized, currentEpisode]);
 

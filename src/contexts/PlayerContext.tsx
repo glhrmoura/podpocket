@@ -99,8 +99,18 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   const [playbackRate, setPlaybackRateState] = useState(1.0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hasUserInteracted = useRef(false);
-  const intervalRef = useRef<NodeJS.Timeout>();
+  const currentEpisodeRef = useRef<Episode | null>(null);
+  const isPlayingRef = useRef(false);
+  const lastStateSaveRef = useRef(0);
   const lastHistorySaveRef = useRef(0);
+
+  useEffect(() => {
+    currentEpisodeRef.current = currentEpisode;
+  }, [currentEpisode]);
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -113,12 +123,27 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     const audio = audioRef.current;
 
     const handleTimeUpdate = () => {
-      if (audio) {
-        const newTime = audio.currentTime;
-        setCurrentTime(newTime);
-        if (currentEpisode) {
-          savePlayerState(currentEpisode, newTime, isPlaying);
-        }
+      if (!audio) return;
+
+      const newTime = audio.currentTime;
+      setCurrentTime(newTime);
+
+      const episode = currentEpisodeRef.current;
+      if (!episode) return;
+
+      const now = Date.now();
+
+      if (now - lastStateSaveRef.current >= 1000) {
+        lastStateSaveRef.current = now;
+        savePlayerState(episode, newTime, isPlayingRef.current);
+      }
+
+      if (now - lastHistorySaveRef.current >= 5000) {
+        lastHistorySaveRef.current = now;
+        upsertPlaybackEntry(
+          { ...episode, duration: audio.duration || episode.duration },
+          newTime
+        );
       }
     };
 
@@ -132,8 +157,8 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
       setIsPlaying(false);
       setCurrentTime(0);
       localStorage.removeItem('playerState');
-      if (currentEpisode) {
-        trackEpisodeComplete(currentEpisode.title);
+      if (currentEpisodeRef.current) {
+        trackEpisodeComplete(currentEpisodeRef.current.title);
       }
     };
 
@@ -143,7 +168,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     };
 
     const handleCanPlay = () => {
-      if (isPlaying) {
+      if (isPlayingRef.current) {
         audio.play().catch((error) => {
           console.error('Error playing audio after canplay:', error);
           setIsPlaying(false);
@@ -152,9 +177,11 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     };
 
     const handleUserInteraction = () => {
-      if (!hasUserInteracted.current) {
-        hasUserInteracted.current = true;
-      }
+      if (hasUserInteracted.current) return;
+      hasUserInteracted.current = true;
+      window.removeEventListener('click', handleUserInteraction);
+      window.removeEventListener('touchstart', handleUserInteraction);
+      window.removeEventListener('keydown', handleUserInteraction);
     };
 
     audio.addEventListener('timeupdate', handleTimeUpdate);
@@ -193,41 +220,15 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
       window.removeEventListener('touchstart', handleUserInteraction);
       window.removeEventListener('keydown', handleUserInteraction);
 
-      if (currentEpisode && audio) {
-        savePlayerState(currentEpisode, audio.currentTime, isPlaying);
+      if (currentEpisodeRef.current && audio) {
+        savePlayerState(
+          currentEpisodeRef.current,
+          audio.currentTime,
+          isPlayingRef.current
+        );
       }
     };
   }, []);
-
-  useEffect(() => {
-    if (isPlaying && audioRef.current) {
-      intervalRef.current = setInterval(() => {
-        if (audioRef.current) {
-          const newTime = audioRef.current.currentTime;
-          setCurrentTime(newTime);
-          if (currentEpisode) {
-            savePlayerState(currentEpisode, newTime, isPlaying);
-            const now = Date.now();
-            if (now - lastHistorySaveRef.current >= 5000) {
-              lastHistorySaveRef.current = now;
-              upsertPlaybackEntry(
-                { ...currentEpisode, duration: audioRef.current?.duration || currentEpisode.duration },
-                newTime
-              );
-            }
-          }
-        }
-      }, 100);
-    } else if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [isPlaying, currentEpisode]);
 
   const play = (episode: Episode, startTime?: number) => {
     if (!audioRef.current) {

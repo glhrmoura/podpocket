@@ -12,8 +12,9 @@ import {
 
 import { Episode } from '@/types/episode';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
-import { normalizeText } from '@/utils/text';
+import { normalizeText, stripHtml } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
@@ -99,7 +100,7 @@ export function PodcastEpisodes({
     const normalizedQuery = normalizeText(searchQuery);
     return episodes.filter((episode: Episode) => {
       const normalizedTitle = normalizeText(episode.title);
-      const normalizedDescription = normalizeText(episode.description);
+      const normalizedDescription = normalizeText(stripHtml(episode.description));
 
       return (
         normalizedTitle.includes(normalizedQuery) ||
@@ -113,21 +114,12 @@ export function PodcastEpisodes({
     return filteredEpisodes.slice(0, end);
   }, [filteredEpisodes, page]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.innerHeight + window.scrollY;
-      const documentHeight = document.documentElement.scrollHeight;
+  const hasMore = visibleEpisodes.length < filteredEpisodes.length;
 
-      if (documentHeight - scrollPosition < 100) {
-        if (visibleEpisodes.length < filteredEpisodes.length) {
-          setPage((prev) => prev + 1);
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [visibleEpisodes.length, filteredEpisodes.length]);
+  const loadMoreRef = useInfiniteScroll({
+    enabled: hasMore,
+    onLoadMore: () => setPage((prev) => prev + 1),
+  });
 
   useEffect(() => {
     setPage(1);
@@ -148,16 +140,21 @@ export function PodcastEpisodes({
             </p>
           </div>
         ) : (
-          <div className="catalog-grid">
-            {visibleEpisodes.map((episode, index) => (
-              <EpisodeCard
-                key={episode.id}
-                episode={episode}
-                index={index + 1}
-                onClick={() => setSelectedEpisode(episode)}
-              />
-            ))}
-          </div>
+          <>
+            <div className="catalog-grid">
+              {visibleEpisodes.map((episode, index) => (
+                <EpisodeCard
+                  key={episode.id}
+                  episode={episode}
+                  index={index + 1}
+                  onClick={() => setSelectedEpisode(episode)}
+                />
+              ))}
+            </div>
+            {hasMore ? (
+              <div ref={loadMoreRef} className="h-1 w-full" aria-hidden />
+            ) : null}
+          </>
         )}
       </main>
       {selectedEpisode ? (
