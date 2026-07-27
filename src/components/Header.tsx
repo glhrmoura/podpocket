@@ -15,6 +15,7 @@ import { AppMenu } from './AppMenu';
 interface HeaderProps {
   searchQuery?: string;
   setSearchQuery?: (query: string) => void;
+  searchPlaceholder?: string;
 }
 
 function PodPocketLogo() {
@@ -32,7 +33,11 @@ function PodPocketLogo() {
   );
 }
 
-export function Header({ searchQuery = '', setSearchQuery }: HeaderProps) {
+export function Header({
+  searchQuery = '',
+  setSearchQuery,
+  searchPlaceholder = 'Buscar episódios...',
+}: HeaderProps) {
   const router = useRouter();
   const { title } = useMeta();
   const isSubpage = Boolean(title);
@@ -50,7 +55,7 @@ export function Header({ searchQuery = '', setSearchQuery }: HeaderProps) {
     <div className="relative w-full md:w-80">
       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
       <Input
-        placeholder="Buscar episódios..."
+        placeholder={searchPlaceholder}
         className="pl-10"
         value={searchQuery}
         onChange={(e) => setSearchQuery?.(e.target.value)}
