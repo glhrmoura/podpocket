@@ -67,15 +67,15 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
       className="fixed inset-0 z-50 bg-black/80"
       onClick={handleOverlayClick}
     >
-      <div className="fixed inset-0 md:inset-auto md:left-[50%] md:top-[50%] md:translate-x-[-50%] md:translate-y-[-50%] z-50 w-full md:max-w-3xl bg-background shadow-lg md:rounded-lg">
+      <div className="fixed inset-0 md:inset-auto md:left-[50%] md:top-[50%] md:translate-x-[-50%] md:translate-y-[-50%] z-50 w-full md:max-w-3xl overflow-hidden bg-background shadow-2xl md:rounded-3xl">
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between p-6 border-b">
-            <h2 className="text-2xl font-bold">{episode.title}</h2>
+          <div className="flex items-center justify-between p-6 border-b border-border/50">
+            <h2 className="text-2xl font-bold tracking-tight pr-4">{episode.title}</h2>
             <Button
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              className="rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
             >
               <X className="h-4 w-4" />
               <span className="sr-only">Close</span>
@@ -84,12 +84,12 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
           <div className="flex-1 overflow-y-auto max-h-[calc(100vh-200px)] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-muted [&::-webkit-scrollbar-thumb]:bg-primary">
             <div className="flex flex-col md:flex-row gap-8 p-6">
               <div className="w-full md:w-1/3 flex-shrink-0">
-                <div className="relative aspect-square">
+                <div className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-border/50">
                   <ImageWithFallback
                     fill
                     src={episode.imageUrl}
                     alt={episode.title}
-                    className="object-cover rounded-lg"
+                    className="object-cover"
                     fallbackSize={64}
                   />
                 </div>
