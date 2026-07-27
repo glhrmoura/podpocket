@@ -4,10 +4,10 @@ import { Figtree } from 'next/font/google';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { Providers } from '@/providers';
 import { PageViewTracker } from '@/components/PageViewTracker';
+import { AppShell } from '@/components/AppShell';
+import { Player } from '@/components/Player';
 
 import '@/styles/globals.css';
-
-import { Player } from '@/components/Player';
 
 const figtree = Figtree({
   subsets: ['latin'],
@@ -70,9 +70,11 @@ export default function RootLayout({
         <div id="root">
           <ThemeProvider>
             <Providers>
-              <PageViewTracker />
-              {children}
-              <Player />
+              <AppShell>
+                <PageViewTracker />
+                {children}
+                <Player />
+              </AppShell>
             </Providers>
           </ThemeProvider>
         </div>
