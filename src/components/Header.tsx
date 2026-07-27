@@ -5,7 +5,11 @@ import { usePathname } from 'next/navigation';
 import { useRouter } from 'nextjs-toploader/app';
 import { ArrowLeft, Search } from 'lucide-react';
 
-import { useMeta } from '@/contexts/PageMetaContext';
+import {
+  PageIconName,
+  PageParent,
+  useMeta,
+} from '@/contexts/PageMetaContext';
 import { getRouteMeta } from '@/utils/page-meta';
 
 import { Input } from '@/components/ui/input';
@@ -15,12 +19,18 @@ import { MobileSidebar } from '@/components/AppSidebar';
 import { PageTitleBar } from '@/components/PageTitleBar';
 
 interface HeaderProps {
+  title?: string | null;
+  icon?: PageIconName | null;
+  parent?: PageParent | null;
   searchQuery?: string;
   setSearchQuery?: (query: string) => void;
   searchPlaceholder?: string;
 }
 
 export function Header({
+  title: titleProp,
+  icon: iconProp,
+  parent: parentProp,
   searchQuery = '',
   setSearchQuery,
   searchPlaceholder = 'Buscar episódios...',
@@ -31,6 +41,14 @@ export function Header({
   const hasSearch = Boolean(setSearchQuery);
 
   const pageMeta = useMemo(() => {
+    if (titleProp) {
+      return {
+        title: titleProp,
+        icon: iconProp ?? ('podcast' as const),
+        parent: parentProp ?? null,
+      };
+    }
+
     const routeMeta = getRouteMeta(pathname);
 
     if (routeMeta?.title && routeMeta.icon) {
@@ -46,7 +64,7 @@ export function Header({
       icon: icon ?? ('podcast' as const),
       parent: parent ?? null,
     };
-  }, [pathname, title, icon, parent]);
+  }, [pathname, title, icon, parent, titleProp, iconProp, parentProp]);
 
   const canGoBack = Boolean(pageMeta.parent);
 

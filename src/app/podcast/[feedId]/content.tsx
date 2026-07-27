@@ -1,6 +1,15 @@
 'use client';
 
-import { useState, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Loader2 } from 'lucide-react';
 
 import { Episode } from '@/types/episode';
@@ -13,37 +22,82 @@ import { fetchPodcastEpisodes } from '@/services/episodes';
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
 import { EpisodeModal } from '@/components/EpisodeModal';
+import { EpisodeGridSkeleton } from '@/components/EpisodeGridSkeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const ITEMS_PER_PAGE = 10;
 
+const PODCAST_PARENT = { label: 'Podcasts', href: '/' } as const;
+
+interface PodcastSearchContextValue {
+  searchQuery: string;
+}
+
+const PodcastSearchContext = createContext<PodcastSearchContextValue>({
+  searchQuery: '',
+});
+
+function usePodcastSearch() {
+  return useContext(PodcastSearchContext);
+}
+
 interface PodcastContentProps {
-  feedId: string;
   podcast: PodcastCatalogItem;
-  podcastFeed?: Episode[];
+  children: ReactNode;
 }
 
 export function PodcastContent({
-  feedId,
   podcast,
-  podcastFeed = [],
+  children,
 }: PodcastContentProps) {
   const { setMeta } = useMeta();
-  const [episodes, setEpisodes] = useState(podcastFeed);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useLayoutEffect(() => {
+    setMeta({
+      title: podcast.name,
+      icon: 'podcast',
+      parent: PODCAST_PARENT,
+    });
+  }, [podcast.name, setMeta]);
+
+  const searchValue = useMemo(() => ({ searchQuery }), [searchQuery]);
+
+  return (
+    <PodcastSearchContext.Provider value={searchValue}>
+      <div className="page-shell">
+        <Header
+          title={podcast.name}
+          icon="podcast"
+          parent={PODCAST_PARENT}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+        />
+        {children}
+      </div>
+    </PodcastSearchContext.Provider>
+  );
+}
+
+interface PodcastEpisodesProps {
+  feedId: string;
+  podcast: PodcastCatalogItem;
+  podcastFeed: Episode[];
+}
+
+export function PodcastEpisodes({
+  feedId,
+  podcast,
+  podcastFeed,
+}: PodcastEpisodesProps) {
+  const { searchQuery } = usePodcastSearch();
+  const [episodes, setEpisodes] = useState(podcastFeed);
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     setEpisodes(podcastFeed);
   }, [podcastFeed]);
-
-  useLayoutEffect(() => {
-    setMeta({
-      title: podcast.name,
-      icon: 'podcast',
-      parent: { label: 'Podcasts', href: '/' },
-    });
-  }, [podcast.name, setMeta]);
 
   const handleRefresh = useCallback(async () => {
     const feed = await fetchPodcastEpisodes(feedId, { fresh: true });
@@ -98,8 +152,7 @@ export function PodcastContent({
   }, [searchQuery]);
 
   return (
-    <div className="page-shell">
-      <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+    <>
       <main
         className="page-main transition-transform duration-200 md:transition-none"
         style={{
@@ -126,15 +179,10 @@ export function PodcastContent({
             <span>Puxe para atualizar</span>
           ) : null}
         </div>
-        <div className="page-heading">
-          <p className="text-sm font-medium text-primary mb-3">
-            {filteredEpisodes.length} episódio
-            {filteredEpisodes.length === 1 ? '' : 's'}
-          </p>
-          <p className="page-heading-description">
-            Ouça os episódios mais recentes de {podcast.name}
-          </p>
-        </div>
+        <PodcastEpisodesHeading
+          podcastName={podcast.name}
+          count={filteredEpisodes.length}
+        />
         {filteredEpisodes.length === 0 ? (
           <div className="page-empty">
             <h2 className="page-empty-title">Nenhum episódio encontrado</h2>
@@ -155,13 +203,51 @@ export function PodcastContent({
           </div>
         )}
       </main>
-      {selectedEpisode && (
+      {selectedEpisode ? (
         <EpisodeModal
           episode={selectedEpisode}
           isOpen={!!selectedEpisode}
           onClose={() => setSelectedEpisode(null)}
         />
+      ) : null}
+    </>
+  );
+}
+
+export function PodcastEpisodesFallback({
+  podcastName,
+}: {
+  podcastName: string;
+}) {
+  return (
+    <main className="page-main">
+      <PodcastEpisodesHeading podcastName={podcastName} loading />
+      <EpisodeGridSkeleton />
+    </main>
+  );
+}
+
+function PodcastEpisodesHeading({
+  podcastName,
+  count = 0,
+  loading = false,
+}: {
+  podcastName: string;
+  count?: number;
+  loading?: boolean;
+}) {
+  return (
+    <div className="page-heading">
+      {loading ? (
+        <Skeleton className="mb-3 h-4 w-28 rounded-md bg-primary/20" />
+      ) : (
+        <p className="mb-3 text-sm font-medium text-primary">
+          {count} episódio{count === 1 ? '' : 's'}
+        </p>
       )}
+      <p className="page-heading-description">
+        Ouça os episódios mais recentes de {podcastName}
+      </p>
     </div>
   );
 }

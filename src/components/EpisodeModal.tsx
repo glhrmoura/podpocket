@@ -194,8 +194,8 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
               </div>
             </div>
 
-            <section className="space-y-3 border-t border-border/50 pt-6">
-              <h3 className="text-sm font-semibold tracking-wide text-foreground">
+            <section className="space-y-3">
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
                 Descrição
               </h3>
               <div

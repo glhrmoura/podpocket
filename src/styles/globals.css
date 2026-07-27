@@ -211,7 +211,7 @@
   }
 
   .episode-description .episode-desc-title {
-    @apply mt-5 mb-1.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-foreground first:mt-0;
+    @apply mt-5 mb-1.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-zinc-700 dark:text-zinc-400 first:mt-0;
   }
 
   .episode-description h1,
@@ -220,12 +220,12 @@
   .episode-description h4,
   .episode-description h5,
   .episode-description h6 {
-    @apply mt-5 mb-1.5 text-[13px] font-semibold uppercase tracking-wide text-foreground first:mt-0;
+    @apply mt-5 mb-1.5 text-[13px] font-semibold uppercase tracking-wide text-zinc-700 dark:text-zinc-400 first:mt-0;
   }
 
   .episode-description strong,
   .episode-description b {
-    @apply font-semibold text-foreground;
+    @apply font-semibold text-zinc-700 dark:text-zinc-400;
   }
 
   .episode-description ul {
