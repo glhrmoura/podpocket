@@ -77,8 +77,8 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
 
   return (
     <div>
-      <div className="md:hidden flex gap-4 p-4 rounded-lg border border-border bg-card hover:bg-muted/30 transition-colors">
-        <div className="relative w-16 h-16 shrink-0 rounded-md overflow-hidden">
+      <div className="md:hidden flex gap-4 p-4 rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm hover:border-primary/30 transition-colors">
+        <div className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden ring-1 ring-border/50">
           <ImageWithFallback
             fill
             src={entry.imageUrl}
@@ -88,7 +88,7 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
           />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-sm line-clamp-2 mb-2">{entry.title}</h3>
+          <h3 className="font-semibold text-sm tracking-tight line-clamp-2 mb-2">{entry.title}</h3>
           <ProgressInfo currentTime={entry.currentTime} duration={duration} progress={progress} />
         </div>
         <div className="flex flex-col gap-2 shrink-0">
@@ -117,7 +117,7 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
         </div>
       </div>
 
-      <Card className="hidden md:flex h-full hover:shadow-lg transition-shadow flex-col relative">
+      <Card className="media-card hidden md:flex flex-col relative group">
         <Button
           size="icon"
           variant="ghost"
@@ -128,32 +128,34 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
           <Trash2 className="h-4 w-4" />
         </Button>
         <CardContent className="p-0 flex flex-col h-full">
-          <div className="relative aspect-square">
+          <div className="relative aspect-square overflow-hidden bg-muted">
             <ImageWithFallback
               fill
               src={entry.imageUrl}
               alt={entry.title}
-              className="object-cover"
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               fallbackSize={80}
             />
-            <div className="absolute inset-0 bg-black/20 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
               <Button
                 size="icon"
                 variant="secondary"
-                className="rounded-full w-16 h-16 bg-primary hover:bg-primary text-black"
+                className="rounded-full w-14 h-14 bg-primary hover:bg-primary text-black scale-90 group-hover:scale-100 transition-transform"
                 onClick={handlePlay}
                 aria-label={isCurrent && isPlaying ? 'Pausar' : 'Continuar reprodução'}
               >
                 {isCurrent && isPlaying ? (
-                  <Pause className="!h-8 !w-8" />
+                  <Pause className="!h-7 !w-7" />
                 ) : (
-                  <Play className="!h-8 !w-8 ml-1" />
+                  <Play className="!h-7 !w-7 ml-0.5" />
                 )}
               </Button>
             </div>
           </div>
           <div className="p-4 flex flex-col flex-grow gap-3">
-            <h3 className="text-lg font-bold line-clamp-2 pr-6">{entry.title}</h3>
+            <h3 className="text-base font-semibold tracking-tight line-clamp-2 pr-6 group-hover:text-primary transition-colors">
+              {entry.title}
+            </h3>
             <ProgressInfo currentTime={entry.currentTime} duration={duration} progress={progress} />
           </div>
         </CardContent>
