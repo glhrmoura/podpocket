@@ -1,6 +1,6 @@
 'use client';
 
-import { Menu } from 'lucide-react';
+import { PanelLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -16,8 +16,13 @@ export function MobileSidebar() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Abrir menu" className="h-9 w-9 md:hidden">
-          <Menu className="h-4 w-4" />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Abrir menu"
+          className="h-9 w-9 rounded-full text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:hidden"
+        >
+          <PanelLeft className="h-5 w-5" strokeWidth={1.75} />
         </Button>
       </SheetTrigger>
       <SheetContent
