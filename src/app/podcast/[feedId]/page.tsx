@@ -46,7 +46,6 @@ async function PodcastEpisodesLoader({
 
   return (
     <PodcastEpisodes
-      feedId={feedId}
       podcast={podcast}
       podcastFeed={podcastFeed}
     />

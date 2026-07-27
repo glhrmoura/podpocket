@@ -9,9 +9,10 @@ import { ImageWithFallback } from '@/components/ui/image';
 
 interface PodcastCardProps {
   podcast: PodcastCatalogItem;
+  priority?: boolean;
 }
 
-export function PodcastCard({ podcast }: PodcastCardProps) {
+export function PodcastCard({ podcast, priority = false }: PodcastCardProps) {
   return (
     <Link href={`/podcast/${podcast.id}`} className="group block h-full">
       <Card className="media-card cursor-pointer border-0 bg-transparent shadow-none hover:shadow-none hover:translate-y-0">
@@ -20,6 +21,7 @@ export function PodcastCard({ podcast }: PodcastCardProps) {
             <div className="relative aspect-square overflow-hidden rounded-3xl bg-muted ring-1 ring-border/50">
               <ImageWithFallback
                 fill
+                priority={priority}
                 src={podcast.imageUrl}
                 alt={podcast.name}
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"

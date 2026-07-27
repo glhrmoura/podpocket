@@ -70,8 +70,12 @@ export function Content({ podcasts }: ContentProps) {
           </div>
         ) : (
           <div className="catalog-grid">
-            {filteredPodcasts.map((podcast) => (
-              <PodcastCard key={podcast.id} podcast={podcast} />
+            {filteredPodcasts.map((podcast, index) => (
+              <PodcastCard
+                key={podcast.id}
+                podcast={podcast}
+                priority={index < 4}
+              />
             ))}
           </div>
         )}

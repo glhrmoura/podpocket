@@ -20,7 +20,11 @@ interface EpisodeCardProps {
   onClick: () => void;
 }
 
-export const EpisodeCard = memo(function EpisodeCard({ episode, onClick }: EpisodeCardProps) {
+export const EpisodeCard = memo(function EpisodeCard({
+  episode,
+  index,
+  onClick,
+}: EpisodeCardProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
   const isCurrentEpisode = currentEpisode?.id === episode.id;
 
@@ -31,6 +35,7 @@ export const EpisodeCard = memo(function EpisodeCard({ episode, onClick }: Episo
           <div className="relative aspect-square overflow-hidden bg-muted">
             <ImageWithFallback
               fill
+              priority={index <= 4}
               src={episode.imageUrl}
               alt={episode.title}
               className="object-cover transition-transform duration-500 ease-out md:group-hover:scale-105"

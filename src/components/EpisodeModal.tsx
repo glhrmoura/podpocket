@@ -22,6 +22,8 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [mounted, setMounted] = useState(false);
   const onCloseRef = useRef(onClose);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollLockYRef = useRef(0);
 
   onCloseRef.current = onClose;
 
@@ -44,17 +46,65 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
 
     const html = document.documentElement;
     const { body } = document;
-    const previousHtmlOverflow = html.style.overflow;
-    const previousBodyOverflow = body.style.overflow;
+    const scrollY = window.scrollY;
+    const scrollbarGap = window.innerWidth - html.clientWidth;
+    scrollLockYRef.current = scrollY;
+
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      bodyOverflow: body.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyLeft: body.style.left,
+      bodyRight: body.style.right,
+      bodyWidth: body.style.width,
+      bodyPaddingRight: body.style.paddingRight,
+    };
 
     html.style.overflow = 'hidden';
     body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    if (scrollbarGap > 0) {
+      body.style.paddingRight = `${scrollbarGap}px`;
+    }
+
+    const isInsideModalScroll = (target: EventTarget | null) => {
+      if (!(target instanceof Node)) return false;
+      return Boolean(scrollRef.current?.contains(target));
+    };
+
+    const preventBackgroundScroll = (event: TouchEvent | WheelEvent) => {
+      if (isInsideModalScroll(event.target)) return;
+      event.preventDefault();
+    };
+
     document.addEventListener('keydown', handleEscape);
+    document.addEventListener('touchmove', preventBackgroundScroll, {
+      passive: false,
+    });
+    document.addEventListener('wheel', preventBackgroundScroll, {
+      passive: false,
+    });
 
     return () => {
       document.removeEventListener('keydown', handleEscape);
-      html.style.overflow = previousHtmlOverflow;
-      body.style.overflow = previousBodyOverflow;
+      document.removeEventListener('touchmove', preventBackgroundScroll);
+      document.removeEventListener('wheel', preventBackgroundScroll);
+
+      html.style.overflow = previous.htmlOverflow;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.left = previous.bodyLeft;
+      body.style.right = previous.bodyRight;
+      body.style.width = previous.bodyWidth;
+      body.style.paddingRight = previous.bodyPaddingRight;
+
+      window.scrollTo(0, scrollLockYRef.current);
     };
   }, [isOpen]);
 
@@ -73,6 +123,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
       pause();
     } else {
       play(episode);
+      onClose();
     }
   };
 
@@ -109,7 +160,10 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
           </Button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-none touch-pan-y max-md:[scrollbar-width:none] max-md:[-ms-overflow-style:none] max-md:[&::-webkit-scrollbar]:hidden md:[&::-webkit-scrollbar]:w-[5px] md:[&::-webkit-scrollbar-track]:bg-transparent md:[&::-webkit-scrollbar-thumb]:bg-primary/70">
+        <div
+          ref={scrollRef}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-y-none touch-pan-y max-md:[scrollbar-width:none] max-md:[-ms-overflow-style:none] max-md:[&::-webkit-scrollbar]:hidden md:[&::-webkit-scrollbar]:w-[5px] md:[&::-webkit-scrollbar-track]:bg-transparent md:[&::-webkit-scrollbar-thumb]:bg-primary/70"
+        >
           <div className="flex flex-col gap-6 p-5 pt-14 md:gap-8 md:p-8 md:pt-8">
             <div className="flex flex-col gap-5 md:flex-row md:items-start md:gap-8">
               <div className="mx-auto w-44 shrink-0 sm:w-52 md:mx-0 md:w-56">

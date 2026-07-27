@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -10,20 +9,16 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Loader2 } from 'lucide-react';
 
 import { Episode } from '@/types/episode';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
-import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
-import { fetchPodcastEpisodes } from '@/services/episodes';
 
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
 import { EpisodeModal } from '@/components/EpisodeModal';
 import { EpisodeGridSkeleton } from '@/components/EpisodeGridSkeleton';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -80,13 +75,11 @@ export function PodcastContent({
 }
 
 interface PodcastEpisodesProps {
-  feedId: string;
   podcast: PodcastCatalogItem;
   podcastFeed: Episode[];
 }
 
 export function PodcastEpisodes({
-  feedId,
   podcast,
   podcastFeed,
 }: PodcastEpisodesProps) {
@@ -98,17 +91,6 @@ export function PodcastEpisodes({
   useEffect(() => {
     setEpisodes(podcastFeed);
   }, [podcastFeed]);
-
-  const handleRefresh = useCallback(async () => {
-    const feed = await fetchPodcastEpisodes(feedId, { fresh: true });
-    setEpisodes(feed);
-    setPage(1);
-  }, [feedId]);
-
-  const { pullDistance, isRefreshing, isReady } = usePullToRefresh({
-    onRefresh: handleRefresh,
-    enabled: !selectedEpisode,
-  });
 
   const filteredEpisodes = useMemo(() => {
     if (!episodes) return [];
@@ -153,32 +135,7 @@ export function PodcastEpisodes({
 
   return (
     <>
-      <main
-        className="page-main transition-transform duration-200 md:transition-none"
-        style={{
-          transform:
-            pullDistance > 0 || isRefreshing
-              ? `translateY(${pullDistance}px)`
-              : undefined,
-        }}
-      >
-        <div
-          className="md:hidden flex items-center justify-center text-base text-muted-foreground overflow-hidden py-2"
-          style={{
-            height:
-              pullDistance > 0 || isRefreshing
-                ? Math.max(pullDistance, isRefreshing ? 64 : 0)
-                : 0,
-          }}
-        >
-          {isRefreshing ? (
-            <Loader2 className="h-7 w-7 animate-spin text-primary" />
-          ) : isReady ? (
-            <span>Solte para atualizar</span>
-          ) : pullDistance > 0 ? (
-            <span>Puxe para atualizar</span>
-          ) : null}
-        </div>
+      <main className="page-main">
         <PodcastEpisodesHeading
           podcastName={podcast.name}
           count={filteredEpisodes.length}
@@ -236,15 +193,21 @@ function PodcastEpisodesHeading({
   count?: number;
   loading?: boolean;
 }) {
+  const countLabel = `${count} episódio${count === 1 ? '' : 's'}`;
+
   return (
     <div className="page-heading">
-      {loading ? (
-        <Skeleton className="mb-3 h-4 w-28 rounded-md bg-muted/40" />
-      ) : (
-        <p className="mb-3 text-sm font-medium text-primary">
-          {count} episódio{count === 1 ? '' : 's'}
-        </p>
-      )}
+      <div className="relative mb-3 h-5 text-sm font-medium leading-5 text-primary">
+        <span className={loading ? 'invisible block leading-5' : 'block leading-5'}>
+          {loading ? '0000 episódios' : countLabel}
+        </span>
+        {loading ? (
+          <span
+            className="absolute left-0 top-1/2 h-3.5 w-[7.5rem] -translate-y-1/2 animate-pulse rounded-sm bg-foreground/15"
+            aria-hidden
+          />
+        ) : null}
+      </div>
       <p className="page-heading-description">
         Ouça os episódios mais recentes de {podcastName}
       </p>

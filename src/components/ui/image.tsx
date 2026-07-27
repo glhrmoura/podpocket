@@ -17,6 +17,7 @@ interface ImageWithFallbackProps {
   sizes?: string;
   quality?: number;
   loading?: 'lazy' | 'eager';
+  priority?: boolean;
 }
 
 function imageLoader({ src }: ImageLoaderProps) {
@@ -35,6 +36,7 @@ export const ImageWithFallback = memo(function ImageWithFallback({
   sizes,
   quality,
   loading = 'lazy',
+  priority = false,
 }: ImageWithFallbackProps) {
   const [imageError, setImageError] = useState(false);
   const hasSrc = Boolean(src) && !imageError;
@@ -87,7 +89,8 @@ export const ImageWithFallback = memo(function ImageWithFallback({
         fill
         sizes={sizes || '100vw'}
         quality={quality}
-        loading={loading}
+        priority={priority}
+        loading={priority ? undefined : loading}
         unoptimized
         className={className}
         onError={() => setImageError(true)}
@@ -104,7 +107,8 @@ export const ImageWithFallback = memo(function ImageWithFallback({
       height={height || 100}
       sizes={sizes}
       quality={quality}
-      loading={loading}
+      priority={priority}
+      loading={priority ? undefined : loading}
       unoptimized
       className={className}
       onError={() => setImageError(true)}
