@@ -22,7 +22,7 @@ export function SidebarPanel({
       <div
         className={cn(
           'app-sidebar-header',
-          collapsed ? 'justify-start pl-2.5 pr-5' : 'px-6'
+          collapsed ? 'justify-center px-2' : 'px-6'
         )}
         style={
           showClosePadding
@@ -32,7 +32,9 @@ export function SidebarPanel({
             : undefined
         }
       >
-        <div className="min-w-0">
+        <div
+          className={cn('min-w-0', collapsed && 'flex w-full justify-center')}
+        >
           <SidebarBrand
             closeOnNavigate={closeOnNavigate}
             collapsed={collapsed}

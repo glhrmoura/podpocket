@@ -123,14 +123,19 @@
       padding-top: 0;
       padding-bottom: 0;
       padding-left: 2rem;
+      transition: padding-left 0.25s ease;
     }
 
     .app-player {
       left: var(--sidebar-width);
     }
 
-    .app-shell[data-sidebar-collapsed="true"] {
+    .app-shell[data-sidebar-collapsed='true'] {
       --sidebar-width: var(--sidebar-width-collapsed);
+    }
+
+    .app-shell[data-sidebar-collapsed='true'] .app-header-inner {
+      padding-left: 3.25rem;
     }
   }
 

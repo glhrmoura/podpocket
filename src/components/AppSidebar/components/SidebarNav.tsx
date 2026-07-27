@@ -45,7 +45,7 @@ export function SidebarNav({
               className={cn(
                 'group relative flex items-center rounded-xl text-sm transition-all duration-200',
                 collapsed
-                  ? 'justify-center p-2.5'
+                  ? 'justify-center p-0'
                   : 'gap-3 px-3 py-3',
                 active
                   ? 'bg-primary/10 font-medium text-primary shadow-sm shadow-primary/5'
@@ -56,7 +56,9 @@ export function SidebarNav({
                 <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary" />
               ) : null}
               {collapsed ? (
-                <Icon className="h-5 w-5" />
+                <span className="flex h-9 w-9 items-center justify-center">
+                  <Icon className="h-5 w-5" />
+                </span>
               ) : (
                 <span
                   className={cn(
