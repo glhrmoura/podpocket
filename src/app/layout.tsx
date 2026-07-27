@@ -3,7 +3,7 @@ import { Figtree } from 'next/font/google';
 
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { Providers } from '@/providers';
-import { getPodFeed } from '@/services/podcast';
+import { getAllPodFeeds } from '@/services/podcast';
 import { PageViewTracker } from '@/components/PageViewTracker';
 
 import '@/styles/globals.css';
@@ -65,7 +65,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const episodes = await getPodFeed();
+  const episodes = await getAllPodFeeds();
 
   return (
     <html lang="pt-BR" suppressHydrationWarning>
