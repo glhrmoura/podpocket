@@ -1,0 +1,27 @@
+const CATEGORY_LABELS: Record<string, string> = {
+  Arts: 'Artes',
+  'Audio book': 'Audiolivro',
+  Business: 'Negócios',
+  Comedy: 'Comédia',
+  Education: 'Educação',
+  Fiction: 'Ficção',
+  Government: 'Governo',
+  'Health & Fitness': 'Saúde e Fitness',
+  History: 'História',
+  'Kids & Family': 'Infantil e Família',
+  Leisure: 'Lazer',
+  Music: 'Música',
+  News: 'Notícias',
+  'Religion & Spirituality': 'Religião e Espiritualidade',
+  Science: 'Ciência',
+  'Society & Culture': 'Sociedade e Cultura',
+  Sports: 'Esportes',
+  'TV & Film': 'TV e Cinema',
+  Technology: 'Tecnologia',
+  'True Crime': 'True Crime',
+};
+
+export function getCategoryLabel(category: string): string {
+  if (!category) return '';
+  return CATEGORY_LABELS[category] || category;
+}

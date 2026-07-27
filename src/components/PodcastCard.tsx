@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
+import { getCategoryLabel } from '@/utils/category';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { ImageWithFallback } from '@/components/ui/image';
@@ -31,7 +32,7 @@ export function PodcastCard({ podcast, priority = false }: PodcastCardProps) {
             <div className="pt-4 px-0.5 flex flex-col flex-grow">
               {podcast.author || podcast.category ? (
                 <p className="text-xs font-medium uppercase tracking-wider text-primary/80 mb-1.5 line-clamp-1">
-                  {podcast.author || podcast.category}
+                  {podcast.author || getCategoryLabel(podcast.category)}
                 </p>
               ) : null}
               <h3 className="text-lg font-semibold tracking-tight leading-snug mb-1.5 line-clamp-2 group-hover:text-primary transition-colors">
