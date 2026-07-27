@@ -28,11 +28,6 @@ export function SidebarNav({
 
   return (
     <nav className={cn('flex-1 py-5', collapsed ? 'px-2' : 'px-3')}>
-      {!collapsed ? (
-        <p className="mb-3 px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70">
-          Navegação
-        </p>
-      ) : null}
       <div className="space-y-1">
         {menuItems.map(({ href, label, iconName }) => {
           const Icon = icons[iconName];

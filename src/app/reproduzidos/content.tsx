@@ -41,7 +41,7 @@ export function ReproduzidosContent() {
             </p>
           </div>
         ) : (
-          <div className="space-y-3 md:space-y-0 catalog-grid">
+          <div className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-5 lg:gap-6">
             {history.map((entry) => (
               <PlayedEpisodeItem key={entry.episodeId} entry={entry} />
             ))}
