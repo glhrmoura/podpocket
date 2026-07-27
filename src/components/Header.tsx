@@ -1,15 +1,17 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useMemo } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import { ArrowLeft, Search } from 'lucide-react';
 
 import { useMeta } from '@/contexts/PageMetaContext';
+import { getRouteMeta } from '@/utils/page-meta';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { ThemeToggle } from './ThemeToggle';
 import { MobileSidebar } from '@/components/AppSidebar';
+import { PageTitleBar } from './PageTitleBar';
 
 interface HeaderProps {
   searchQuery?: string;
@@ -23,82 +25,96 @@ export function Header({
   searchPlaceholder = 'Buscar episódios...',
 }: HeaderProps) {
   const router = useRouter();
-  const { title } = useMeta();
-  const isSubpage = Boolean(title);
+  const pathname = usePathname();
+  const { title, icon, parent } = useMeta();
   const hasSearch = Boolean(setSearchQuery);
+
+  const pageMeta = useMemo(() => {
+    const routeMeta = getRouteMeta(pathname);
+
+    if (routeMeta?.title && routeMeta.icon) {
+      return {
+        title: routeMeta.title,
+        icon: routeMeta.icon,
+        parent: routeMeta.parent,
+      };
+    }
+
+    return {
+      title: title ?? 'Podcasts',
+      icon: icon ?? ('podcast' as const),
+      parent: parent ?? null,
+    };
+  }, [pathname, title, icon, parent]);
+
+  const canGoBack = Boolean(pageMeta.parent);
 
   const handleBack = () => {
     if (typeof window !== 'undefined' && window.history.length > 1) {
       router.back();
     } else {
-      router.push('/');
+      router.push(pageMeta.parent?.href || '/');
     }
   };
 
   const searchField = (
     <div className="relative w-full md:w-80">
-      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
       <Input
         placeholder={searchPlaceholder}
-        className="pl-10 h-10 rounded-2xl border-border/60 bg-muted/40 focus-visible:bg-background transition-colors"
+        className="h-9 pl-10 rounded-2xl border-border/60 bg-muted/40 focus-visible:bg-background transition-colors"
         value={searchQuery}
         onChange={(e) => setSearchQuery?.(e.target.value)}
       />
     </div>
   );
 
+  const titleBar = (
+    <PageTitleBar
+      title={pageMeta.title}
+      icon={pageMeta.icon}
+      parent={pageMeta.parent}
+      className="min-w-0"
+    />
+  );
+
   return (
     <header className="app-header">
       <div
-        className="container mx-auto px-4 pb-4"
-        style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}
+        className="container mx-auto px-4 pb-3"
+        style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}
       >
-        {isSubpage && (
-          <div className="md:hidden flex flex-col gap-4 w-full">
-            <div className="grid grid-cols-[2.5rem_1fr_auto] items-center w-full gap-2">
+        <div className="md:hidden flex flex-col gap-3 w-full">
+          <div className="flex h-9 w-full items-center gap-2">
+            {canGoBack ? (
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={handleBack}
                 aria-label="Voltar"
-                className="shrink-0"
+                className="h-9 w-9 shrink-0 rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                <ArrowLeft className="h-5 w-5" />
+                <ArrowLeft className="h-4 w-4" />
               </Button>
-              <h1 className="text-lg font-semibold text-center truncate px-2">{title}</h1>
-              <div className="flex items-center gap-1 shrink-0">
-                <ThemeToggle />
-                <MobileSidebar />
-              </div>
-            </div>
-            {hasSearch && searchField}
-          </div>
-        )}
-        <div
-          className={cn(
-            'flex flex-col md:flex-row md:items-center justify-between gap-4 w-full',
-            isSubpage && 'hidden md:flex'
-          )}
-        >
-          <div className="flex items-center justify-between gap-4 w-full md:w-auto">
-            <div className="md:hidden">
-              <span className="text-xl font-bold text-primary">PodPocket</span>
-            </div>
-            <div className="flex items-center gap-1 md:hidden">
+            ) : null}
+            <PageTitleBar
+              title={pageMeta.title}
+              icon={pageMeta.icon}
+              className="min-w-0 flex-1"
+            />
+            <div className="flex h-9 shrink-0 items-center gap-1">
               <ThemeToggle />
               <MobileSidebar />
             </div>
           </div>
-          <div
-            className={cn(
-              'items-center gap-4 w-full md:w-auto md:ml-auto',
-              hasSearch ? 'flex' : 'hidden md:flex'
-            )}
-          >
+          {hasSearch ? searchField : null}
+        </div>
+
+        <div className="hidden md:flex md:h-9 md:items-center justify-between gap-4 w-full">
+          {titleBar}
+          <div className="flex h-9 items-center gap-4">
             {hasSearch && searchField}
-            <div className="hidden md:flex items-center gap-1">
-              <ThemeToggle />
-            </div>
+            <ThemeToggle />
           </div>
         </div>
       </div>
