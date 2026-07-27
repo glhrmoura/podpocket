@@ -9,12 +9,11 @@ import {
 
 import { usePlayer } from '@/contexts/PlayerContext';
 
-import { PlayerInfo } from './player/PlayerInfo';
-import { PlayerActions } from './player/PlayerActions';
-import { PlayerProgress } from './player/PlayerProgress';
-import { PlayerControls } from './player/PlayerControls';
-
-import { PlayerMaximized } from './PlayerMaximized';
+import { PlayerInfo } from '@/components/player/PlayerInfo';
+import { PlayerActions } from '@/components/player/PlayerActions';
+import { PlayerProgress } from '@/components/player/PlayerProgress';
+import { PlayerControls } from '@/components/player/PlayerControls';
+import { PlayerMaximized } from '@/components/PlayerMaximized';
 
 export function Player() {
   const {

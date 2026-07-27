@@ -2,14 +2,18 @@
 
 import { useLayoutEffect, useMemo, useState } from 'react';
 
-import { PODCASTS } from '@/constants/podcasts';
+import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
 
 import { Header } from '@/components/Header';
 import { PodcastCard } from '@/components/PodcastCard';
 
-export function Content() {
+interface ContentProps {
+  podcasts: PodcastCatalogItem[];
+}
+
+export function Content({ podcasts }: ContentProps) {
   const { setMeta } = useMeta();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -22,11 +26,11 @@ export function Content() {
   }, [setMeta]);
 
   const filteredPodcasts = useMemo(() => {
-    if (!searchQuery) return PODCASTS;
+    if (!searchQuery) return podcasts;
 
     const normalizedQuery = normalizeText(searchQuery);
 
-    return PODCASTS.filter((podcast) => {
+    return podcasts.filter((podcast) => {
       const normalizedName = normalizeText(podcast.name);
       const normalizedAuthor = normalizeText(podcast.author);
       const normalizedDescription = normalizeText(podcast.description);
@@ -37,7 +41,7 @@ export function Content() {
         normalizedDescription.includes(normalizedQuery)
       );
     });
-  }, [searchQuery]);
+  }, [podcasts, searchQuery]);
 
   return (
     <div className="page-shell">

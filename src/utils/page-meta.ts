@@ -1,4 +1,3 @@
-import { getPodcastById } from '@/constants/podcasts';
 import type { PageIconName, PageMeta, PageParent } from '@/contexts/PageMetaContext';
 
 export const HOME_META: PageMeta = {
@@ -23,11 +22,8 @@ export function getRouteMeta(pathname: string): PageMeta | null {
   }
 
   if (pathname.startsWith('/podcast/')) {
-    const feedId = pathname.split('/')[2] || '';
-    const podcast = feedId ? getPodcastById(feedId) : undefined;
-
     return {
-      title: podcast?.name ?? 'Podcast',
+      title: null,
       icon: 'podcast' as PageIconName,
       parent: { label: 'Podcasts', href: '/' } satisfies PageParent,
     };

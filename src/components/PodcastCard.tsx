@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 
-import { PodcastCatalogItem } from '@/constants/podcasts';
+import { PodcastCatalogItem } from '@/types/podcast-catalog';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { ImageWithFallback } from '@/components/ui/image';

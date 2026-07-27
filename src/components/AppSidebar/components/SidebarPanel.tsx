@@ -2,10 +2,10 @@
 
 import { cn } from '@/lib/utils';
 
-import { SidebarBrand } from './SidebarBrand';
-import { SidebarCollapseToggle } from './SidebarCollapseToggle';
-import { SidebarFooter } from './SidebarFooter';
-import { SidebarNav } from './SidebarNav';
+import { SidebarBrand } from '@/components/AppSidebar/components/SidebarBrand';
+import { SidebarCollapseToggle } from '@/components/AppSidebar/components/SidebarCollapseToggle';
+import { SidebarFooter } from '@/components/AppSidebar/components/SidebarFooter';
+import { SidebarNav } from '@/components/AppSidebar/components/SidebarNav';
 
 interface SidebarPanelProps {
   closeOnNavigate?: boolean;

@@ -1,5 +1,11 @@
+import { listPodcasts } from '@/server/services/catalog';
+
 import { Content } from '@/app/content';
 
+export const revalidate = 3600;
+
 export default function Home() {
-  return <Content />;
+  const podcasts = listPodcasts();
+
+  return <Content podcasts={podcasts} />;
 }

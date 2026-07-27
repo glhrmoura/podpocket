@@ -2,9 +2,9 @@
 
 import { cn } from '@/lib/utils';
 
-import { useSidebar } from './context/SidebarContext';
-import { SidebarPanel } from './components/SidebarPanel';
-import { MobileSidebar } from './components/MobileSidebar';
+import { useSidebar } from '@/components/AppSidebar/context/SidebarContext';
+import { SidebarPanel } from '@/components/AppSidebar/components/SidebarPanel';
+import { MobileSidebar } from '@/components/AppSidebar/components/MobileSidebar';
 
 export function AppSidebar() {
   const { collapsed } = useSidebar();
@@ -20,4 +20,7 @@ export function AppSidebar() {
 }
 
 export { MobileSidebar };
-export { SidebarProvider, useSidebar } from './context/SidebarContext';
+export {
+  SidebarProvider,
+  useSidebar,
+} from '@/components/AppSidebar/context/SidebarContext';

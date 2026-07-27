@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 
-import { SidebarPanel } from './SidebarPanel';
+import { SidebarPanel } from '@/components/AppSidebar/components/SidebarPanel';
 
 export function MobileSidebar() {
   return (

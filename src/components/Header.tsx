@@ -10,9 +10,9 @@ import { getRouteMeta } from '@/utils/page-meta';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { ThemeToggle } from './ThemeToggle';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { MobileSidebar } from '@/components/AppSidebar';
-import { PageTitleBar } from './PageTitleBar';
+import { PageTitleBar } from '@/components/PageTitleBar';
 
 interface HeaderProps {
   searchQuery?: string;

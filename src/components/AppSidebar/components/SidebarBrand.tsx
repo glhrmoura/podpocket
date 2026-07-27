@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { SheetClose } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
-import { PodPocketMark } from './PodPocketMark';
+import { PodPocketMark } from '@/components/AppSidebar/components/PodPocketMark';
 
 interface SidebarBrandProps {
   closeOnNavigate?: boolean;

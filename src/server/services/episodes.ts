@@ -1,12 +1,9 @@
-'use server';
-
 import { parseString } from 'xml2js';
 
 import { XmlItem, XmlResult, Episode } from '@/types/podcast';
-
 import { generateId } from '@/utils/id';
 import { parseDuration } from '@/utils/duration';
-import { getFeedUrlByPodcastId } from '@/services/podcast-feeds';
+import { getFeedUrlByPodcastId } from '@/server/services/catalog';
 
 function firstText(value?: string[]): string {
   return value?.[0]?.toString?.() || '';
@@ -74,27 +71,23 @@ function parseEpisodes(xml: string): Promise<Episode[]> {
   });
 }
 
-export async function getPodFeed(
+export async function listEpisodesByPodcastId(
   feedId: string,
   options?: { fresh?: boolean }
 ): Promise<Episode[]> {
-  try {
-    const response = await fetch(getFeedUrlByPodcastId(feedId), {
-      ...(options?.fresh ? { cache: 'no-store' } : {}),
-      headers: {
-        accept: 'application/rss+xml, application/xml, text/xml, */*',
-      },
-    });
+  const response = await fetch(getFeedUrlByPodcastId(feedId), {
+    ...(options?.fresh ? { cache: 'no-store' } : {}),
+    headers: {
+      accept: 'application/rss+xml, application/xml, text/xml, */*',
+    },
+  });
 
-    if (!response.ok) {
-      throw new Error(
-        `Failed to fetch podcast feed: ${response.status} ${response.statusText}`
-      );
-    }
-
-    const xml = await response.text();
-    return parseEpisodes(xml);
-  } catch (error) {
-    throw error;
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch podcast feed: ${response.status} ${response.statusText}`
+    );
   }
+
+  const xml = await response.text();
+  return parseEpisodes(xml);
 }

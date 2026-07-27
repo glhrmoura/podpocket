@@ -4,7 +4,7 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import { useSidebar } from '../context/SidebarContext';
+import { useSidebar } from '@/components/AppSidebar/context/SidebarContext';
 
 export function SidebarCollapseToggle() {
   const { collapsed, toggleCollapsed } = useSidebar();

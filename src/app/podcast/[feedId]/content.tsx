@@ -4,11 +4,11 @@ import { useState, useEffect, useLayoutEffect, useMemo, useCallback } from 'reac
 import { Loader2 } from 'lucide-react';
 
 import { Episode } from '@/types/episode';
-import { PodcastCatalogItem } from '@/constants/podcasts';
+import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
-import { getPodFeed } from '@/services/podcast';
+import { fetchPodcastEpisodes } from '@/services/episodes';
 
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
@@ -46,7 +46,7 @@ export function PodcastContent({
   }, [podcast.name, setMeta]);
 
   const handleRefresh = useCallback(async () => {
-    const feed = await getPodFeed(feedId, { fresh: true });
+    const feed = await fetchPodcastEpisodes(feedId, { fresh: true });
     setEpisodes(feed);
     setPage(1);
   }, [feedId]);

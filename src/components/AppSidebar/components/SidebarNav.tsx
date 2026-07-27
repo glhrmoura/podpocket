@@ -7,8 +7,8 @@ import { History, Podcast } from 'lucide-react';
 import { SheetClose } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
-import { isActivePath } from '../utils/isActivePath';
-import { menuItems } from '../utils/menuItems';
+import { isActivePath } from '@/components/AppSidebar/utils/isActivePath';
+import { menuItems } from '@/components/AppSidebar/utils/menuItems';
 
 const icons = {
   Podcast,

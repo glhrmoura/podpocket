@@ -4,7 +4,7 @@ import { Github, Mail } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
-import packageJson from '../../../../package.json';
+import packageJson from '@package';
 
 interface SidebarFooterProps {
   collapsed?: boolean;

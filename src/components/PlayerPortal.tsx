@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Player } from './Player';
+import { Player } from '@/components/Player';
 
 export function PlayerPortal() {
   const [mounted, setMounted] = useState(false);
