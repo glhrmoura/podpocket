@@ -22,6 +22,7 @@
   --border: 240 5.9% 90%;
   --input: 240 5.9% 90%;
   --ring: 240 5.9% 10%;
+  --sidebar-width: 17.5rem;
 }
 
 .dark {
@@ -70,6 +71,37 @@
 }
 
 @layer components {
+  .app-shell {
+    @apply min-h-dvh;
+  }
+
+  .app-sidebar {
+    @apply fixed inset-y-0 left-0 z-40 flex-col border-r border-border/50 bg-background/95 backdrop-blur-xl;
+    width: var(--sidebar-width);
+  }
+
+  .app-content {
+    @apply relative min-h-dvh;
+  }
+
+  .app-header {
+    @apply fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/55;
+  }
+
+  @media (min-width: 768px) {
+    .app-content {
+      padding-left: var(--sidebar-width);
+    }
+
+    .app-header {
+      left: var(--sidebar-width);
+    }
+
+    .app-player {
+      left: var(--sidebar-width);
+    }
+  }
+
   .page-shell {
     @apply min-h-dvh bg-background relative;
   }
@@ -91,6 +123,12 @@
       radial-gradient(ellipse 40% 30% at 100% 0%, hsl(var(--primary) / 0.04), transparent 50%);
   }
 
+  @media (min-width: 768px) {
+    .page-shell::before {
+      left: var(--sidebar-width);
+    }
+  }
+
   .page-main {
     @apply container mx-auto px-4 pb-12 relative z-[1];
     padding-top: calc(9.5rem + env(safe-area-inset-top));
@@ -104,7 +142,7 @@
   @media (min-width: 768px) {
     .page-main,
     .page-main-sub {
-      padding-top: calc(6rem + 1.5rem);
+      padding-top: calc(5.5rem + 1.5rem);
     }
   }
 
@@ -137,7 +175,7 @@
   }
 
   .media-card {
-    @apply h-full overflow-hidden rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm
+    @apply h-full overflow-hidden rounded-3xl border border-border/60 bg-card/80 backdrop-blur-sm
       shadow-sm transition-all duration-300 ease-out
       hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-0.5;
   }
@@ -155,6 +193,7 @@
 
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--primary));
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
