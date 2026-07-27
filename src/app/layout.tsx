@@ -3,7 +3,6 @@ import { Figtree } from 'next/font/google';
 
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { Providers } from '@/providers';
-import { getAllPodFeeds } from '@/services/podcast';
 import { PageViewTracker } from '@/components/PageViewTracker';
 
 import '@/styles/globals.css';
@@ -60,19 +59,17 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const episodes = await getAllPodFeeds();
-
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body className={figtree.className}>
         <div id="root">
           <ThemeProvider>
-            <Providers episodes={episodes}>
+            <Providers>
               <PageViewTracker />
               {children}
               <Player />
