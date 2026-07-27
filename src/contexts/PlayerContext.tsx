@@ -10,7 +10,7 @@ import {
   trackPlaybackSpeed,
   trackEpisodeComplete
 } from '@/services/firebase';
-import { upsertPlaybackEntry } from '@/utils/playbackHistory';
+import { getPlaybackHistory, upsertPlaybackEntry } from '@/utils/playbackHistory';
 
 interface PlayerContextType {
   currentEpisode: Episode | null;
@@ -31,14 +31,66 @@ interface PlayerContextType {
   close: () => void;
 }
 
+interface SavedPlayerState {
+  episode?: Episode;
+  episodeId?: string;
+  currentTime: number;
+  isPlaying: boolean;
+}
+
 const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
 
 interface PlayerProviderProps {
   children: React.ReactNode;
-  episodes: Episode[];
 }
 
-export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
+function savePlayerState(
+  episode: Episode | null,
+  currentTime: number,
+  isPlaying: boolean
+) {
+  if (!episode) return;
+
+  localStorage.setItem(
+    'playerState',
+    JSON.stringify({
+      episode,
+      episodeId: episode.id,
+      currentTime,
+      isPlaying,
+    } satisfies SavedPlayerState)
+  );
+}
+
+function resolveSavedEpisode(saved: SavedPlayerState): Episode | null {
+  if (saved.episode?.audioUrl) {
+    return saved.episode;
+  }
+
+  if (!saved.episodeId) {
+    return null;
+  }
+
+  const entry = getPlaybackHistory().find(
+    (item) => item.episodeId === saved.episodeId
+  );
+
+  if (!entry) {
+    return null;
+  }
+
+  return {
+    id: entry.episodeId,
+    title: entry.title,
+    description: entry.description,
+    imageUrl: entry.imageUrl,
+    audioUrl: entry.audioUrl,
+    duration: entry.duration,
+    publishedAt: entry.publishedAt,
+  };
+}
+
+export function PlayerProvider({ children }: PlayerProviderProps) {
   const [currentEpisode, setCurrentEpisode] = useState<Episode | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -56,7 +108,6 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
     if (!audioRef.current) {
       audioRef.current = new Audio();
       audioRef.current.preload = 'metadata';
-      console.log('Audio element initialized');
     }
 
     const audio = audioRef.current;
@@ -66,19 +117,14 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
         const newTime = audio.currentTime;
         setCurrentTime(newTime);
         if (currentEpisode) {
-          localStorage.setItem('playerState', JSON.stringify({
-            episodeId: currentEpisode.id,
-            currentTime: newTime,
-            isPlaying
-          }));
+          savePlayerState(currentEpisode, newTime, isPlaying);
         }
       }
     };
 
     const handleDurationChange = () => {
       if (audio) {
-        const newDuration = audio.duration;
-        setDuration(newDuration);
+        setDuration(audio.duration);
       }
     };
 
@@ -105,14 +151,9 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
       }
     };
 
-    const handleLoadStart = () => {
-      console.log('Audio loading started');
-    };
-
     const handleUserInteraction = () => {
       if (!hasUserInteracted.current) {
         hasUserInteracted.current = true;
-        console.log('User interaction detected');
       }
     };
 
@@ -121,7 +162,6 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('error', handleError);
     audio.addEventListener('canplay', handleCanPlay);
-    audio.addEventListener('loadstart', handleLoadStart);
     window.addEventListener('click', handleUserInteraction);
     window.addEventListener('touchstart', handleUserInteraction);
     window.addEventListener('keydown', handleUserInteraction);
@@ -129,16 +169,14 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
     const savedState = localStorage.getItem('playerState');
     if (savedState) {
       try {
-        const { episodeId, currentTime: savedTime, isPlaying: wasPlaying } = JSON.parse(savedState);
-        if (episodeId) {
-          const episode = episodes.find(ep => ep.id === episodeId);
-          if (episode) {
-            setCurrentEpisode(episode);
-            setCurrentTime(savedTime);
+        const parsed = JSON.parse(savedState) as SavedPlayerState;
+        const episode = resolveSavedEpisode(parsed);
 
-            audio.src = episode.audioUrl;
-            audio.currentTime = savedTime;
-          }
+        if (episode) {
+          setCurrentEpisode(episode);
+          setCurrentTime(parsed.currentTime || 0);
+          audio.src = episode.audioUrl;
+          audio.currentTime = parsed.currentTime || 0;
         }
       } catch (error) {
         console.error('Error loading saved player state:', error);
@@ -151,20 +189,15 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('error', handleError);
       audio.removeEventListener('canplay', handleCanPlay);
-      audio.removeEventListener('loadstart', handleLoadStart);
       window.removeEventListener('click', handleUserInteraction);
       window.removeEventListener('touchstart', handleUserInteraction);
       window.removeEventListener('keydown', handleUserInteraction);
 
       if (currentEpisode && audio) {
-        localStorage.setItem('playerState', JSON.stringify({
-          episodeId: currentEpisode.id,
-          currentTime: audio.currentTime,
-          isPlaying
-        }));
+        savePlayerState(currentEpisode, audio.currentTime, isPlaying);
       }
     };
-  }, [episodes]);
+  }, []);
 
   useEffect(() => {
     if (isPlaying && audioRef.current) {
@@ -173,11 +206,7 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
           const newTime = audioRef.current.currentTime;
           setCurrentTime(newTime);
           if (currentEpisode) {
-            localStorage.setItem('playerState', JSON.stringify({
-              episodeId: currentEpisode.id,
-              currentTime: newTime,
-              isPlaying
-            }));
+            savePlayerState(currentEpisode, newTime, isPlaying);
             const now = Date.now();
             if (now - lastHistorySaveRef.current >= 5000) {
               lastHistorySaveRef.current = now;
@@ -208,22 +237,15 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
 
     const audio = audioRef.current;
     const resumeTime = startTime ?? 0;
-    console.log('Playing episode:', episode.title);
-    console.log('Audio URL:', episode.audioUrl);
 
     if (currentEpisode?.id === episode.id) {
       if (startTime !== undefined) {
         audio.currentTime = startTime;
         setCurrentTime(startTime);
       }
-      localStorage.setItem('playerState', JSON.stringify({
-        episodeId: episode.id,
-        currentTime: audio.currentTime,
-        isPlaying: true
-      }));
+      savePlayerState(episode, audio.currentTime, true);
       audio.play()
         .then(() => {
-          console.log('Resumed playback');
           setIsPlaying(true);
           trackPlay(episode.title);
           upsertPlaybackEntry(episode, audio.currentTime);
@@ -235,11 +257,7 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
       return;
     }
 
-    localStorage.setItem('playerState', JSON.stringify({
-      episodeId: episode.id,
-      currentTime: resumeTime,
-      isPlaying: true
-    }));
+    savePlayerState(episode, resumeTime, true);
     upsertPlaybackEntry(episode, resumeTime);
 
     setCurrentEpisode(episode);
@@ -252,7 +270,6 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
 
     audio.play()
       .then(() => {
-        console.log('Playback started successfully');
         setIsPlaying(true);
         trackPlay(episode.title);
       })
@@ -272,6 +289,7 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
       { ...currentEpisode, duration: audio.duration || currentEpisode.duration },
       audio.currentTime
     );
+    savePlayerState(currentEpisode, audio.currentTime, false);
   };
 
   const toggle = () => {
@@ -293,6 +311,7 @@ export function PlayerProvider({ children, episodes }: PlayerProviderProps) {
       { ...currentEpisode, duration: audio.duration || currentEpisode.duration },
       time
     );
+    savePlayerState(currentEpisode, time, isPlaying);
   };
 
   const mute = () => {
