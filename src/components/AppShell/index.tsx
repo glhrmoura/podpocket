@@ -1,16 +1,29 @@
 'use client';
 
-import { AppSidebar } from '@/components/AppSidebar';
+import { AppSidebar, SidebarProvider, useSidebar } from '@/components/AppSidebar';
 
 interface AppShellProps {
   children: React.ReactNode;
 }
 
-export function AppShell({ children }: AppShellProps) {
+function AppShellInner({ children }: AppShellProps) {
+  const { collapsed } = useSidebar();
+
   return (
-    <div className="app-shell">
+    <div
+      className="app-shell"
+      data-sidebar-collapsed={collapsed ? 'true' : 'false'}
+    >
       <AppSidebar />
       <div className="app-content">{children}</div>
     </div>
+  );
+}
+
+export function AppShell({ children }: AppShellProps) {
+  return (
+    <SidebarProvider>
+      <AppShellInner>{children}</AppShellInner>
+    </SidebarProvider>
   );
 }
