@@ -119,7 +119,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
               src={currentEpisode.imageUrl}
               alt={currentEpisode.title}
               fill
-              className="object-cover rounded-lg"
+              className="object-cover rounded-3xl"
               fallbackSize={90}
             />
           </div>
