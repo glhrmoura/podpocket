@@ -59,13 +59,11 @@
   }
   body {
     @apply bg-background text-foreground;
-    padding-bottom: env(safe-area-inset-bottom);
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
   #root {
-    min-height: 100vh;
-    padding-bottom: env(safe-area-inset-bottom);
+    min-height: 100dvh;
   }
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom);
@@ -140,17 +138,19 @@
   }
 
   .page-shell {
-    @apply min-h-dvh bg-background relative;
+    @apply relative flex min-h-dvh flex-col bg-background;
   }
 
   .page-main {
-    @apply container mx-auto px-4 pb-12 relative;
+    @apply container relative mx-auto flex flex-1 flex-col px-4;
     padding-top: calc(7.5rem + env(safe-area-inset-top));
+    padding-bottom: calc(3rem + env(safe-area-inset-bottom));
   }
 
   .page-main-sub {
-    @apply container mx-auto px-4 pb-12 relative;
+    @apply container relative mx-auto flex flex-1 flex-col px-4;
     padding-top: calc(5rem + env(safe-area-inset-top));
+    padding-bottom: calc(3rem + env(safe-area-inset-bottom));
   }
 
   @media (min-width: 768px) {
@@ -161,7 +161,7 @@
   }
 
   .page-heading {
-    @apply mb-10 max-w-2xl;
+    @apply mb-10 max-w-2xl shrink-0;
   }
 
   .page-heading-title {
@@ -173,7 +173,7 @@
   }
 
   .page-empty {
-    @apply flex flex-col items-center justify-center text-center py-24 px-4;
+    @apply flex flex-1 flex-col items-center justify-center px-4 py-8 text-center;
   }
 
   .page-empty-title {
