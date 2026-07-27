@@ -17,23 +17,27 @@ export function PodcastCard({ podcast }: PodcastCardProps) {
       <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer">
         <CardContent className="p-0">
           <div className="flex flex-col h-full">
-            <div className="relative aspect-square overflow-hidden rounded-t-lg">
+            <div className="relative aspect-square overflow-hidden rounded-t-lg bg-muted">
               <ImageWithFallback
                 fill
                 src={podcast.imageUrl}
                 alt={podcast.name}
                 className="object-cover"
                 fallbackSize={80}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                quality={90}
               />
             </div>
             <div className="p-4 flex flex-col flex-grow">
-              <p className="text-sm text-muted-foreground mb-1">{podcast.author}</p>
-              <h3 className="text-xl font-bold mb-2">{podcast.name}</h3>
-              <p className="text-sm text-muted-foreground line-clamp-3">
-                {podcast.description}
-              </p>
+              {podcast.author ? (
+                <p className="text-sm text-muted-foreground mb-1 line-clamp-1">
+                  {podcast.author}
+                </p>
+              ) : null}
+              <h3 className="text-xl font-bold mb-2 line-clamp-2">{podcast.name}</h3>
+              {podcast.description ? (
+                <p className="text-sm text-muted-foreground line-clamp-3">
+                  {podcast.description}
+                </p>
+              ) : null}
             </div>
           </div>
         </CardContent>
