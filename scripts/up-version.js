@@ -14,8 +14,7 @@ try {
   pkg.version = newVersion;
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
 
-  console.log(`✅ Version updated from ${current} to ${newVersion}`);
-  console.log('📝 Committing version update...');
+  console.log(`Version ${current} → ${newVersion}`);
 
   execSync('git add package.json');
   if (fs.existsSync(path.join(process.cwd(), 'yarn.lock'))) {
@@ -25,9 +24,7 @@ try {
     execSync('git add package-lock.json');
   }
   execSync(`git commit -m "chore: bump version to ${newVersion}"`);
-
-  console.log('🚀 Ready for push!');
 } catch (error) {
-  console.error('❌ Error updating version:', error.message);
+  console.error('Failed to bump version:', error.message);
   process.exit(1);
 }
