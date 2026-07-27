@@ -1,2 +1,8 @@
 yarn pre-push || exit 1
-HUSKY=0 git push "$1" HEAD || exit 1
+
+if HUSKY=0 git push "$1" HEAD; then
+  echo "✅ Push complete, including version bump."
+  exit 1
+fi
+
+exit 1
