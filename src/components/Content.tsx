@@ -33,7 +33,7 @@ export default function Content({ episodes }: ContentProps) {
               <button
                 onClick={() => toggleMute(episode.id)}
                 className="p-2 rounded-full hover:bg-gray-100"
-                aria-label={muted[episode.id] ? "Unmute" : "Mute"}
+                aria-label={muted[episode.id] ? 'Unmute' : 'Mute'}
               >
                 {muted[episode.id] ? (
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

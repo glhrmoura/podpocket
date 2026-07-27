@@ -82,7 +82,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
                 <DropdownMenuItem
                   key={speed}
                   onClick={() => setPlaybackRate(speed)}
-                  className={playbackRate === speed ? "bg-accent" : ""}
+                  className={playbackRate === speed ? 'bg-accent' : ''}
                 >
                   {speed}x
                 </DropdownMenuItem>

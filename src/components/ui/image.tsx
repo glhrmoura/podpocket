@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, memo } from 'react';
+import Image, { type ImageLoaderProps } from 'next/image';
 
 import { cn } from '@/lib/utils';
 
@@ -18,6 +19,10 @@ interface ImageWithFallbackProps {
   loading?: 'lazy' | 'eager';
 }
 
+function imageLoader({ src }: ImageLoaderProps) {
+  return src;
+}
+
 export const ImageWithFallback = memo(function ImageWithFallback({
   src,
   alt,
@@ -27,6 +32,8 @@ export const ImageWithFallback = memo(function ImageWithFallback({
   fill,
   width,
   height,
+  sizes,
+  quality,
   loading = 'lazy',
 }: ImageWithFallbackProps) {
   const [imageError, setImageError] = useState(false);
@@ -71,14 +78,35 @@ export const ImageWithFallback = memo(function ImageWithFallback({
     );
   }
 
+  if (fill) {
+    return (
+      <Image
+        loader={imageLoader}
+        src={src as string}
+        alt={alt}
+        fill
+        sizes={sizes || '100vw'}
+        quality={quality}
+        loading={loading}
+        unoptimized
+        className={className}
+        onError={() => setImageError(true)}
+      />
+    );
+  }
+
   return (
-    <img
+    <Image
+      loader={imageLoader}
       src={src as string}
       alt={alt}
+      width={width || 100}
+      height={height || 100}
+      sizes={sizes}
+      quality={quality}
       loading={loading}
-      width={fill ? undefined : width || 100}
-      height={fill ? undefined : height || 100}
-      className={cn(fill && 'absolute inset-0 h-full w-full', className)}
+      unoptimized
+      className={className}
       onError={() => setImageError(true)}
     />
   );
