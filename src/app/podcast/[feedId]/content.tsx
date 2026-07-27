@@ -13,7 +13,6 @@ import { getPodFeed } from '@/services/podcast';
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
 import { EpisodeModal } from '@/components/EpisodeModal';
-import { BackButton } from '@/components/BackButton';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -28,7 +27,7 @@ export function PodcastContent({
   podcast,
   podcastFeed = [],
 }: PodcastContentProps) {
-  const { setTitle, resetMeta } = useMeta();
+  const { setMeta } = useMeta();
   const [episodes, setEpisodes] = useState(podcastFeed);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
@@ -39,9 +38,12 @@ export function PodcastContent({
   }, [podcastFeed]);
 
   useLayoutEffect(() => {
-    setTitle(podcast.name);
-    return () => resetMeta();
-  }, [podcast.name, setTitle, resetMeta]);
+    setMeta({
+      title: podcast.name,
+      icon: 'podcast',
+      parent: { label: 'Podcasts', href: '/' },
+    });
+  }, [podcast.name, setMeta]);
 
   const handleRefresh = useCallback(async () => {
     const feed = await getPodFeed(feedId, { fresh: true });
@@ -125,12 +127,10 @@ export function PodcastContent({
           ) : null}
         </div>
         <div className="page-heading">
-          <BackButton className="hidden md:inline-flex mb-4 -ml-3" />
-          <p className="text-sm font-medium text-primary mb-3 hidden md:block">
+          <p className="text-sm font-medium text-primary mb-3">
             {filteredEpisodes.length} episódio
             {filteredEpisodes.length === 1 ? '' : 's'}
           </p>
-          <h1 className="page-heading-title hidden md:block">{podcast.name}</h1>
           <p className="page-heading-description">
             Ouça os episódios mais recentes de {podcast.name}
           </p>
