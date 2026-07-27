@@ -96,7 +96,7 @@ export function PodcastContent({
   }, [searchQuery]);
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="page-shell">
       <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
       <main
         className="page-main transition-transform duration-200 md:transition-none"
@@ -126,20 +126,24 @@ export function PodcastContent({
         </div>
         <div className="page-heading">
           <BackButton className="hidden md:inline-flex mb-4 -ml-3" />
+          <p className="text-sm font-medium text-primary mb-3 hidden md:block">
+            {filteredEpisodes.length} episódio
+            {filteredEpisodes.length === 1 ? '' : 's'}
+          </p>
           <h1 className="page-heading-title hidden md:block">{podcast.name}</h1>
           <p className="page-heading-description">
             Ouça os episódios mais recentes de {podcast.name}
           </p>
         </div>
         {filteredEpisodes.length === 0 ? (
-          <div className="text-center py-20">
-            <h2 className="text-xl font-bold">Nenhum episódio encontrado</h2>
-            <p className="text-muted-foreground mt-2">
+          <div className="page-empty">
+            <h2 className="page-empty-title">Nenhum episódio encontrado</h2>
+            <p className="page-empty-description">
               Tente uma busca diferente.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          <div className="catalog-grid">
             {visibleEpisodes.map((episode, index) => (
               <EpisodeCard
                 key={episode.id}
