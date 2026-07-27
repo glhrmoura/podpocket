@@ -33,14 +33,14 @@ export const EpisodeCard = memo(function EpisodeCard({ episode, onClick }: Episo
               fill
               src={episode.imageUrl}
               alt={episode.title}
-              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              className="object-cover transition-transform duration-500 ease-out md:group-hover:scale-105"
               fallbackSize={80}
             />
-            <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+            <div className="absolute inset-0 hidden bg-black/35 opacity-0 transition-opacity duration-300 md:flex md:items-center md:justify-center md:group-hover:opacity-100">
               <Button
                 size="icon"
                 variant="secondary"
-                className="rounded-full text-black w-14 h-14 bg-primary hover:bg-primary scale-90 group-hover:scale-100 transition-transform"
+                className="rounded-full text-black w-14 h-14 bg-primary hover:bg-primary scale-90 md:group-hover:scale-100 transition-transform"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (isCurrentEpisode && isPlaying) {
@@ -67,7 +67,7 @@ export const EpisodeCard = memo(function EpisodeCard({ episode, onClick }: Episo
                 </span>
               ) : null}
             </div>
-            <h3 className="text-base font-semibold tracking-tight leading-snug mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+            <h3 className="text-base font-semibold tracking-tight leading-snug mb-2 line-clamp-2 md:group-hover:text-primary transition-colors">
               {episode.title}
             </h3>
             <div

@@ -1,1 +1,2 @@
-yarn pre-push
+yarn pre-push || exit 1
+HUSKY=0 git push "$1" HEAD || exit 1
