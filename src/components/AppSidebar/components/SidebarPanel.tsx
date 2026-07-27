@@ -27,6 +27,10 @@ export function SidebarPanel({
         style={
           showClosePadding
             ? {
+                height:
+                  'calc(var(--app-topbar-height) + env(safe-area-inset-top))',
+                paddingTop: 'env(safe-area-inset-top)',
+                paddingLeft: 'calc(1.5rem + env(safe-area-inset-left))',
                 paddingRight: 'calc(3.5rem + env(safe-area-inset-right))',
               }
             : undefined
