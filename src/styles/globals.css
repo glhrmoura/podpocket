@@ -23,6 +23,7 @@
   --input: 240 5.9% 90%;
   --ring: 240 5.9% 10%;
   --sidebar-width: 17.5rem;
+  --sidebar-width-collapsed: 4.5rem;
 }
 
 .dark {
@@ -78,14 +79,21 @@
   .app-sidebar {
     @apply fixed inset-y-0 left-0 z-40 flex-col border-r border-border/50 bg-background/95 backdrop-blur-xl;
     width: var(--sidebar-width);
+    transition: width 0.25s ease;
   }
 
   .app-content {
     @apply relative min-h-dvh;
+    transition: padding-left 0.25s ease;
   }
 
   .app-header {
     @apply fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/55;
+    transition: left 0.25s ease;
+  }
+
+  .app-player {
+    transition: left 0.25s ease;
   }
 
   @media (min-width: 768px) {
@@ -99,6 +107,10 @@
 
     .app-player {
       left: var(--sidebar-width);
+    }
+
+    .app-shell[data-sidebar-collapsed='true'] {
+      --sidebar-width: var(--sidebar-width-collapsed);
     }
   }
 
@@ -131,18 +143,18 @@
 
   .page-main {
     @apply container mx-auto px-4 pb-12 relative z-[1];
-    padding-top: calc(9.5rem + env(safe-area-inset-top));
+    padding-top: calc(7.5rem + env(safe-area-inset-top));
   }
 
   .page-main-sub {
     @apply container mx-auto px-4 pb-12 relative z-[1];
-    padding-top: calc(6rem + env(safe-area-inset-top));
+    padding-top: calc(5rem + env(safe-area-inset-top));
   }
 
   @media (min-width: 768px) {
     .page-main,
     .page-main-sub {
-      padding-top: calc(5.5rem + 1.5rem);
+      padding-top: calc(4.75rem + 1.5rem);
     }
   }
 
