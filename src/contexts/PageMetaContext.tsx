@@ -2,27 +2,63 @@
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
 
-interface PageMetaContextType {
+export type PageIconName = 'home' | 'podcast' | 'history';
+
+export interface PageParent {
+  label: string;
+  href: string;
+}
+
+export interface PageMeta {
   title: string | null;
+  icon: PageIconName | null;
+  parent: PageParent | null;
+}
+
+interface PageMetaContextType extends PageMeta {
+  setMeta: (meta: Partial<PageMeta>) => void;
   setTitle: (title: string | null) => void;
   resetMeta: () => void;
 }
 
+const initialMeta: PageMeta = {
+  title: 'Podcasts',
+  icon: 'podcast',
+  parent: null,
+};
+
 const PageMetaContext = createContext<PageMetaContextType | undefined>(undefined);
 
 export function PageMetaProvider({ children }: { children: React.ReactNode }) {
-  const [title, setTitleState] = useState<string | null>(null);
+  const [meta, setMetaState] = useState<PageMeta>(initialMeta);
 
-  const setTitle = useCallback((value: string | null) => {
-    setTitleState(value);
+  const setMeta = useCallback((value: Partial<PageMeta>) => {
+    setMetaState((prev) => ({
+      ...prev,
+      ...value,
+    }));
+  }, []);
+
+  const setTitle = useCallback((title: string | null) => {
+    setMetaState((prev) => ({
+      ...prev,
+      title,
+    }));
   }, []);
 
   const resetMeta = useCallback(() => {
-    setTitleState(null);
+    setMetaState(initialMeta);
   }, []);
 
   return (
-    <PageMetaContext.Provider value={{ title, setTitle, resetMeta }}>
+    <PageMetaContext.Provider
+      value={{
+        ...meta,
+        setMeta,
+        setTitle,
+        resetMeta,
+      }}
+    >
       {children}
     </PageMetaContext.Provider>
   );
