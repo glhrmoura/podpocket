@@ -1,5 +1,5 @@
 export interface PodcastRssEntry {
-  id: number;
+  id: string;
   title: string;
   rss: string | null;
   page: string;

@@ -3,7 +3,7 @@ import { join } from 'path';
 
 import { PodcastRssEntry } from '@/types/podcastRss';
 
-const DATA_PATH = join(process.cwd(), 'data', 'podcasts-rss.json');
+const DATA_PATH = join(process.cwd(), 'data', 'podcasts.json');
 
 let cachedEntries: PodcastRssEntry[] | null = null;
 

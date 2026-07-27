@@ -1,38 +1,57 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useState } from 'react';
 import { trackThemeChange } from '@/services/firebase';
 
 type Theme = 'light' | 'dark';
 
+const THEME_KEY = 'theme';
+
 interface ThemeContextType {
   theme: Theme;
+  ready: boolean;
   toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function resolveTheme(value: string | null): Theme {
+  return value === 'light' ? 'light' : 'dark';
+}
+
+function applyTheme(theme: Theme) {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+}
+
+function readStoredTheme(): Theme {
+  try {
+    return resolveTheme(localStorage.getItem(THEME_KEY));
+  } catch {
+    return 'dark';
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark');
+  const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') as Theme;
-    if (savedTheme) {
-      setTheme(savedTheme);
-      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
-    }
+  useLayoutEffect(() => {
+    const resolved = readStoredTheme();
+    setTheme(resolved);
+    applyTheme(resolved);
+    setReady(true);
   }, []);
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(newTheme);
-    localStorage.setItem('theme', newTheme);
-    document.documentElement.classList.toggle('dark', newTheme === 'dark');
+    localStorage.setItem(THEME_KEY, newTheme);
+    applyTheme(newTheme);
     trackThemeChange(newTheme);
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, ready, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -44,4 +63,4 @@ export function useTheme() {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
   return context;
-} 
+}

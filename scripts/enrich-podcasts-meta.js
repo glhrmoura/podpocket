@@ -2,7 +2,7 @@ const { readFileSync, writeFileSync } = require('fs');
 const { join } = require('path');
 const { parseStringPromise } = require('xml2js');
 
-const FILE_PATH = join(process.cwd(), 'data', 'podcasts_rss.json');
+const FILE_PATH = join(process.cwd(), 'data', 'podcasts.json');
 const CONCURRENCY = 8;
 
 function stripHtml(value = '') {

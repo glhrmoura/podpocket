@@ -1,6 +1,7 @@
 import { parseString } from 'xml2js';
 
-import { XmlItem, XmlResult, Episode } from '@/types/podcast';
+import { Episode } from '@/types/episode';
+import { XmlItem, XmlResult } from '@/types/podcast';
 import { generateId } from '@/utils/id';
 import { parseDuration } from '@/utils/duration';
 import { getFeedUrlByPodcastId } from '@/server/services/catalog';
