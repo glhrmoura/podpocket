@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Play, Pause, ChevronDown, ChevronUp, X, Headphones } from 'lucide-react';
+import { Play, Pause, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { Episode } from '@/types/episode';
 import { formatPubDate } from '@/utils/format';
@@ -17,7 +17,6 @@ interface EpisodeModalProps {
 export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
   const [isExpanded, setIsExpanded] = useState(false);
-  const [imageError, setImageError] = useState(false);
 
   const descriptionContent = useMemo(() => (
     <div
@@ -64,78 +63,87 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80"
+      className="fixed inset-0 z-[200] flex items-stretch justify-center bg-black/80 md:items-center md:p-6"
+      style={{
+        paddingTop: 'env(safe-area-inset-top)',
+        paddingRight: 'env(safe-area-inset-right)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
+        paddingLeft: 'env(safe-area-inset-left)',
+      }}
       onClick={handleOverlayClick}
     >
-      <div className="fixed inset-0 md:inset-auto md:left-[50%] md:top-[50%] md:translate-x-[-50%] md:translate-y-[-50%] z-50 w-full md:max-w-3xl overflow-hidden bg-background shadow-2xl md:rounded-3xl">
-        <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between p-6 border-b border-border/50">
-            <h2 className="text-2xl font-bold tracking-tight pr-4">{episode.title}</h2>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-            >
-              <X className="h-4 w-4" />
-              <span className="sr-only">Close</span>
-            </Button>
-          </div>
-          <div className="flex-1 overflow-y-auto max-h-[calc(100vh-200px)] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-muted [&::-webkit-scrollbar-thumb]:bg-primary">
-            <div className="flex flex-col md:flex-row gap-8 p-6">
-              <div className="w-full md:w-1/3 flex-shrink-0">
-                <div className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-border/50">
-                  <ImageWithFallback
-                    fill
-                    src={episode.imageUrl}
-                    alt={episode.title}
-                    className="object-cover"
-                    fallbackSize={64}
-                  />
-                </div>
+      <div
+        className="flex h-full w-full max-h-full flex-col overflow-hidden bg-background shadow-2xl md:h-auto md:max-h-[min(90dvh,40rem)] md:max-w-3xl md:rounded-3xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex shrink-0 items-center justify-between border-b border-border/50 px-6 py-4 md:p-6">
+          <h2 className="pr-4 text-xl font-bold tracking-tight md:text-2xl">
+            {episode.title}
+          </h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            className="shrink-0 rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          >
+            <X className="h-4 w-4" />
+            <span className="sr-only">Close</span>
+          </Button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-muted [&::-webkit-scrollbar-thumb]:bg-primary">
+          <div className="flex flex-col gap-8 p-6 md:flex-row">
+            <div className="w-full flex-shrink-0 md:w-1/3">
+              <div className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-border/50">
+                <ImageWithFallback
+                  fill
+                  src={episode.imageUrl}
+                  alt={episode.title}
+                  className="object-cover"
+                  fallbackSize={64}
+                />
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center text-sm text-muted-foreground mb-6">
-                  <span>{formatPubDate(episode.publishedAt)}</span>
-                </div>
-                <Button
-                  size="lg"
-                  className="w-full border-2 border-primary mb-6"
-                  onClick={handlePlayPause}
-                >
-                  {isCurrentEpisode && isPlaying ? (
-                    <>
-                      <Pause className="mr-2 h-5 w-5" /> Pausar
-                    </>
-                  ) : (
-                    <>
-                      <Play className="mr-2 h-5 w-5 ml-1" /> Ouvir Episódio
-                    </>
-                  )}
-                </Button>
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="text-lg font-semibold mb-2">Descrição</h3>
-                    {descriptionContent}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="mt-2"
-                      onClick={() => setIsExpanded(!isExpanded)}
-                    >
-                      {isExpanded ? (
-                        <>
-                          <ChevronUp className="h-4 w-4 mr-1" />
-                          Mostrar menos
-                        </>
-                      ) : (
-                        <>
-                          <ChevronDown className="h-4 w-4 mr-1" />
-                          Mostrar mais
-                        </>
-                      )}
-                    </Button>
-                  </div>
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="mb-6 flex items-center text-sm text-muted-foreground">
+                <span>{formatPubDate(episode.publishedAt)}</span>
+              </div>
+              <Button
+                size="lg"
+                className="mb-6 w-full border-2 border-primary"
+                onClick={handlePlayPause}
+              >
+                {isCurrentEpisode && isPlaying ? (
+                  <>
+                    <Pause className="mr-2 h-5 w-5" /> Pausar
+                  </>
+                ) : (
+                  <>
+                    <Play className="mr-2 h-5 w-5 ml-1" /> Ouvir Episódio
+                  </>
+                )}
+              </Button>
+              <div className="space-y-4">
+                <div>
+                  <h3 className="mb-2 text-lg font-semibold">Descrição</h3>
+                  {descriptionContent}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="mt-2"
+                    onClick={() => setIsExpanded(!isExpanded)}
+                  >
+                    {isExpanded ? (
+                      <>
+                        <ChevronUp className="mr-1 h-4 w-4" />
+                        Mostrar menos
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="mr-1 h-4 w-4" />
+                        Mostrar mais
+                      </>
+                    )}
+                  </Button>
                 </div>
               </div>
             </div>
