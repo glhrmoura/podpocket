@@ -56,6 +56,7 @@ export function Content({ podcasts }: ContentProps) {
           <PodcastCarousel
             key={section.category}
             title={section.label}
+            category={section.category}
             podcasts={section.podcasts}
           />
         ))}
