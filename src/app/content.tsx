@@ -44,7 +44,7 @@ export function Content({ podcasts }: ContentProps) {
       <Header
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        searchNavigateTo="/buscar"
+        searchNavigateTo="/search"
         searchPlaceholder="Buscar podcasts..."
       />
       <main className="page-main">

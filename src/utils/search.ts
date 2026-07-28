@@ -21,7 +21,7 @@ export function getSearchSortLabel(sort: SearchSort): string {
   );
 }
 
-export function buildBuscarHref(options: {
+export function buildSearchHref(options: {
   query?: string;
   category?: string;
   sort?: SearchSort;
@@ -36,7 +36,7 @@ export function buildBuscarHref(options: {
   if (sort !== DEFAULT_SEARCH_SORT) params.set('sort', sort);
 
   const search = params.toString();
-  return search ? `/buscar?${search}` : '/buscar';
+  return search ? `/search?${search}` : '/search';
 }
 
 export function sortPodcasts(

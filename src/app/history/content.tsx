@@ -8,7 +8,7 @@ import { Header } from '@/components/Header';
 import { PlayedEpisodeItem } from '@/components/PlayedEpisodeItem';
 import { usePlaybackHistory } from '@/hooks/use-playback-history';
 
-export function ReproduzidosContent() {
+export function HistoryContent() {
   const history = usePlaybackHistory();
   const { setMeta } = useMeta();
 

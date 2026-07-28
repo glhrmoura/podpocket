@@ -7,7 +7,7 @@ import { useRouter } from 'nextjs-toploader/app';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
 import {
-  buildBuscarHref,
+  buildSearchHref,
   parseSearchSort,
   sortPodcasts,
   type SearchSort,
@@ -17,16 +17,16 @@ import { useMeta } from '@/contexts/PageMetaContext';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
 import { Header } from '@/components/Header';
-import { BuscarFilters } from '@/components/BuscarFilters';
+import { SearchFilters } from '@/components/SearchFilters';
 import { PodcastCard } from '@/components/PodcastCard';
 
 const ITEMS_PER_PAGE = 24;
 
-interface BuscarContentProps {
+interface SearchContentProps {
   podcasts: PodcastCatalogItem[];
 }
 
-export function BuscarContent({ podcasts }: BuscarContentProps) {
+export function SearchContent({ podcasts }: SearchContentProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setMeta } = useMeta();
@@ -57,7 +57,7 @@ export function BuscarContent({ podcasts }: BuscarContentProps) {
 
     const timeout = window.setTimeout(() => {
       router.replace(
-        buildBuscarHref({
+        buildSearchHref({
           query: trimmed,
           category,
           sort,
@@ -73,7 +73,7 @@ export function BuscarContent({ podcasts }: BuscarContentProps) {
     sort?: SearchSort;
   }) => {
     router.replace(
-      buildBuscarHref({
+      buildSearchHref({
         query: searchQuery,
         category: next.category !== undefined ? next.category : category,
         sort: next.sort !== undefined ? next.sort : sort,
@@ -150,7 +150,7 @@ export function BuscarContent({ podcasts }: BuscarContentProps) {
             </p>
           </div>
 
-          <BuscarFilters
+          <SearchFilters
             category={category}
             sort={sort}
             onCategoryChange={(nextCategory) =>

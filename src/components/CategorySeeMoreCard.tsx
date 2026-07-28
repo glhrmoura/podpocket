@@ -12,7 +12,7 @@ export function CategorySeeMoreCard({
   category,
   label,
 }: CategorySeeMoreCardProps) {
-  const href = `/buscar?category=${encodeURIComponent(category)}`;
+  const href = `/search?category=${encodeURIComponent(category)}`;
 
   return (
     <Link

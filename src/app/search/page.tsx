@@ -2,16 +2,16 @@ import { Suspense } from 'react';
 
 import { listPodcasts } from '@/server/services/catalog';
 
-import { BuscarContent } from '@/app/buscar/content';
+import { SearchContent } from '@/app/search/content';
 
 export const revalidate = 3600;
 
-export default function BuscarPage() {
+export default function SearchPage() {
   const podcasts = listPodcasts();
 
   return (
     <Suspense fallback={null}>
-      <BuscarContent podcasts={podcasts} />
+      <SearchContent podcasts={podcasts} />
     </Suspense>
   );
 }

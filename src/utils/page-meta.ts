@@ -23,11 +23,11 @@ export function getRouteMeta(pathname: string): PageMeta | null {
     return HOME_META;
   }
 
-  if (pathname === '/reproduzidos') {
+  if (pathname === '/history') {
     return HISTORY_META;
   }
 
-  if (pathname === '/buscar') {
+  if (pathname === '/search') {
     return SEARCH_META;
   }
 

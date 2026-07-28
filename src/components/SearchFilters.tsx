@@ -20,7 +20,7 @@ import {
 
 const ALL_CATEGORIES = '__all__';
 
-interface BuscarFiltersProps {
+interface SearchFiltersProps {
   category: string;
   sort: SearchSort;
   onCategoryChange: (category: string) => void;
@@ -29,12 +29,12 @@ interface BuscarFiltersProps {
 
 const categoryOptions = getCategoryOptions();
 
-export function BuscarFilters({
+export function SearchFilters({
   category,
   sort,
   onCategoryChange,
   onSortChange,
-}: BuscarFiltersProps) {
+}: SearchFiltersProps) {
   const categoryLabel = category
     ? getCategoryLabel(category) || category
     : 'Todas as categorias';
@@ -123,7 +123,8 @@ function FilterSelect({
               </DropdownMenuItem>
             );
           })}
-        </DropdownMenuContent>      </DropdownMenu>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }
