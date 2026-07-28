@@ -190,6 +190,7 @@
 
   .catalog-grid {
     @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 md:gap-6;
+    align-items: stretch;
   }
 
   .home-section {
@@ -305,8 +306,12 @@
   }
 
   .podcast-carousel-item {
-    @apply shrink-0;
+    @apply flex shrink-0;
     width: min(38vw, 9.5rem);
+  }
+
+  .podcast-carousel-item > * {
+    @apply w-full;
   }
 
   @media (min-width: 768px) {

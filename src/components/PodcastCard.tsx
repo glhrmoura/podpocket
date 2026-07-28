@@ -23,19 +23,17 @@ export function PodcastCard({
   variant = 'grid',
 }: PodcastCardProps) {
   const isCompact = variant === 'rail';
+  const metaLabel =
+    podcast.author || getCategoryLabel(podcast.category) || podcast.category;
 
   return (
-    <Link
-      href={`/podcast/${podcast.id}`}
-      className={cn('group block h-full', isCompact && 'h-auto')}
-    >
+    <Link href={`/podcast/${podcast.id}`} className="group block h-full w-full">
       <Card
         className={cn(
-          'isolate h-full cursor-pointer overflow-hidden rounded-3xl border border-border/50 bg-card/40 backdrop-blur-sm shadow-none transition-colors hover:border-primary hover:bg-card/70',
-          isCompact && 'h-auto'
+          'isolate h-full cursor-pointer overflow-hidden rounded-3xl border border-border/50 bg-card/40 backdrop-blur-sm shadow-none transition-colors hover:border-primary hover:bg-card/70'
         )}
       >
-        <CardContent className="p-0 overflow-hidden rounded-[inherit]">
+        <CardContent className="flex h-full flex-col overflow-hidden rounded-[inherit] p-0">
           <div className="flex h-full flex-col overflow-hidden rounded-[inherit]">
             <div className="relative aspect-square overflow-hidden rounded-t-[calc(1.5rem-1px)] bg-muted">
               <ImageWithFallback
@@ -54,38 +52,42 @@ export function PodcastCard({
             </div>
             <div
               className={cn(
-                'flex flex-col flex-grow',
-                variant === 'rail'
+                'flex flex-1 flex-col',
+                isCompact
                   ? 'px-2 pb-2.5 pt-2.5'
                   : 'px-2.5 pb-2.5 pt-3 sm:px-3 sm:pb-3 sm:pt-4'
               )}
             >
-              {podcast.author || podcast.category ? (
-                <p
-                  className={cn(
-                    'font-medium uppercase tracking-wider text-primary/80 line-clamp-1',
-                    variant === 'rail'
-                      ? 'mb-1 text-[9px]'
-                      : 'mb-1 text-[10px] sm:mb-1.5 sm:text-xs'
-                  )}
-                >
-                  {podcast.author || getCategoryLabel(podcast.category)}
-                </p>
-              ) : null}
+              <p
+                className={cn(
+                  'font-medium uppercase tracking-wider text-primary/80 line-clamp-1',
+                  isCompact
+                    ? 'mb-1 min-h-[0.75rem] text-[9px] leading-none'
+                    : 'mb-1 min-h-[1rem] text-[10px] leading-none sm:mb-1.5 sm:min-h-[1.125rem] sm:text-xs',
+                  !metaLabel && 'invisible'
+                )}
+              >
+                {metaLabel || '\u00a0'}
+              </p>
               <h3
                 className={cn(
                   'font-semibold tracking-tight leading-snug line-clamp-2 group-hover:text-primary transition-colors',
-                  variant === 'rail'
-                    ? 'text-sm'
-                    : 'mb-1 text-sm sm:mb-1.5 sm:text-lg'
+                  isCompact
+                    ? 'min-h-[2.5rem] text-sm'
+                    : 'mb-1 min-h-[2.5rem] text-sm sm:mb-1.5 sm:min-h-[3.25rem] sm:text-lg'
                 )}
               >
                 {podcast.name}
               </h3>
               {variant === 'grid' && podcast.description ? (
-                <p className="mt-0 hidden text-sm text-muted-foreground leading-relaxed sm:line-clamp-2">
+                <p className="mt-0 hidden min-h-[2.5rem] text-sm text-muted-foreground leading-relaxed sm:line-clamp-2">
                   {podcast.description}
                 </p>
+              ) : variant === 'grid' ? (
+                <p
+                  className="mt-0 hidden min-h-[2.5rem] text-sm sm:block"
+                  aria-hidden
+                />
               ) : null}
             </div>
           </div>
