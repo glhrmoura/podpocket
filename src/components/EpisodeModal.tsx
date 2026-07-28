@@ -20,7 +20,9 @@ interface EpisodeModalProps {
 export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
   const { currentEpisode, play, pause, isPlaying } = usePlayer();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [lockedHeight, setLockedHeight] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
 
   onCloseRef.current = onClose;
@@ -31,7 +33,15 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
 
   useEffect(() => {
     setIsExpanded(false);
+    setLockedHeight(null);
   }, [episode?.id]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setIsExpanded(false);
+      setLockedHeight(null);
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -83,6 +93,17 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
     }
   };
 
+  const handleToggleDescription = () => {
+    if (!isExpanded && panelRef.current) {
+      setLockedHeight(panelRef.current.getBoundingClientRect().height);
+      setIsExpanded(true);
+      return;
+    }
+
+    setIsExpanded(false);
+    setLockedHeight(null);
+  };
+
   return createPortal(
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center overscroll-none bg-black/80 p-4 md:p-6"
@@ -95,7 +116,9 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
       onClick={handleOverlayClick}
     >
       <div
+        ref={panelRef}
         className="relative flex max-h-[90dvh] w-full flex-col overflow-hidden overscroll-none rounded-3xl bg-background shadow-2xl md:max-w-3xl"
+        style={lockedHeight ? { height: lockedHeight } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute right-3 top-3 z-10 md:right-4 md:top-4">
@@ -179,7 +202,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
                 type="button"
                 variant="ghost"
                 className="h-10 w-full rounded-xl border border-border/60 bg-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-                onClick={() => setIsExpanded((current) => !current)}
+                onClick={handleToggleDescription}
               >
                 {isExpanded ? 'Ver menos' : 'Ver mais'}
               </Button>
