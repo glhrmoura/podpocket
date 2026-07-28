@@ -25,3 +25,11 @@ export function getCategoryLabel(category: string): string {
   if (!category) return '';
   return CATEGORY_LABELS[category] || category;
 }
+
+export function getCategoryOptions() {
+  return Object.entries(CATEGORY_LABELS)
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) =>
+      a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' })
+    );
+}
