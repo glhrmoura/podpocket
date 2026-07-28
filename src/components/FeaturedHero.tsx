@@ -2,13 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
 import { cn } from '@/lib/utils';
 
-import { Button } from '@/components/ui/button';
 import { ImageWithFallback } from '@/components/ui/image';
 
 const AUTOPLAY_MS = 5000;
@@ -262,31 +260,6 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
 
   return (
     <section className="home-section">
-      {canLoop ? (
-        <div className="mb-3 flex justify-end gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Anterior"
-            onClick={() => step(-1)}
-            className="h-9 w-9 rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Próximo"
-            onClick={() => step(1)}
-            className="h-9 w-9 rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      ) : null}
-
       <div className="featured-hero">
         <div ref={stageRef} className="featured-hero-stage">
           {loopSlides.map((podcast, slideIndex) => {
