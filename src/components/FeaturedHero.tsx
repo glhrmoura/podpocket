@@ -194,7 +194,6 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
       moved = false;
       startX = event.clientX;
       pointerId = event.pointerId;
-      stage.setPointerCapture(event.pointerId);
     };
 
     const onDragStart = (event: DragEvent) => {
@@ -207,13 +206,18 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
 
     const onPointerMove = (event: PointerEvent) => {
       if (!tracking || pointerId !== event.pointerId) return;
-      if (Math.abs(event.clientX - startX) > 8) {
+
+      if (!moved && Math.abs(event.clientX - startX) > 8) {
         moved = true;
+        stage.setPointerCapture(event.pointerId);
       }
     };
 
     const onPointerUp = (event: PointerEvent) => {
       if (!tracking || pointerId !== event.pointerId) return;
+
+      const didDrag = moved;
+      const delta = event.clientX - startX;
 
       tracking = false;
       pointerId = null;
@@ -222,19 +226,19 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
         stage.releasePointerCapture(event.pointerId);
       }
 
-      const delta = event.clientX - startX;
+      if (!didDrag) return;
 
-      if (moved && Math.abs(delta) > 40) {
+      if (Math.abs(delta) > 40) {
         stepRef.current(delta < 0 ? 1 : -1);
-
-        const preventClick = (clickEvent: MouseEvent) => {
-          clickEvent.preventDefault();
-          clickEvent.stopPropagation();
-          stage.removeEventListener('click', preventClick, true);
-        };
-
-        stage.addEventListener('click', preventClick, true);
       }
+
+      const preventClick = (clickEvent: MouseEvent) => {
+        clickEvent.preventDefault();
+        clickEvent.stopPropagation();
+        stage.removeEventListener('click', preventClick, true);
+      };
+
+      stage.addEventListener('click', preventClick, true);
     };
 
     stage.addEventListener('pointerdown', onPointerDown);
