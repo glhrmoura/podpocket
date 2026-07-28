@@ -21,10 +21,10 @@ export function EpisodeGridSkeleton({ count = 8 }: EpisodeGridSkeletonProps) {
               <div className={`h-4 w-full ${bone}`} />
               <div className={`h-4 w-[78%] ${bone}`} />
             </div>
-            <div className="flex min-h-[4.25rem] flex-col justify-start gap-2">
+            <div className="hidden flex-col justify-start gap-2 sm:flex sm:min-h-[2.75rem] md:min-h-[4.25rem]">
               <div className={`h-3.5 w-full ${bone}`} />
-              <div className={`h-3.5 w-full ${bone}`} />
-              <div className={`h-3.5 w-[70%] ${bone}`} />
+              <div className={`h-3.5 w-[85%] ${bone}`} />
+              <div className={`hidden h-3.5 w-[70%] md:block ${bone}`} />
             </div>
           </div>
         </div>
