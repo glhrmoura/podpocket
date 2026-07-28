@@ -138,7 +138,7 @@
   }
 
   .page-shell {
-    @apply relative flex min-h-dvh flex-col bg-background;
+    @apply relative flex min-h-dvh flex-col overflow-x-hidden bg-background;
   }
 
   .page-main {
@@ -196,6 +196,87 @@
     @apply text-xl font-semibold tracking-tight md:text-2xl;
   }
 
+  .featured-hero {
+    @apply relative overflow-x-clip;
+  }
+
+  .featured-hero-stage {
+    @apply relative h-[22rem] w-full cursor-grab overflow-hidden sm:h-[26rem] md:h-[28rem];
+    perspective: 1200px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .featured-hero-stage img,
+  .featured-hero-slide {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  .featured-hero-slide {
+    @apply absolute left-1/2 top-0 block h-full w-[min(88vw,42rem)] overflow-hidden rounded-[1.75rem] border border-border/50 bg-card shadow-none transition-[transform,opacity,border-color,box-shadow] duration-500 ease-out;
+    transform-origin: center center;
+  }
+
+  .featured-hero-slide.is-instant {
+    transition: none !important;
+  }
+
+  .featured-hero-slide.is-active {
+    @apply border-primary/40;
+    box-shadow: 0 18px 50px -28px hsl(var(--foreground) / 0.45);
+  }
+
+  .featured-hero-slide.is-prev,
+  .featured-hero-slide.is-next {
+    @apply opacity-45 pointer-events-none;
+  }
+
+  .featured-hero-slide.is-hidden {
+    @apply pointer-events-none opacity-0;
+  }
+
+  .featured-hero-media {
+    @apply absolute inset-0;
+  }
+
+  .featured-hero-overlay {
+    @apply absolute inset-0;
+    background:
+      linear-gradient(to top, hsl(var(--background) / 0.96) 0%, hsl(var(--background) / 0.55) 42%, hsl(var(--background) / 0.12) 100%);
+  }
+
+  .featured-hero-countdown {
+    @apply pointer-events-none absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center sm:right-4 sm:top-4 sm:h-12 sm:w-12;
+    filter: drop-shadow(0 1px 2px hsl(0 0% 0% / 0.45));
+  }
+
+  .featured-hero-countdown-ring {
+    @apply absolute inset-0 h-full w-full -rotate-90;
+  }
+
+  .featured-hero-countdown-track {
+    fill: none;
+    stroke: hsl(0 0% 100% / 0.28);
+    stroke-width: 2.5;
+  }
+
+  .featured-hero-countdown-indicator {
+    fill: none;
+    stroke: hsl(0 0% 100%);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .featured-hero-countdown-value {
+    @apply relative z-10 text-sm font-semibold tabular-nums text-white sm:text-base;
+  }
+
+  .featured-hero-copy {
+    @apply absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 md:p-8;
+  }
+
   .podcast-carousel {
     @apply relative;
   }
@@ -224,10 +305,6 @@
     width: min(38vw, 9.5rem);
   }
 
-  .podcast-carousel-item-featured {
-    width: min(44vw, 13.75rem);
-  }
-
   @media (min-width: 768px) {
     .podcast-carousel-track {
       @apply mx-0 px-0;
@@ -235,10 +312,6 @@
 
     .podcast-carousel-item {
       width: 10rem;
-    }
-
-    .podcast-carousel-item-featured {
-      width: 13.75rem;
     }
   }
 

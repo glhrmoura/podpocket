@@ -10,6 +10,7 @@ import {
 } from '@/utils/home';
 
 import { Header } from '@/components/Header';
+import { FeaturedHero } from '@/components/FeaturedHero';
 import { PodcastCarousel } from '@/components/PodcastCarousel';
 
 interface ContentProps {
@@ -47,19 +48,8 @@ export function Content({ podcasts }: ContentProps) {
         searchPlaceholder="Buscar podcasts..."
       />
       <main className="page-main">
-        <div className="page-heading">
-          <h1 className="page-heading-title">Escolha um podcast</h1>
-          <p className="page-heading-description">
-            Destaques, categorias e milhares de feeds para continuar ouvindo
-          </p>
-        </div>
-
         {featuredPodcasts.length > 0 ? (
-          <PodcastCarousel
-            title="Em destaque"
-            podcasts={featuredPodcasts}
-            variant="featured"
-          />
+          <FeaturedHero podcasts={featuredPodcasts} />
         ) : null}
 
         {categorySections.map((section) => (

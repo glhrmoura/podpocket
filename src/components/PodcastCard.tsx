@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { ImageWithFallback } from '@/components/ui/image';
 
-type PodcastCardVariant = 'grid' | 'rail' | 'featured';
+type PodcastCardVariant = 'grid' | 'rail';
 
 interface PodcastCardProps {
   podcast: PodcastCatalogItem;
@@ -22,7 +22,7 @@ export function PodcastCard({
   priority = false,
   variant = 'grid',
 }: PodcastCardProps) {
-  const isCompact = variant === 'rail' || variant === 'featured';
+  const isCompact = variant === 'rail';
 
   return (
     <Link
@@ -44,11 +44,9 @@ export function PodcastCard({
                 src={podcast.imageUrl}
                 alt={podcast.name}
                 sizes={
-                  variant === 'featured'
-                    ? '(max-width: 768px) 44vw, 220px'
-                    : variant === 'rail'
-                      ? '(max-width: 768px) 38vw, 160px'
-                      : '(max-width: 768px) 50vw, 25vw'
+                  variant === 'rail'
+                    ? '(max-width: 768px) 38vw, 160px'
+                    : '(max-width: 768px) 50vw, 25vw'
                 }
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 fallbackSize={80}
@@ -57,11 +55,9 @@ export function PodcastCard({
             <div
               className={cn(
                 'flex flex-col flex-grow',
-                variant === 'featured'
-                  ? 'px-3 pb-3 pt-3'
-                  : variant === 'rail'
-                    ? 'px-2 pb-2.5 pt-2.5'
-                    : 'px-2.5 pb-2.5 pt-3 sm:px-3 sm:pb-3 sm:pt-4'
+                variant === 'rail'
+                  ? 'px-2 pb-2.5 pt-2.5'
+                  : 'px-2.5 pb-2.5 pt-3 sm:px-3 sm:pb-3 sm:pt-4'
               )}
             >
               {podcast.author || podcast.category ? (
@@ -79,11 +75,9 @@ export function PodcastCard({
               <h3
                 className={cn(
                   'font-semibold tracking-tight leading-snug line-clamp-2 group-hover:text-primary transition-colors',
-                  variant === 'featured'
-                    ? 'text-base sm:text-lg'
-                    : variant === 'rail'
-                      ? 'text-sm'
-                      : 'mb-1 text-sm sm:mb-1.5 sm:text-lg'
+                  variant === 'rail'
+                    ? 'text-sm'
+                    : 'mb-1 text-sm sm:mb-1.5 sm:text-lg'
                 )}
               >
                 {podcast.name}

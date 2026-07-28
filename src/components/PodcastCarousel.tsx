@@ -12,14 +12,9 @@ import { Button } from '@/components/ui/button';
 interface PodcastCarouselProps {
   title: string;
   podcasts: PodcastCatalogItem[];
-  variant?: 'rail' | 'featured';
 }
 
-export function PodcastCarousel({
-  title,
-  podcasts,
-  variant = 'rail',
-}: PodcastCarouselProps) {
+export function PodcastCarousel({ title, podcasts }: PodcastCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -167,24 +162,16 @@ export function PodcastCarousel({
           ref={trackRef}
           className={cn(
             'podcast-carousel-track',
-            variant === 'featured' && 'podcast-carousel-track-featured',
             isDragging && 'is-dragging'
           )}
         >
-          {podcasts.map((podcast, index) => (
+          {podcasts.map((podcast) => (
             <div
               key={podcast.id}
               data-carousel-item
-              className={cn(
-                'podcast-carousel-item',
-                variant === 'featured' && 'podcast-carousel-item-featured'
-              )}
+              className="podcast-carousel-item"
             >
-              <PodcastCard
-                podcast={podcast}
-                variant={variant}
-                priority={variant === 'featured' && index < 2}
-              />
+              <PodcastCard podcast={podcast} variant="rail" />
             </div>
           ))}
         </div>
