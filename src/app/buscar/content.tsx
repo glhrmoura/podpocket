@@ -6,11 +6,18 @@ import { useRouter } from 'nextjs-toploader/app';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
+import {
+  buildBuscarHref,
+  parseSearchSort,
+  sortPodcasts,
+  type SearchSort,
+} from '@/utils/search';
 import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
 import { Header } from '@/components/Header';
+import { BuscarFilters } from '@/components/BuscarFilters';
 import { PodcastCard } from '@/components/PodcastCard';
 
 const ITEMS_PER_PAGE = 24;
@@ -24,6 +31,9 @@ export function BuscarContent({ podcasts }: BuscarContentProps) {
   const searchParams = useSearchParams();
   const { setMeta } = useMeta();
   const initialQuery = searchParams.get('q') || '';
+  const category = searchParams.get('category') || '';
+  const sort = parseSearchSort(searchParams.get('sort'));
+  const categoryLabel = getCategoryLabel(category) || category;
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [page, setPage] = useState(1);
 
@@ -46,21 +56,43 @@ export function BuscarContent({ podcasts }: BuscarContentProps) {
     if (trimmed === current) return;
 
     const timeout = window.setTimeout(() => {
-      const href = trimmed
-        ? `/buscar?q=${encodeURIComponent(trimmed)}`
-        : '/buscar';
-      router.replace(href);
+      router.replace(
+        buildBuscarHref({
+          query: trimmed,
+          category,
+          sort,
+        })
+      );
     }, 250);
 
     return () => window.clearTimeout(timeout);
-  }, [searchQuery, searchParams, router]);
+  }, [searchQuery, searchParams, router, category, sort]);
+
+  const updateFilters = (next: {
+    category?: string;
+    sort?: SearchSort;
+  }) => {
+    router.replace(
+      buildBuscarHref({
+        query: searchQuery,
+        category: next.category !== undefined ? next.category : category,
+        sort: next.sort !== undefined ? next.sort : sort,
+      })
+    );
+  };
 
   const filteredPodcasts = useMemo(() => {
     const normalizedQuery = normalizeText(searchQuery);
+    const hasQuery = Boolean(normalizedQuery);
+    const hasCategory = Boolean(category);
 
-    if (!normalizedQuery) return [];
+    const matched = podcasts.filter((podcast) => {
+      if (hasCategory && podcast.category !== category) {
+        return false;
+      }
 
-    return podcasts.filter((podcast) => {
+      if (!hasQuery) return true;
+
       const normalizedName = normalizeText(podcast.name);
       const normalizedAuthor = normalizeText(podcast.author);
       const normalizedDescription = normalizeText(podcast.description);
@@ -75,7 +107,9 @@ export function BuscarContent({ podcasts }: BuscarContentProps) {
         normalizedCategory.includes(normalizedQuery)
       );
     });
-  }, [podcasts, searchQuery]);
+
+    return sortPodcasts(matched, sort);
+  }, [podcasts, searchQuery, category, sort]);
 
   const visiblePodcasts = useMemo(() => {
     return filteredPodcasts.slice(0, page * ITEMS_PER_PAGE);
@@ -90,9 +124,7 @@ export function BuscarContent({ podcasts }: BuscarContentProps) {
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery]);
-
-  const hasQuery = Boolean(searchQuery.trim());
+  }, [searchQuery, category, sort]);
 
   return (
     <div className="page-shell">
@@ -100,33 +132,39 @@ export function BuscarContent({ podcasts }: BuscarContentProps) {
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         searchPlaceholder="Buscar podcasts..."
-        searchAutoFocus
+        searchAutoFocus={!category}
       />
       <main className="page-main-sub">
-        <div className="page-heading">
-          <p className="mb-3 text-sm font-medium text-primary">
-            {hasQuery
-              ? `${filteredPodcasts.length} resultado${filteredPodcasts.length === 1 ? '' : 's'}`
-              : 'Digite para buscar'}
-          </p>
-          <h1 className="page-heading-title">Buscar podcasts</h1>
-          <p className="page-heading-description">
-            Encontre feeds por nome, autor, descrição ou categoria
-          </p>
-        </div>
-
-        {!hasQuery ? (
-          <div className="page-empty">
-            <h2 className="page-empty-title">Comece a buscar</h2>
-            <p className="page-empty-description">
-              Use o campo acima para encontrar podcasts no catálogo.
+        <div className="mb-10 flex flex-col gap-8 lg:mb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <div className="page-heading mb-0 max-w-2xl shrink-0">
+            <p className="mb-3 text-sm font-medium text-primary">
+              {`${filteredPodcasts.length} resultado${filteredPodcasts.length === 1 ? '' : 's'}`}
+            </p>
+            <h1 className="page-heading-title">
+              {category ? categoryLabel : 'Buscar podcasts'}
+            </h1>
+            <p className="page-heading-description">
+              {category
+                ? 'Podcasts desta categoria no catálogo'
+                : 'Encontre feeds por nome, autor, descrição ou categoria'}
             </p>
           </div>
-        ) : filteredPodcasts.length === 0 ? (
+
+          <BuscarFilters
+            category={category}
+            sort={sort}
+            onCategoryChange={(nextCategory) =>
+              updateFilters({ category: nextCategory })
+            }
+            onSortChange={(nextSort) => updateFilters({ sort: nextSort })}
+          />
+        </div>
+
+        {filteredPodcasts.length === 0 ? (
           <div className="page-empty">
             <h2 className="page-empty-title">Nenhum podcast encontrado</h2>
             <p className="page-empty-description">
-              Tente outro termo de busca.
+              Tente outro termo de busca ou categoria.
             </p>
           </div>
         ) : (
