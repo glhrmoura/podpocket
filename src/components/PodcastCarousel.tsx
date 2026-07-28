@@ -7,14 +7,20 @@ import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { cn } from '@/lib/utils';
 
 import { PodcastCard } from '@/components/PodcastCard';
+import { CategorySeeMoreCard } from '@/components/CategorySeeMoreCard';
 import { Button } from '@/components/ui/button';
 
 interface PodcastCarouselProps {
   title: string;
   podcasts: PodcastCatalogItem[];
+  category?: string;
 }
 
-export function PodcastCarousel({ title, podcasts }: PodcastCarouselProps) {
+export function PodcastCarousel({
+  title,
+  podcasts,
+  category,
+}: PodcastCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -40,7 +46,7 @@ export function PodcastCarousel({ title, podcasts }: PodcastCarouselProps) {
       track.removeEventListener('scroll', updateControls);
       observer.disconnect();
     };
-  }, [podcasts]);
+  }, [podcasts, category]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -60,17 +66,19 @@ export function PodcastCarousel({ title, podcasts }: PodcastCarouselProps) {
       startX = event.clientX;
       startScrollLeft = track.scrollLeft;
       pointerId = event.pointerId;
-      track.setPointerCapture(event.pointerId);
-      setIsDragging(true);
     };
 
     const onPointerMove = (event: PointerEvent) => {
       if (!dragging || pointerId !== event.pointerId) return;
 
       const delta = event.clientX - startX;
-      if (Math.abs(delta) > 4) {
+      if (!moved && Math.abs(delta) > 4) {
         moved = true;
+        track.setPointerCapture(event.pointerId);
+        setIsDragging(true);
       }
+
+      if (!moved) return;
 
       track.scrollLeft = startScrollLeft - delta;
     };
@@ -78,6 +86,7 @@ export function PodcastCarousel({ title, podcasts }: PodcastCarouselProps) {
     const release = (event: PointerEvent) => {
       if (!dragging || pointerId !== event.pointerId) return;
 
+      const didDrag = moved;
       dragging = false;
       pointerId = null;
       setIsDragging(false);
@@ -86,7 +95,7 @@ export function PodcastCarousel({ title, podcasts }: PodcastCarouselProps) {
         track.releasePointerCapture(event.pointerId);
       }
 
-      if (!moved) return;
+      if (!didDrag) return;
 
       const preventClick = (clickEvent: MouseEvent) => {
         clickEvent.preventDefault();
@@ -108,7 +117,7 @@ export function PodcastCarousel({ title, podcasts }: PodcastCarouselProps) {
       track.removeEventListener('pointerup', release);
       track.removeEventListener('pointercancel', release);
     };
-  }, [podcasts]);
+  }, [podcasts, category]);
 
   const scrollByPage = (direction: -1 | 1) => {
     const track = trackRef.current;
@@ -174,6 +183,11 @@ export function PodcastCarousel({ title, podcasts }: PodcastCarouselProps) {
               <PodcastCard podcast={podcast} variant="rail" />
             </div>
           ))}
+          {category ? (
+            <div data-carousel-item className="podcast-carousel-item">
+              <CategorySeeMoreCard category={category} label={title} />
+            </div>
+          ) : null}
         </div>
       </div>
     </section>
