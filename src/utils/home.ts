@@ -6,6 +6,7 @@ export const FEATURED_PODCAST_NAMES = [
   'RapaduraCast',
   'Scicast',
   'Matando Robôs Gigantes',
+  'Hipsters Ponto Tech',
 ] as const;
 
 export const CATEGORY_SECTION_LIMIT = 10;
