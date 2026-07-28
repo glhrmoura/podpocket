@@ -42,7 +42,7 @@ export function Header({
   const router = useRouter();
   const pathname = usePathname();
   const { title, icon, parent } = useMeta();
-  const hasSearch = Boolean(setSearchQuery || searchNavigateTo);
+  const hasSearch = Boolean(setSearchQuery);
 
   const pageMeta = useMemo(() => {
     if (titleProp) {
@@ -80,25 +80,18 @@ export function Header({
     }
   };
 
-  const openSearchPage = () => {
-    if (searchNavigateTo) {
-      router.push(searchNavigateTo);
-    }
+  const submitSearch = () => {
+    if (!searchNavigateTo) return;
+
+    const trimmed = searchQuery.trim();
+    const href = trimmed
+      ? `${searchNavigateTo}?q=${encodeURIComponent(trimmed)}`
+      : searchNavigateTo;
+
+    router.push(href);
   };
 
-  const searchField = searchNavigateTo ? (
-    <button
-      type="button"
-      onClick={openSearchPage}
-      className="relative flex h-9 w-full items-center rounded-2xl border border-border/60 bg-muted/40 px-3 text-left transition-colors hover:bg-muted md:w-80"
-      aria-label={searchPlaceholder}
-    >
-      <Search className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
-      <span className="truncate text-sm text-muted-foreground">
-        {searchPlaceholder}
-      </span>
-    </button>
-  ) : (
+  const searchField = (
     <div className="relative w-full md:w-80">
       <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
@@ -107,6 +100,13 @@ export function Header({
         value={searchQuery}
         autoFocus={searchAutoFocus}
         onChange={(e) => setSearchQuery?.(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          if (searchNavigateTo) {
+            submitSearch();
+          }
+        }}
       />
     </div>
   );

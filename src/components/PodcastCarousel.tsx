@@ -21,8 +21,6 @@ export function PodcastCarousel({
   variant = 'rail',
 }: PodcastCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const targetScrollRef = useRef(0);
-  const rafRef = useRef<number | null>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -30,8 +28,6 @@ export function PodcastCarousel({
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-
-    targetScrollRef.current = track.scrollLeft;
 
     const updateControls = () => {
       const maxScroll = track.scrollWidth - track.clientWidth;
@@ -61,40 +57,13 @@ export function PodcastCarousel({
     let startScrollLeft = 0;
     let pointerId: number | null = null;
 
-    const cancelAnimation = () => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-    };
-
-    const animateToTarget = () => {
-      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-      const target = Math.min(maxScroll, Math.max(0, targetScrollRef.current));
-      targetScrollRef.current = target;
-
-      const current = track.scrollLeft;
-      const diff = target - current;
-
-      if (Math.abs(diff) < 0.4) {
-        track.scrollLeft = target;
-        rafRef.current = null;
-        return;
-      }
-
-      track.scrollLeft = current + diff * 0.22;
-      rafRef.current = requestAnimationFrame(animateToTarget);
-    };
-
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || event.button !== 0) return;
 
-      cancelAnimation();
       dragging = true;
       moved = false;
       startX = event.clientX;
       startScrollLeft = track.scrollLeft;
-      targetScrollRef.current = track.scrollLeft;
       pointerId = event.pointerId;
       track.setPointerCapture(event.pointerId);
       setIsDragging(true);
@@ -108,9 +77,7 @@ export function PodcastCarousel({
         moved = true;
       }
 
-      const nextLeft = startScrollLeft - delta;
-      track.scrollLeft = nextLeft;
-      targetScrollRef.current = nextLeft;
+      track.scrollLeft = startScrollLeft - delta;
     };
 
     const release = (event: PointerEvent) => {
@@ -119,7 +86,6 @@ export function PodcastCarousel({
       dragging = false;
       pointerId = null;
       setIsDragging(false);
-      targetScrollRef.current = track.scrollLeft;
 
       if (track.hasPointerCapture(event.pointerId)) {
         track.releasePointerCapture(event.pointerId);
@@ -136,47 +102,16 @@ export function PodcastCarousel({
       track.addEventListener('click', preventClick, true);
     };
 
-    const onWheel = (event: WheelEvent) => {
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      if (maxScroll <= 0) return;
-
-      const delta =
-        Math.abs(event.deltaX) > Math.abs(event.deltaY)
-          ? event.deltaX
-          : event.deltaY;
-
-      if (delta === 0) return;
-
-      const currentTarget = targetScrollRef.current;
-      const atStart = currentTarget <= 0 && delta < 0;
-      const atEnd = currentTarget >= maxScroll - 1 && delta > 0;
-
-      if (atStart || atEnd) return;
-
-      event.preventDefault();
-      targetScrollRef.current = Math.min(
-        maxScroll,
-        Math.max(0, currentTarget + delta * 1.15)
-      );
-
-      if (rafRef.current === null) {
-        rafRef.current = requestAnimationFrame(animateToTarget);
-      }
-    };
-
     track.addEventListener('pointerdown', onPointerDown);
     track.addEventListener('pointermove', onPointerMove);
     track.addEventListener('pointerup', release);
     track.addEventListener('pointercancel', release);
-    track.addEventListener('wheel', onWheel, { passive: false });
 
     return () => {
-      cancelAnimation();
       track.removeEventListener('pointerdown', onPointerDown);
       track.removeEventListener('pointermove', onPointerMove);
       track.removeEventListener('pointerup', release);
       track.removeEventListener('pointercancel', release);
-      track.removeEventListener('wheel', onWheel);
     };
   }, [podcasts]);
 
@@ -189,17 +124,8 @@ export function PodcastCarousel({
       ? firstItem.offsetWidth + 16
       : Math.max(track.clientWidth * 0.8, 160);
 
-    const amount =
-      direction * step * Math.max(1, Math.floor(track.clientWidth / step));
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-
-    targetScrollRef.current = Math.min(
-      maxScroll,
-      Math.max(0, track.scrollLeft + amount)
-    );
-
-    track.scrollTo({
-      left: targetScrollRef.current,
+    track.scrollBy({
+      left: direction * step * Math.max(1, Math.floor(track.clientWidth / step)),
       behavior: 'smooth',
     });
   };
@@ -210,7 +136,7 @@ export function PodcastCarousel({
     <section className="home-section">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="home-section-title mb-0 min-w-0 flex-1">{title}</h2>
-        <div className="hidden shrink-0 items-center gap-2 md:flex">
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             type="button"
             variant="ghost"

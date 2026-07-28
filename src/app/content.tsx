@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { useMeta } from '@/contexts/PageMetaContext';
@@ -18,6 +18,7 @@ interface ContentProps {
 
 export function Content({ podcasts }: ContentProps) {
   const { setMeta } = useMeta();
+  const [searchQuery, setSearchQuery] = useState('');
 
   useLayoutEffect(() => {
     setMeta({
@@ -40,6 +41,8 @@ export function Content({ podcasts }: ContentProps) {
   return (
     <div className="page-shell">
       <Header
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
         searchNavigateTo="/buscar"
         searchPlaceholder="Buscar podcasts..."
       />

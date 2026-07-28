@@ -8,6 +8,8 @@ export const FEATURED_PODCAST_NAMES = [
   'Matando Robôs Gigantes',
 ] as const;
 
+export const CATEGORY_SECTION_LIMIT = 10;
+
 export function getFeaturedPodcasts(
   podcasts: PodcastCatalogItem[]
 ): PodcastCatalogItem[] {
@@ -37,7 +39,7 @@ export function groupPodcastsByCategory(podcasts: PodcastCatalogItem[]) {
     .map(([category, items]) => ({
       category,
       label: getCategoryLabel(category) || category,
-      podcasts: items,
+      podcasts: items.slice(0, CATEGORY_SECTION_LIMIT),
     }))
     .sort((a, b) =>
       a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' })
