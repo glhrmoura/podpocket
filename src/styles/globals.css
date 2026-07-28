@@ -188,6 +188,60 @@
     @apply grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 md:gap-6;
   }
 
+  .home-section {
+    @apply mb-10;
+  }
+
+  .home-section-title {
+    @apply text-xl font-semibold tracking-tight md:text-2xl;
+  }
+
+  .podcast-carousel {
+    @apply relative;
+  }
+
+  .podcast-carousel-track {
+    @apply flex cursor-grab gap-3 overflow-x-auto pb-1 -mx-4 px-4 sm:gap-4;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    user-select: none;
+  }
+
+  .podcast-carousel-track.is-dragging {
+    @apply cursor-grabbing;
+  }
+
+  .podcast-carousel-track.is-dragging a {
+    pointer-events: none;
+  }
+
+  .podcast-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .podcast-carousel-item {
+    @apply shrink-0;
+    width: min(38vw, 9.5rem);
+  }
+
+  .podcast-carousel-item-featured {
+    width: min(44vw, 13.75rem);
+  }
+
+  @media (min-width: 768px) {
+    .podcast-carousel-track {
+      @apply mx-0 px-0;
+    }
+
+    .podcast-carousel-item {
+      width: 10rem;
+    }
+
+    .podcast-carousel-item-featured {
+      width: 13.75rem;
+    }
+  }
+
   .media-card {
     @apply h-full overflow-hidden rounded-3xl border border-border/60 bg-card/80 backdrop-blur-sm
       shadow-sm transition-all duration-300 ease-out

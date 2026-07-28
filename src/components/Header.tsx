@@ -25,6 +25,8 @@ interface HeaderProps {
   searchQuery?: string;
   setSearchQuery?: (query: string) => void;
   searchPlaceholder?: string;
+  searchNavigateTo?: string;
+  searchAutoFocus?: boolean;
 }
 
 export function Header({
@@ -34,11 +36,13 @@ export function Header({
   searchQuery = '',
   setSearchQuery,
   searchPlaceholder = 'Buscar episódios...',
+  searchNavigateTo,
+  searchAutoFocus = false,
 }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { title, icon, parent } = useMeta();
-  const hasSearch = Boolean(setSearchQuery);
+  const hasSearch = Boolean(setSearchQuery || searchNavigateTo);
 
   const pageMeta = useMemo(() => {
     if (titleProp) {
@@ -76,13 +80,32 @@ export function Header({
     }
   };
 
-  const searchField = (
+  const openSearchPage = () => {
+    if (searchNavigateTo) {
+      router.push(searchNavigateTo);
+    }
+  };
+
+  const searchField = searchNavigateTo ? (
+    <button
+      type="button"
+      onClick={openSearchPage}
+      className="relative flex h-9 w-full items-center rounded-2xl border border-border/60 bg-muted/40 px-3 text-left transition-colors hover:bg-muted md:w-80"
+      aria-label={searchPlaceholder}
+    >
+      <Search className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+      <span className="truncate text-sm text-muted-foreground">
+        {searchPlaceholder}
+      </span>
+    </button>
+  ) : (
     <div className="relative w-full md:w-80">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         placeholder={searchPlaceholder}
-        className="h-9 pl-10 rounded-2xl border-border/60 bg-muted/40 focus-visible:bg-background transition-colors"
+        className="h-9 rounded-2xl border-border/60 bg-muted/40 pl-10 transition-colors focus-visible:bg-background"
         value={searchQuery}
+        autoFocus={searchAutoFocus}
         onChange={(e) => setSearchQuery?.(e.target.value)}
       />
     </div>
@@ -100,7 +123,7 @@ export function Header({
   return (
     <header className="app-header">
       <div className="app-header-inner max-md:pb-3 max-md:pt-[calc(0.75rem+env(safe-area-inset-top))]">
-        <div className="md:hidden flex flex-col gap-3 w-full">
+        <div className="flex w-full flex-col gap-3 md:hidden">
           <div className="flex h-9 w-full items-center gap-2">
             {canGoBack ? (
               <Button
@@ -126,10 +149,10 @@ export function Header({
           {hasSearch ? searchField : null}
         </div>
 
-        <div className="hidden md:flex h-full w-full items-center justify-between gap-4">
+        <div className="hidden h-full w-full items-center justify-between gap-4 md:flex">
           {titleBar}
           <div className="flex h-9 items-center gap-4">
-            {hasSearch && searchField}
+            {hasSearch ? searchField : null}
             <ThemeToggle />
           </div>
         </div>

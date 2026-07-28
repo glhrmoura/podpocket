@@ -1,0 +1,45 @@
+import { PodcastCatalogItem } from '@/types/podcast-catalog';
+import { getCategoryLabel } from '@/utils/category';
+
+export const FEATURED_PODCAST_NAMES = [
+  'NerdCast',
+  'RapaduraCast',
+  'Scicast',
+  'Matando Robôs Gigantes',
+] as const;
+
+export function getFeaturedPodcasts(
+  podcasts: PodcastCatalogItem[]
+): PodcastCatalogItem[] {
+  const byName = new Map(
+    podcasts.map((podcast) => [podcast.name.toLowerCase(), podcast])
+  );
+
+  return FEATURED_PODCAST_NAMES.map((name) => byName.get(name.toLowerCase()))
+    .filter((podcast): podcast is PodcastCatalogItem => Boolean(podcast));
+}
+
+export function groupPodcastsByCategory(podcasts: PodcastCatalogItem[]) {
+  const groups = new Map<string, PodcastCatalogItem[]>();
+
+  for (const podcast of podcasts) {
+    const category = podcast.category || 'Outros';
+    const current = groups.get(category);
+
+    if (current) {
+      current.push(podcast);
+    } else {
+      groups.set(category, [podcast]);
+    }
+  }
+
+  return Array.from(groups.entries())
+    .map(([category, items]) => ({
+      category,
+      label: getCategoryLabel(category) || category,
+      podcasts: items,
+    }))
+    .sort((a, b) =>
+      a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' })
+    );
+}

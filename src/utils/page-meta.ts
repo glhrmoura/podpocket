@@ -12,6 +12,12 @@ export const HISTORY_META: PageMeta = {
   parent: null,
 };
 
+export const SEARCH_META: PageMeta = {
+  title: 'Buscar',
+  icon: 'podcast',
+  parent: { label: 'Podcasts', href: '/' },
+};
+
 export function getRouteMeta(pathname: string): PageMeta | null {
   if (pathname === '/') {
     return HOME_META;
@@ -19,6 +25,10 @@ export function getRouteMeta(pathname: string): PageMeta | null {
 
   if (pathname === '/reproduzidos') {
     return HISTORY_META;
+  }
+
+  if (pathname === '/buscar') {
+    return SEARCH_META;
   }
 
   if (pathname.startsWith('/podcast/')) {
