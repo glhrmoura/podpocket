@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://i.imgur.com/EObn6VG.png" alt="PodPocket Logo" width="200" />
+  <img src="https://raw.githubusercontent.com/glhrmoura/glhrmoura/refs/heads/main/public/assets/projects/podpocket.png" alt="PodPocket Logo" width="200" />
 </p>
 
 ## PodPocket
