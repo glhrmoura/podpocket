@@ -12,6 +12,12 @@ export const HISTORY_META: PageMeta = {
   parent: null,
 };
 
+export const FAVORITES_META: PageMeta = {
+  title: 'Favoritos',
+  icon: 'favorites',
+  parent: null,
+};
+
 export const SEARCH_META: PageMeta = {
   title: 'Buscar',
   icon: 'podcast',
@@ -25,6 +31,10 @@ export function getRouteMeta(pathname: string): PageMeta | null {
 
   if (pathname === '/history') {
     return HISTORY_META;
+  }
+
+  if (pathname === '/favorites') {
+    return FAVORITES_META;
   }
 
   if (pathname === '/search') {

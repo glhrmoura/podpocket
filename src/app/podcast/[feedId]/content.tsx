@@ -19,6 +19,7 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
 import { EpisodeModal } from '@/components/EpisodeModal';
+import { FavoriteButton } from '@/components/FavoriteButton';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -124,7 +125,7 @@ export function PodcastEpisodes({
     <>
       <main className="page-main">
         <PodcastEpisodesHeading
-          podcastName={podcast.name}
+          podcast={podcast}
           count={filteredEpisodes.length}
         />
         {filteredEpisodes.length === 0 ? (
@@ -164,22 +165,27 @@ export function PodcastEpisodes({
 }
 
 function PodcastEpisodesHeading({
-  podcastName,
+  podcast,
   count = 0,
 }: {
-  podcastName: string;
+  podcast: PodcastCatalogItem;
   count?: number;
 }) {
   const countLabel = `${count} episódio${count === 1 ? '' : 's'}`;
 
   return (
-    <div className="page-heading">
-      <div className="mb-3 h-5 text-sm font-medium leading-5 text-primary">
-        <span className="block leading-5">{countLabel}</span>
+    <div className="page-heading max-w-none">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 max-w-2xl">
+          <div className="mb-3 h-5 text-sm font-medium leading-5 text-primary">
+            <span className="block leading-5">{countLabel}</span>
+          </div>
+          <p className="page-heading-description">
+            Ouça os episódios mais recentes de {podcast.name}
+          </p>
+        </div>
+        <FavoriteButton podcast={podcast} className="mt-0.5 shrink-0" />
       </div>
-      <p className="page-heading-description">
-        Ouça os episódios mais recentes de {podcastName}
-      </p>
     </div>
   );
 }
