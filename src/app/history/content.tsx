@@ -25,10 +25,6 @@ export function HistoryContent() {
       <Header />
       <main className="page-main-sub">
         <div className="page-heading">
-          <p className="text-sm font-medium text-primary mb-3">
-            {history.length} episódio
-            {history.length === 1 ? '' : 's'}
-          </p>
           <p className="page-heading-description">
             Episódios que você começou a ouvir e o progresso de cada um
           </p>
