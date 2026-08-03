@@ -19,7 +19,6 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
 import { EpisodeModal } from '@/components/EpisodeModal';
-import { EpisodeGridSkeleton } from '@/components/EpisodeGridSkeleton';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -85,29 +84,25 @@ export function PodcastEpisodes({
   podcastFeed,
 }: PodcastEpisodesProps) {
   const { searchQuery } = usePodcastSearch();
-  const [episodes, setEpisodes] = useState(podcastFeed);
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    setEpisodes(podcastFeed);
-  }, [podcastFeed]);
-
   const filteredEpisodes = useMemo(() => {
-    if (!episodes) return [];
-    if (!searchQuery) return episodes;
+    if (!searchQuery) return podcastFeed;
 
     const normalizedQuery = normalizeText(searchQuery);
-    return episodes.filter((episode: Episode) => {
+    return podcastFeed.filter((episode: Episode) => {
       const normalizedTitle = normalizeText(episode.title);
-      const normalizedDescription = normalizeText(stripHtml(episode.description));
+      const normalizedDescription = normalizeText(
+        stripHtml(episode.description)
+      );
 
       return (
         normalizedTitle.includes(normalizedQuery) ||
         normalizedDescription.includes(normalizedQuery)
       );
     });
-  }, [episodes, searchQuery]);
+  }, [podcastFeed, searchQuery]);
 
   const visibleEpisodes = useMemo(() => {
     const end = page * ITEMS_PER_PAGE;
@@ -168,42 +163,19 @@ export function PodcastEpisodes({
   );
 }
 
-export function PodcastEpisodesFallback({
-  podcastName,
-}: {
-  podcastName: string;
-}) {
-  return (
-    <main className="page-main">
-      <PodcastEpisodesHeading podcastName={podcastName} loading />
-      <EpisodeGridSkeleton />
-    </main>
-  );
-}
-
 function PodcastEpisodesHeading({
   podcastName,
   count = 0,
-  loading = false,
 }: {
   podcastName: string;
   count?: number;
-  loading?: boolean;
 }) {
   const countLabel = `${count} episódio${count === 1 ? '' : 's'}`;
 
   return (
     <div className="page-heading">
-      <div className="relative mb-3 h-5 text-sm font-medium leading-5 text-primary">
-        <span className={loading ? 'invisible block leading-5' : 'block leading-5'}>
-          {loading ? '0000 episódios' : countLabel}
-        </span>
-        {loading ? (
-          <span
-            className="absolute left-0 top-1/2 h-3.5 w-[7.5rem] -translate-y-1/2 animate-pulse rounded-sm bg-foreground/15"
-            aria-hidden
-          />
-        ) : null}
+      <div className="mb-3 h-5 text-sm font-medium leading-5 text-primary">
+        <span className="block leading-5">{countLabel}</span>
       </div>
       <p className="page-heading-description">
         Ouça os episódios mais recentes de {podcastName}

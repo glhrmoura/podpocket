@@ -1,15 +1,12 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { getPodcastById } from '@/server/services/catalog';
 import { listEpisodesByPodcastId } from '@/server/services/episodes';
-import { PodcastCatalogItem } from '@/types/podcast-catalog';
 
 import {
   PodcastContent,
   PodcastEpisodes,
-  PodcastEpisodesFallback,
 } from '@/app/podcast/[feedId]/content';
 
 export const revalidate = 3600;
@@ -35,23 +32,6 @@ export async function generateMetadata({
   };
 }
 
-async function PodcastEpisodesLoader({
-  feedId,
-  podcast,
-}: {
-  feedId: string;
-  podcast: PodcastCatalogItem;
-}) {
-  const podcastFeed = await listEpisodesByPodcastId(feedId);
-
-  return (
-    <PodcastEpisodes
-      podcast={podcast}
-      podcastFeed={podcastFeed}
-    />
-  );
-}
-
 export default async function PodcastPage({ params }: PodcastPageProps) {
   const { feedId } = params;
   const podcast = getPodcastById(feedId);
@@ -60,13 +40,11 @@ export default async function PodcastPage({ params }: PodcastPageProps) {
     notFound();
   }
 
+  const podcastFeed = await listEpisodesByPodcastId(feedId);
+
   return (
     <PodcastContent podcast={podcast}>
-      <Suspense
-        fallback={<PodcastEpisodesFallback podcastName={podcast.name} />}
-      >
-        <PodcastEpisodesLoader feedId={feedId} podcast={podcast} />
-      </Suspense>
+      <PodcastEpisodes podcast={podcast} podcastFeed={podcastFeed} />
     </PodcastContent>
   );
 }
