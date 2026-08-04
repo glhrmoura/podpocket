@@ -21,6 +21,7 @@ import {
 
 interface PlayerContextType {
   currentEpisode: Episode | null;
+  isOpen: boolean;
   isPlaying: boolean;
   duration: number;
   currentTime: number;
@@ -452,6 +453,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
 
   const value = {
     currentEpisode,
+    isOpen: !!currentEpisode,
     isPlaying,
     duration,
     currentTime,
