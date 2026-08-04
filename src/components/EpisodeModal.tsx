@@ -9,6 +9,7 @@ import { formatDuration, formatPubDate } from '@/utils/format';
 import { formatEpisodeDescription } from '@/utils/text';
 import { Button } from '@/components/ui/button';
 import { ImageWithFallback } from '@/components/ui/image';
+import { WatchLaterButton } from '@/components/WatchLaterButton';
 import { cn } from '@/lib/utils';
 
 interface EpisodeModalProps {
@@ -167,23 +168,29 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
                   </div>
                 </div>
 
-                <Button
-                  size="lg"
-                  className="h-12 w-full rounded-2xl text-base font-semibold"
-                  onClick={handlePlayPause}
-                >
-                  {isEpisodePlaying ? (
-                    <>
-                      <Pause className="mr-2 h-5 w-5" />
-                      Pausar
-                    </>
-                  ) : (
-                    <>
-                      <Play className="mr-2 h-5 w-5" />
-                      Ouvir episódio
-                    </>
-                  )}
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    size="lg"
+                    className="h-12 min-w-0 flex-1 rounded-2xl text-base font-semibold"
+                    onClick={handlePlayPause}
+                  >
+                    {isEpisodePlaying ? (
+                      <>
+                        <Pause className="mr-2 h-5 w-5" />
+                        Pausar
+                      </>
+                    ) : (
+                      <>
+                        <Play className="mr-2 h-5 w-5" />
+                        Ouvir episódio
+                      </>
+                    )}
+                  </Button>
+                  <WatchLaterButton
+                    episode={episode}
+                    className="h-12 w-12 shrink-0 rounded-2xl"
+                  />
+                </div>
               </div>
             </div>
 
