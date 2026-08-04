@@ -4,5 +4,13 @@
     "quotes": ["warn", "single"],
     "@typescript-eslint/no-unused-vars": "off",
     "react-hooks/exhaustive-deps": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/app/layout.tsx", "src/components/EpisodeCard.tsx"],
+      "rules": {
+        "@next/next/no-img-element": "off"
+      }
+    }
+  ]
 }

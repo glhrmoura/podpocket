@@ -98,6 +98,7 @@ export default function RootLayout({
             alt=""
             width={192}
             height={192}
+            fetchPriority="high"
           />
         </div>
         <div id="root">
