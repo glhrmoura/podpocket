@@ -14,7 +14,7 @@ export function WatchLaterContent() {
 
   useLayoutEffect(() => {
     setMeta({
-      title: 'Assistir mais tarde',
+      title: 'Ouvir mais tarde',
       icon: 'watchLater',
       parent: null,
     });
