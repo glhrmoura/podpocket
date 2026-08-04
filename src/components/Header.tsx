@@ -96,7 +96,7 @@ export function Header({
       <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         placeholder={searchPlaceholder}
-        className="h-9 rounded-2xl border-border/60 bg-muted/40 pl-10 transition-colors focus-visible:bg-background"
+        className="h-9 rounded-2xl border-border/60 bg-muted/40 pl-10 transition-colors focus-visible:bg-background focus-visible:ring-0 focus-visible:ring-offset-0"
         value={searchQuery}
         autoFocus={searchAutoFocus}
         onChange={(e) => setSearchQuery?.(e.target.value)}
