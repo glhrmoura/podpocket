@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { Providers } from '@/providers';
 import { PageViewTracker } from '@/components/PageViewTracker';
 import { AppShell } from '@/components/AppShell';
+import { AppSplashDismiss } from '@/components/AppSplashDismiss';
 import { Player } from '@/components/Player';
 import { appleSplashImages } from '@/lib/apple-splash';
 import NextTopLoader from 'nextjs-toploader';
@@ -15,6 +16,8 @@ const figtree = Figtree({
   subsets: ['latin'],
   display: 'swap',
 });
+
+const SPLASH_BG = '#0b0b18';
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -65,7 +68,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#2bc856',
+  themeColor: SPLASH_BG,
   viewportFit: 'cover',
 };
 
@@ -77,6 +80,11 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className="dark" suppressHydrationWarning>
       <head>
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `html,body{margin:0;background-color:${SPLASH_BG}}#app-splash{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background-color:${SPLASH_BG};transition:opacity 180ms ease}@media (max-width:768px){#app-splash{display:flex}}#app-splash.is-hidden{opacity:0;pointer-events:none}#app-splash img{width:28vmin;height:28vmin;object-fit:contain}`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: '(function(){try{var t=localStorage.getItem(\'theme\');if(t===\'light\'){document.documentElement.classList.remove(\'dark\');}else{document.documentElement.classList.add(\'dark\');}}catch(e){document.documentElement.classList.add(\'dark\');}})();',
@@ -84,8 +92,17 @@ export default function RootLayout({
         />
       </head>
       <body className={figtree.className}>
+        <div id="app-splash">
+          <img
+            src="/icons/icon-192x192.png"
+            alt=""
+            width={192}
+            height={192}
+          />
+        </div>
         <div id="root">
           <ThemeProvider>
+            <AppSplashDismiss />
             <Providers>
               <NextTopLoader
                 color="#29E0A9"

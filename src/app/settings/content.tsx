@@ -64,7 +64,7 @@ export function SettingsContent() {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
-                side="top"
+                side="bottom"
                 collisionPadding={16}
                 className="z-[110] w-[var(--radix-dropdown-menu-trigger-width)] p-2"
               >

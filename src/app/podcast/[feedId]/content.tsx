@@ -11,7 +11,7 @@ import {
 
 import { Episode } from '@/types/episode';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
-import { normalizeText, stripHtml } from '@/utils/text';
+import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
 
 import { Header } from '@/components/Header';
@@ -57,7 +57,7 @@ export function PodcastContent({
 
   return (
     <PodcastSearchContext.Provider value={searchValue}>
-      <div className="page-shell">
+      <div className="page-shell h-dvh max-h-dvh overflow-hidden">
         <Header
           title={podcast.name}
           icon="podcast"
@@ -98,22 +98,14 @@ export function PodcastEpisodes({
     if (!searchQuery) return episodes;
 
     const normalizedQuery = normalizeText(searchQuery);
-    return episodes.filter((episode: Episode) => {
-      const normalizedTitle = normalizeText(episode.title);
-      const normalizedDescription = normalizeText(
-        stripHtml(episode.description)
-      );
-
-      return (
-        normalizedTitle.includes(normalizedQuery) ||
-        normalizedDescription.includes(normalizedQuery)
-      );
-    });
+    return episodes.filter((episode: Episode) =>
+      normalizeText(episode.title).includes(normalizedQuery)
+    );
   }, [episodes, searchQuery]);
 
   return (
     <>
-      <main className="page-main">
+      <main className="page-main min-h-0 flex-1 overflow-hidden">
         <PodcastEpisodesHeading
           podcast={podcast}
           count={filteredEpisodes.length}
@@ -153,7 +145,7 @@ function PodcastEpisodesHeading({
   const countLabel = `${count} episódio${count === 1 ? '' : 's'}`;
 
   return (
-    <div className="page-heading max-w-none">
+    <div className="page-heading mb-4 max-w-none shrink-0 sm:mb-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 max-w-2xl">
           <div className="mb-3 h-5 text-sm font-medium leading-5 text-primary">
