@@ -19,7 +19,7 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 import { Header } from '@/components/Header';
 import { EpisodeCard } from '@/components/EpisodeCard';
 import { EpisodeModal } from '@/components/EpisodeModal';
-import { FavoriteButton } from '@/components/FavoriteButton';
+import { LibraryButton } from '@/components/LibraryButton';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -194,7 +194,7 @@ function PodcastEpisodesHeading({
             Ouça os episódios mais recentes de {podcast.name}
           </p>
         </div>
-        <FavoriteButton podcast={podcast} className="mt-0.5 shrink-0" />
+        <LibraryButton podcast={podcast} className="mt-0.5 shrink-0" />
       </div>
     </div>
   );
