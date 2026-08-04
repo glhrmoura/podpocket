@@ -13,10 +13,12 @@ interface VirtualEpisodeGridProps {
   onSelect: (episode: Episode) => void;
 }
 
-function rowHeightForColumns(columns: number) {
-  if (columns >= 4) return 300;
-  if (columns >= 3) return 280;
-  return 240;
+const ROW_GAP = 16;
+
+function contentHeightForColumns(columns: number) {
+  if (columns >= 4) return 304;
+  if (columns >= 3) return 284;
+  return 260;
 }
 
 export function VirtualEpisodeGrid({
@@ -26,7 +28,7 @@ export function VirtualEpisodeGrid({
   const columns = useCatalogColumns();
   const parentRef = useRef<HTMLDivElement>(null);
   const rowCount = Math.ceil(episodes.length / columns);
-  const rowHeight = rowHeightForColumns(columns);
+  const rowHeight = contentHeightForColumns(columns) + ROW_GAP;
 
   const virtualizer = useVirtualizer({
     count: rowCount,
@@ -51,9 +53,11 @@ export function VirtualEpisodeGrid({
           return (
             <div
               key={virtualRow.key}
-              className="absolute left-0 top-0 grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4 md:gap-6"
+              className="absolute left-0 top-0 grid w-full grid-cols-2 gap-x-3 sm:gap-x-4 lg:grid-cols-3 lg:gap-x-5 xl:grid-cols-4 md:gap-x-6"
               style={{
                 height: virtualRow.size,
+                paddingBottom: ROW_GAP,
+                boxSizing: 'border-box',
                 transform: `translateY(${virtualRow.start}px)`,
                 contentVisibility: 'auto',
                 containIntrinsicSize: `${virtualRow.size}px`,
