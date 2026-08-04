@@ -12,14 +12,14 @@ export const HISTORY_META: PageMeta = {
   parent: null,
 };
 
-export const FAVORITES_META: PageMeta = {
-  title: 'Favoritos',
-  icon: 'favorites',
+export const LIBRARY_META: PageMeta = {
+  title: 'Biblioteca',
+  icon: 'library',
   parent: null,
 };
 
 export const WATCH_LATER_META: PageMeta = {
-  title: 'Assistir mais tarde',
+  title: 'Ouvir mais tarde',
   icon: 'watchLater',
   parent: null,
 };
@@ -39,8 +39,8 @@ export function getRouteMeta(pathname: string): PageMeta | null {
     return HISTORY_META;
   }
 
-  if (pathname === '/favorites') {
-    return FAVORITES_META;
+  if (pathname === '/library') {
+    return LIBRARY_META;
   }
 
   if (pathname === '/watch-later') {
