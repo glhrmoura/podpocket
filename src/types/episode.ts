@@ -6,4 +6,5 @@ export interface Episode {
   imageUrl: string;
   duration: number;
   publishedAt: string;
+  podcastName?: string;
 } 

@@ -15,6 +15,8 @@ export interface XmlResult {
   rss?: {
     channel?: Array<{
       item?: XmlItem[];
+      'itunes:image'?: Array<{ $: { href?: string } }>;
+      image?: Array<{ url?: string[] }>;
     }>;
   };
 }

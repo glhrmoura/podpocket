@@ -34,6 +34,7 @@ export function upsertPlaybackEntry(episode: Episode, currentTime: number) {
     currentTime,
     publishedAt: episode.publishedAt,
     lastPlayedAt: now,
+    podcastName: episode.podcastName,
   };
 
   if (existingIndex >= 0) {

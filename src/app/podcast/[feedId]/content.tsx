@@ -88,11 +88,21 @@ export function PodcastEpisodes({
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
   const [page, setPage] = useState(1);
 
+  const episodes = useMemo(
+    () =>
+      podcastFeed.map((episode) => ({
+        ...episode,
+        podcastName: podcast.name,
+        imageUrl: episode.imageUrl || podcast.imageUrl,
+      })),
+    [podcastFeed, podcast.name, podcast.imageUrl]
+  );
+
   const filteredEpisodes = useMemo(() => {
-    if (!searchQuery) return podcastFeed;
+    if (!searchQuery) return episodes;
 
     const normalizedQuery = normalizeText(searchQuery);
-    return podcastFeed.filter((episode: Episode) => {
+    return episodes.filter((episode: Episode) => {
       const normalizedTitle = normalizeText(episode.title);
       const normalizedDescription = normalizeText(
         stripHtml(episode.description)
@@ -103,7 +113,7 @@ export function PodcastEpisodes({
         normalizedDescription.includes(normalizedQuery)
       );
     });
-  }, [podcastFeed, searchQuery]);
+  }, [episodes, searchQuery]);
 
   const visibleEpisodes = useMemo(() => {
     const end = page * ITEMS_PER_PAGE;

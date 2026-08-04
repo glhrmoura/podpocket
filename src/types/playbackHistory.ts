@@ -8,4 +8,5 @@ export interface PlaybackHistoryEntry {
   currentTime: number;
   publishedAt: string;
   lastPlayedAt: string;
+  podcastName?: string;
 }

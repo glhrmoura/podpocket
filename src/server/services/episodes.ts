@@ -31,7 +31,18 @@ function getDescription(item: XmlItem): string {
   );
 }
 
-function parseEpisode(item: XmlItem): Episode | null {
+function getChannelImage(channel?: {
+  'itunes:image'?: Array<{ $: { href?: string } }>;
+  image?: Array<{ url?: string[] }>;
+}): string {
+  return (
+    channel?.['itunes:image']?.[0]?.$?.href ||
+    firstText(channel?.image?.[0]?.url) ||
+    ''
+  );
+}
+
+function parseEpisode(item: XmlItem, channelImage: string): Episode | null {
   const title = firstText(item.title).trim();
   const audioUrl = getAudioUrl(item);
 
@@ -44,7 +55,7 @@ function parseEpisode(item: XmlItem): Episode | null {
     title,
     description: getDescription(item),
     audioUrl,
-    imageUrl: item['itunes:image']?.[0]?.$?.href || '',
+    imageUrl: item['itunes:image']?.[0]?.$?.href || channelImage,
     duration: parseDuration(firstText(item['itunes:duration'])),
     publishedAt: firstText(item.pubDate),
   };
@@ -59,9 +70,11 @@ function parseEpisodes(xml: string): Promise<Episode[]> {
       }
 
       try {
-        const items = result?.rss?.channel?.[0]?.item || [];
+        const channel = result?.rss?.channel?.[0];
+        const channelImage = getChannelImage(channel);
+        const items = channel?.item || [];
         const parsedEpisodes = items
-          .map((item) => parseEpisode(item))
+          .map((item) => parseEpisode(item, channelImage))
           .filter((episode): episode is Episode => Boolean(episode));
 
         resolve(parsedEpisodes);

@@ -11,6 +11,13 @@ import {
   trackEpisodeComplete
 } from '@/services/firebase';
 import { getPlaybackHistory, upsertPlaybackEntry } from '@/utils/playbackHistory';
+import {
+  setupMediaSessionHandlers,
+  setMediaSessionPlaybackState,
+  updateMediaSessionMetadata,
+  updateMediaSessionPositionState,
+  type MediaSessionControls,
+} from '@/utils/mediaSession';
 
 interface PlayerContextType {
   currentEpisode: Episode | null;
@@ -87,6 +94,7 @@ function resolveSavedEpisode(saved: SavedPlayerState): Episode | null {
     audioUrl: entry.audioUrl,
     duration: entry.duration,
     publishedAt: entry.publishedAt,
+    podcastName: entry.podcastName,
   };
 }
 
@@ -103,6 +111,14 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   const isPlayingRef = useRef(false);
   const lastStateSaveRef = useRef(0);
   const lastHistorySaveRef = useRef(0);
+  const lastPositionSyncRef = useRef(0);
+  const mediaControlsRef = useRef<MediaSessionControls>({
+    play: () => undefined,
+    pause: () => undefined,
+    skipBackward: () => undefined,
+    skipForward: () => undefined,
+    seek: () => undefined,
+  });
 
   useEffect(() => {
     currentEpisodeRef.current = currentEpisode;
@@ -138,6 +154,15 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
         savePlayerState(episode, newTime, isPlayingRef.current);
       }
 
+      if (now - lastPositionSyncRef.current >= 1000) {
+        lastPositionSyncRef.current = now;
+        updateMediaSessionPositionState({
+          duration: audio.duration || episode.duration || 0,
+          position: newTime,
+          playbackRate: audio.playbackRate || 1,
+        });
+      }
+
       if (now - lastHistorySaveRef.current >= 5000) {
         lastHistorySaveRef.current = now;
         upsertPlaybackEntry(
@@ -156,6 +181,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     const handleEnded = () => {
       setIsPlaying(false);
       setCurrentTime(0);
+      setMediaSessionPlaybackState('none');
       localStorage.removeItem('playerState');
       if (currentEpisodeRef.current) {
         trackEpisodeComplete(currentEpisodeRef.current.title);
@@ -193,6 +219,14 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     window.addEventListener('touchstart', handleUserInteraction);
     window.addEventListener('keydown', handleUserInteraction);
 
+    const clearMediaSessionHandlers = setupMediaSessionHandlers({
+      play: () => mediaControlsRef.current.play(),
+      pause: () => mediaControlsRef.current.pause(),
+      skipBackward: () => mediaControlsRef.current.skipBackward(),
+      skipForward: () => mediaControlsRef.current.skipForward(),
+      seek: (time) => mediaControlsRef.current.seek(time),
+    });
+
     const savedState = localStorage.getItem('playerState');
     if (savedState) {
       try {
@@ -204,6 +238,8 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
           setCurrentTime(parsed.currentTime || 0);
           audio.src = episode.audioUrl;
           audio.currentTime = parsed.currentTime || 0;
+          updateMediaSessionMetadata(episode);
+          setMediaSessionPlaybackState('paused');
         }
       } catch (error) {
         console.error('Error loading saved player state:', error);
@@ -219,6 +255,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
       window.removeEventListener('click', handleUserInteraction);
       window.removeEventListener('touchstart', handleUserInteraction);
       window.removeEventListener('keydown', handleUserInteraction);
+      clearMediaSessionHandlers();
 
       if (currentEpisodeRef.current && audio) {
         savePlayerState(
@@ -239,6 +276,8 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     const audio = audioRef.current;
     const resumeTime = startTime ?? 0;
 
+    updateMediaSessionMetadata(episode);
+
     if (currentEpisode?.id === episode.id) {
       if (startTime !== undefined) {
         audio.currentTime = startTime;
@@ -248,12 +287,19 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
       audio.play()
         .then(() => {
           setIsPlaying(true);
+          setMediaSessionPlaybackState('playing');
+          updateMediaSessionPositionState({
+            duration: audio.duration || episode.duration || 0,
+            position: audio.currentTime,
+            playbackRate: audio.playbackRate || 1,
+          });
           trackPlay(episode.title);
           upsertPlaybackEntry(episode, audio.currentTime);
         })
         .catch((error) => {
           console.error('Error resuming playback:', error);
           setIsPlaying(false);
+          setMediaSessionPlaybackState('paused');
         });
       return;
     }
@@ -272,11 +318,18 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     audio.play()
       .then(() => {
         setIsPlaying(true);
+        setMediaSessionPlaybackState('playing');
+        updateMediaSessionPositionState({
+          duration: audio.duration || episode.duration || 0,
+          position: audio.currentTime,
+          playbackRate: audio.playbackRate || 1,
+        });
         trackPlay(episode.title);
       })
       .catch((error) => {
         console.error('Error playing audio:', error);
         setIsPlaying(false);
+        setMediaSessionPlaybackState('paused');
       });
   };
 
@@ -285,6 +338,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     const audio = audioRef.current;
     audio.pause();
     setIsPlaying(false);
+    setMediaSessionPlaybackState('paused');
     trackPause(currentEpisode.title);
     upsertPlaybackEntry(
       { ...currentEpisode, duration: audio.duration || currentEpisode.duration },
@@ -307,6 +361,11 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     const audio = audioRef.current;
     audio.currentTime = time;
     setCurrentTime(time);
+    updateMediaSessionPositionState({
+      duration: audio.duration || currentEpisode.duration || 0,
+      position: time,
+      playbackRate: audio.playbackRate || 1,
+    });
     trackSeek(currentEpisode.title, time);
     upsertPlaybackEntry(
       { ...currentEpisode, duration: audio.duration || currentEpisode.duration },
@@ -333,6 +392,11 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     const newTime = Math.min(audio.currentTime + 10, audio.duration);
     audio.currentTime = newTime;
     setCurrentTime(newTime);
+    updateMediaSessionPositionState({
+      duration: audio.duration || currentEpisode.duration || 0,
+      position: newTime,
+      playbackRate: audio.playbackRate || 1,
+    });
     trackSeek(currentEpisode.title, newTime);
   };
 
@@ -342,6 +406,11 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     const newTime = Math.max(audio.currentTime - 10, 0);
     audio.currentTime = newTime;
     setCurrentTime(newTime);
+    updateMediaSessionPositionState({
+      duration: audio.duration || currentEpisode.duration || 0,
+      position: newTime,
+      playbackRate: audio.playbackRate || 1,
+    });
     trackSeek(currentEpisode.title, newTime);
   };
 
@@ -350,6 +419,11 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     const audio = audioRef.current;
     audio.playbackRate = rate;
     setPlaybackRateState(rate);
+    updateMediaSessionPositionState({
+      duration: audio.duration || currentEpisode.duration || 0,
+      position: audio.currentTime,
+      playbackRate: rate,
+    });
     trackPlaybackSpeed(currentEpisode.title, rate);
   };
 
@@ -360,7 +434,20 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     setIsPlaying(false);
     setCurrentEpisode(null);
     setCurrentTime(0);
+    setMediaSessionPlaybackState('none');
+    updateMediaSessionMetadata(null);
     localStorage.removeItem('playerState');
+  };
+
+  mediaControlsRef.current = {
+    play: () => {
+      if (!currentEpisodeRef.current) return;
+      play(currentEpisodeRef.current);
+    },
+    pause,
+    skipBackward,
+    skipForward,
+    seek,
   };
 
   const value = {

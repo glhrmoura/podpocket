@@ -25,6 +25,7 @@ function toEpisode(entry: PlaybackHistoryEntry): Episode {
     imageUrl: entry.imageUrl,
     duration: entry.duration,
     publishedAt: entry.publishedAt,
+    podcastName: entry.podcastName,
   };
 }
 
