@@ -1,0 +1,49 @@
+'use client';
+
+import { useLayoutEffect } from 'react';
+
+import { useMeta } from '@/contexts/PageMetaContext';
+import { useWatchLater } from '@/hooks/use-watch-later';
+
+import { Header } from '@/components/Header';
+import { WatchLaterEpisodeItem } from '@/components/WatchLaterEpisodeItem';
+
+export function WatchLaterContent() {
+  const entries = useWatchLater();
+  const { setMeta } = useMeta();
+
+  useLayoutEffect(() => {
+    setMeta({
+      title: 'Assistir mais tarde',
+      icon: 'watchLater',
+      parent: null,
+    });
+  }, [setMeta]);
+
+  return (
+    <div className="page-shell">
+      <Header />
+      <main className="page-main-sub">
+        <div className="page-heading">
+          <p className="page-heading-description">
+            Episódios que você salvou para ouvir depois
+          </p>
+        </div>
+        {entries.length === 0 ? (
+          <div className="page-empty">
+            <h2 className="page-empty-title">Nada salvo ainda</h2>
+            <p className="page-empty-description">
+              Toque no ícone de relógio em um episódio para salvá-lo aqui.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-5 lg:gap-6">
+            {entries.map((entry) => (
+              <WatchLaterEpisodeItem key={entry.episodeId} entry={entry} />
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
