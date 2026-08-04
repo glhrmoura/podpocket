@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
 
-export type PageIconName = 'home' | 'podcast' | 'history' | 'favorites' | 'watchLater';
+export type PageIconName = 'home' | 'podcast' | 'history' | 'library' | 'watchLater';
 
 export interface PageParent {
   label: string;
