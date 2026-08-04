@@ -105,22 +105,30 @@ export function PodcastEpisodes({
 
   return (
     <>
-      <main className="page-main max-md:min-h-0 max-md:flex-1 max-md:overflow-hidden">
-        <PodcastEpisodesHeading
-          podcast={podcast}
-          count={filteredEpisodes.length}
-        />
+      <main className="page-main max-md:min-h-0 max-md:flex-1 max-md:overflow-hidden max-md:pt-[var(--app-header-height)]">
         {filteredEpisodes.length === 0 ? (
-          <div className="page-empty">
-            <h2 className="page-empty-title">Nenhum episódio encontrado</h2>
-            <p className="page-empty-description">
-              Tente uma busca diferente.
-            </p>
-          </div>
+          <>
+            <PodcastEpisodesHeading
+              podcast={podcast}
+              count={filteredEpisodes.length}
+            />
+            <div className="page-empty">
+              <h2 className="page-empty-title">Nenhum episódio encontrado</h2>
+              <p className="page-empty-description">
+                Tente uma busca diferente.
+              </p>
+            </div>
+          </>
         ) : (
           <VirtualEpisodeGrid
             episodes={filteredEpisodes}
             onSelect={setSelectedEpisode}
+            header={
+              <PodcastEpisodesHeading
+                podcast={podcast}
+                count={filteredEpisodes.length}
+              />
+            }
           />
         )}
       </main>
@@ -145,7 +153,7 @@ function PodcastEpisodesHeading({
   const countLabel = `${count} episódio${count === 1 ? '' : 's'}`;
 
   return (
-    <div className="page-heading mb-4 max-w-none shrink-0 sm:mb-6">
+    <div className="page-heading mb-4 max-w-none max-md:pt-3 sm:mb-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 max-w-2xl">
           <div className="mb-3 h-5 text-sm font-medium leading-5 text-primary">

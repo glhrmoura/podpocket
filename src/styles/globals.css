@@ -32,7 +32,7 @@
 
 @media (max-width: 767px) {
   :root {
-    --bottom-nav-height: calc(4.75rem + env(safe-area-inset-bottom));
+    --bottom-nav-height: calc(4.25rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -174,13 +174,13 @@
   .page-main {
     @apply container relative mx-auto flex flex-1 flex-col px-4;
     padding-top: calc(var(--app-header-height) + var(--page-heading-offset));
-    padding-bottom: calc(1.5rem + var(--bottom-nav-height));
+    padding-bottom: var(--bottom-nav-height);
   }
 
   .page-main-sub {
     @apply container relative mx-auto flex flex-1 flex-col px-4 sm:px-6 md:px-8;
     padding-top: calc(var(--app-header-height) + var(--page-heading-offset));
-    padding-bottom: calc(1.5rem + var(--bottom-nav-height));
+    padding-bottom: var(--bottom-nav-height);
   }
 
   html[data-player-open='true'] .page-main,

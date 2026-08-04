@@ -5,7 +5,6 @@ import { cn } from '@/lib/utils';
 import { useSidebar } from '@/components/AppSidebar/context/SidebarContext';
 import { SidebarPanel } from '@/components/AppSidebar/components/SidebarPanel';
 import { SidebarCollapseToggle } from '@/components/AppSidebar/components/SidebarCollapseToggle';
-import { MobileSidebar } from '@/components/AppSidebar/components/MobileSidebar';
 
 export function AppSidebar() {
   const { collapsed } = useSidebar();
@@ -23,7 +22,7 @@ export function AppSidebar() {
   );
 }
 
-export { MobileSidebar };
+export { MobileSidebar, MobileMenuSheet, BottomNavMenuButton } from '@/components/AppSidebar/components/MobileSidebar';
 export {
   SidebarProvider,
   useSidebar,

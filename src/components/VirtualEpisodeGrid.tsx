@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
 import { Episode } from '@/types/episode';
@@ -12,6 +12,7 @@ import { EpisodeCard } from '@/components/EpisodeCard';
 interface VirtualEpisodeGridProps {
   episodes: Episode[];
   onSelect: (episode: Episode) => void;
+  header?: ReactNode;
 }
 
 const ROW_GAP = 16;
@@ -25,7 +26,7 @@ function contentHeightForColumns(columns: number) {
 function EpisodeGridRows({
   episodes,
   onSelect,
-}: VirtualEpisodeGridProps) {
+}: Omit<VirtualEpisodeGridProps, 'header'>) {
   return (
     <div className="catalog-grid">
       {episodes.map((episode, index) => (
@@ -42,6 +43,7 @@ function EpisodeGridRows({
 function MobileVirtualEpisodeGrid({
   episodes,
   onSelect,
+  header,
 }: VirtualEpisodeGridProps) {
   const columns = useCatalogColumns();
   const parentRef = useRef<HTMLDivElement>(null);
@@ -60,6 +62,7 @@ function MobileVirtualEpisodeGrid({
       ref={parentRef}
       className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]"
     >
+      {header}
       <div
         className="relative w-full"
         style={{ height: virtualizer.getTotalSize() }}
@@ -103,12 +106,24 @@ function MobileVirtualEpisodeGrid({
 export function VirtualEpisodeGrid({
   episodes,
   onSelect,
+  header,
 }: VirtualEpisodeGridProps) {
   const isMobile = useIsMobileViewport();
 
   if (!isMobile) {
-    return <EpisodeGridRows episodes={episodes} onSelect={onSelect} />;
+    return (
+      <>
+        {header}
+        <EpisodeGridRows episodes={episodes} onSelect={onSelect} />
+      </>
+    );
   }
 
-  return <MobileVirtualEpisodeGrid episodes={episodes} onSelect={onSelect} />;
+  return (
+    <MobileVirtualEpisodeGrid
+      episodes={episodes}
+      onSelect={onSelect}
+      header={header}
+    />
+  );
 }

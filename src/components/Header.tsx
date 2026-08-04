@@ -15,7 +15,6 @@ import { getRouteMeta } from '@/utils/page-meta';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { MobileSidebar } from '@/components/AppSidebar';
 import { PageTitleBar } from '@/components/PageTitleBar';
 
 interface HeaderProps {
@@ -165,10 +164,6 @@ export function Header({
               icon={pageMeta.icon}
               className="min-w-0 flex-1"
             />
-            <div className="flex h-9 shrink-0 items-center gap-1">
-              <ThemeToggle />
-              <MobileSidebar />
-            </div>
           </div>
           {hasSearch ? searchField : null}
         </div>
