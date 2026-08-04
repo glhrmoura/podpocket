@@ -3,7 +3,7 @@ const { execSync, spawnSync } = require('child_process');
 const bumpAliases = new Set(['pa', 'mi', 'ma']);
 const args = process.argv.slice(2);
 
-let bump = 'mi';
+let bump = 'pa';
 let pushExtra = args;
 
 if (args[0] && bumpAliases.has(args[0])) {

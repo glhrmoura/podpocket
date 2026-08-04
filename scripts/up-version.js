@@ -8,7 +8,7 @@ const bumpAliases = {
   ma: 'major',
 };
 
-const bumpArg = process.argv[2] || 'mi';
+const bumpArg = process.argv[2] || 'pa';
 const bumpType = bumpAliases[bumpArg];
 
 if (!bumpType) {
