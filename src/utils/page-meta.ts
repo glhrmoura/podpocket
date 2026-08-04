@@ -18,6 +18,12 @@ export const FAVORITES_META: PageMeta = {
   parent: null,
 };
 
+export const WATCH_LATER_META: PageMeta = {
+  title: 'Assistir mais tarde',
+  icon: 'watchLater',
+  parent: null,
+};
+
 export const SEARCH_META: PageMeta = {
   title: 'Buscar',
   icon: 'podcast',
@@ -35,6 +41,10 @@ export function getRouteMeta(pathname: string): PageMeta | null {
 
   if (pathname === '/favorites') {
     return FAVORITES_META;
+  }
+
+  if (pathname === '/watch-later') {
+    return WATCH_LATER_META;
   }
 
   if (pathname === '/search') {
