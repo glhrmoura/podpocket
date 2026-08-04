@@ -7,7 +7,7 @@ import { getCategoryLabel } from '@/utils/category';
 import { cn } from '@/lib/utils';
 
 import { Card, CardContent } from '@/components/ui/card';
-import { FavoriteButton } from '@/components/FavoriteButton';
+import { LibraryButton } from '@/components/LibraryButton';
 import { ImageWithFallback } from '@/components/ui/image';
 
 type PodcastCardVariant = 'grid' | 'rail';
@@ -97,7 +97,7 @@ export function PodcastCard({
         </Card>
       </Link>
       <div className="absolute right-2 top-2 z-10">
-        <FavoriteButton
+        <LibraryButton
           podcast={podcast}
           className="h-8 w-8 border-border/60 bg-background/80 backdrop-blur-sm"
         />
