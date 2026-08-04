@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Clock, Heart, History, Podcast, Search } from 'lucide-react';
+import { Clock, History, Library, Podcast, Search } from 'lucide-react';
 
 import { SheetClose } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,7 @@ import { menuItems } from '@/components/AppSidebar/utils/menuItems';
 const icons = {
   Podcast,
   Search,
-  Heart,
+  Library,
   Clock,
   History,
 };
