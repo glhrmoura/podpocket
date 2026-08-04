@@ -1,10 +1,22 @@
 'use client';
 
-import { Minimize2, Play, Pause, Rewind, FastForward, Volume2, VolumeX, X, ChevronDown } from 'lucide-react';
+import {
+  Minimize2,
+  Play,
+  Pause,
+  Rewind,
+  FastForward,
+  Volume2,
+  VolumeX,
+  X,
+  ChevronDown,
+  CalendarDays,
+  Clock,
+} from 'lucide-react';
 
 import { usePlayer } from '@/contexts/PlayerContext';
 
-import { formatTime } from '@/utils/format';
+import { formatDuration, formatPubDate, formatTime } from '@/utils/format';
 
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
@@ -15,6 +27,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  playerIconButtonClass,
+  playerIconButtonWideClass,
+} from '@/components/player/utils/iconButtonClass';
+import { cn } from '@/lib/utils';
 
 interface PlayerMaximizedProps {
   onMinimize?: () => void;
@@ -35,7 +52,7 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
     unmute,
     close,
     playbackRate,
-    setPlaybackRate
+    setPlaybackRate,
   } = usePlayer();
 
   if (!currentEpisode) {
@@ -45,11 +62,11 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
   const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
   return (
-    <div className="fixed inset-0 bg-background z-[100] flex flex-col max-h-dvh">
+    <div className="fixed inset-0 z-[100] flex h-dvh max-h-dvh flex-col overflow-hidden bg-background">
       <div
-        className="flex justify-between px-4 pb-4 shrink-0"
+        className="flex shrink-0 justify-between px-4 pb-3"
         style={{
-          paddingTop: 'calc(1rem + env(safe-area-inset-top))',
+          paddingTop: 'calc(0.75rem + env(safe-area-inset-top))',
           paddingLeft: 'calc(1rem + env(safe-area-inset-left))',
           paddingRight: 'calc(1rem + env(safe-area-inset-right))',
         }}
@@ -59,22 +76,19 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
             variant="ghost"
             size="icon"
             onClick={isMuted ? unmute : mute}
-            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+            className={playerIconButtonClass}
           >
             {isMuted ? (
-              <VolumeX className="h-5 w-5" />
+              <VolumeX className="h-4 w-4" />
             ) : (
-              <Volume2 className="h-5 w-5" />
+              <Volume2 className="h-4 w-4" />
             )}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="h-10 px-3 bg-background/80 backdrop-blur-sm"
-              >
+              <Button variant="ghost" className={playerIconButtonWideClass}>
                 <span className="text-sm">{playbackRate}x</span>
-                <ChevronDown className="h-4 w-4 ml-1" />
+                <ChevronDown className="ml-1 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="z-[110]">
@@ -95,38 +109,68 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
             variant="ghost"
             size="icon"
             onClick={onMinimize}
-            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+            className={playerIconButtonClass}
           >
-            <Minimize2 className="h-5 w-5" />
+            <Minimize2 className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
             size="icon"
             onClick={close}
-            className="h-10 w-10 bg-background/80 backdrop-blur-sm"
+            className={playerIconButtonClass}
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </Button>
         </div>
       </div>
+
       <div
-        className="flex-1 flex items-center justify-center p-8"
-        style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
+        className="flex min-h-0 flex-1 flex-col px-5"
+        style={{
+          paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))',
+          paddingLeft: 'calc(1.25rem + env(safe-area-inset-left))',
+          paddingRight: 'calc(1.25rem + env(safe-area-inset-right))',
+        }}
       >
-        <div className="max-w-4xl w-full flex flex-col items-center gap-8">
-          <div className="w-full aspect-square max-w-xs relative">
+        <div className="flex min-h-0 flex-1 items-center justify-center py-2">
+          <div className="relative aspect-square h-full max-h-full w-auto max-w-full">
             <ImageWithFallback
               src={currentEpisode.imageUrl}
               alt={currentEpisode.title}
               fill
-              className="object-cover rounded-3xl"
+              className="rounded-3xl object-cover"
               fallbackSize={90}
             />
           </div>
-          <div className="w-full flex flex-col items-center gap-4">
-            <h2 className="text-2xl font-bold text-center truncate w-full max-w-2xl">{currentEpisode.title}</h2>
+        </div>
+
+        <div className="mx-auto flex w-full max-w-2xl shrink-0 flex-col items-center gap-4 pt-3 sm:gap-5 sm:pt-4">
+          <div className="flex w-full flex-col items-center gap-2">
+            {currentEpisode.podcastName ? (
+              <p className="max-w-full truncate text-center text-sm font-medium text-primary">
+                {currentEpisode.podcastName}
+              </p>
+            ) : null}
+            <h2 className="line-clamp-2 w-full text-center text-xl font-bold leading-snug sm:text-2xl">
+              {currentEpisode.title}
+            </h2>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
+              {currentEpisode.publishedAt ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-2.5 py-1">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  {formatPubDate(currentEpisode.publishedAt)}
+                </span>
+              ) : null}
+              {currentEpisode.duration > 0 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-2.5 py-1">
+                  <Clock className="h-3.5 w-3.5" />
+                  {formatDuration(currentEpisode.duration)}
+                </span>
+              ) : null}
+            </div>
           </div>
-          <div className="w-full max-w-2xl">
+
+          <div className="w-full">
             <Slider
               value={[currentTime]}
               max={duration}
@@ -134,54 +178,52 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
               onValueChange={([value]) => seek(value)}
               className="w-full"
             />
-            <div className="flex justify-between text-sm text-muted-foreground mt-2">
+            <div className="mt-2 flex justify-between text-sm text-muted-foreground">
               <span>{formatTime(currentTime)}</span>
               <span>{formatTime(duration)}</span>
             </div>
           </div>
 
-          <div className="relative flex items-center justify-center w-full max-w-2xl">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={skipBackward}
-                  className="h-12 w-12"
-                >
-                  <Rewind className="h-6 w-6" />
-                </Button>
-                <span className="text-sm text-muted-foreground">15s</span>
-              </div>
-
+          <div className="flex items-center justify-center gap-4">
+            <div className="flex items-center gap-2">
               <Button
-                variant="default"
+                variant="ghost"
                 size="icon"
-                onClick={toggle}
-                className="h-16 w-16"
+                onClick={skipBackward}
+                className={cn(playerIconButtonClass, 'h-12 w-12')}
               >
-                {isPlaying ? (
-                  <Pause className="h-8 w-8" />
-                ) : (
-                  <Play className="h-8 w-8" />
-                )}
+                <Rewind className="h-5 w-5" />
               </Button>
+              <span className="text-sm text-muted-foreground">15s</span>
+            </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">15s</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={skipForward}
-                  className="h-12 w-12"
-                >
-                  <FastForward className="h-6 w-6" />
-                </Button>
-              </div>
+            <Button
+              variant="default"
+              size="icon"
+              onClick={toggle}
+              className="h-14 w-14 rounded-xl sm:h-16 sm:w-16"
+            >
+              {isPlaying ? (
+                <Pause className="h-7 w-7 sm:h-8 sm:w-8" />
+              ) : (
+                <Play className="h-7 w-7 sm:h-8 sm:w-8" />
+              )}
+            </Button>
+
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">15s</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={skipForward}
+                className={cn(playerIconButtonClass, 'h-12 w-12')}
+              >
+                <FastForward className="h-5 w-5" />
+              </Button>
             </div>
           </div>
         </div>
       </div>
     </div>
   );
-} 
+}
