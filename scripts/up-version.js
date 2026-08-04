@@ -42,13 +42,7 @@ try {
 
   console.log(`Version ${current} → ${newVersion} (${bumpType})`);
 
-  execSync('git add package.json');
-  if (fs.existsSync(path.join(process.cwd(), 'yarn.lock'))) {
-    execSync('git add yarn.lock');
-  }
-  if (fs.existsSync(path.join(process.cwd(), 'package-lock.json'))) {
-    execSync('git add package-lock.json');
-  }
+  execSync('git add package.json yarn.lock');
   execSync(`git commit -m "chore: bump version to ${newVersion}"`);
 } catch (error) {
   console.error('Failed to bump version:', error.message);
