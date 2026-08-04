@@ -64,7 +64,9 @@ export function SettingsContent() {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
-                className="w-[var(--radix-dropdown-menu-trigger-width)] p-2"
+                side="top"
+                collisionPadding={16}
+                className="z-[110] w-[var(--radix-dropdown-menu-trigger-width)] p-2"
               >
                 {SKIP_SECONDS_OPTIONS.map((option) => {
                   const selected = skipSeconds === option;
