@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { usePlayer } from '@/contexts/PlayerContext';
+import { cn } from '@/lib/utils';
 
 import { PlayerInfo } from '@/components/player/PlayerInfo';
 import { PlayerActions } from '@/components/player/PlayerActions';
@@ -41,8 +42,18 @@ export function Player() {
   const playerRef = useRef<HTMLDivElement>(null);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
+  const [isMaximizedMounted, setIsMaximizedMounted] = useState(false);
   const [duration, setDuration] = useState(initialDuration);
   const [currentTime, setCurrentTime] = useState(initialCurrentTime);
+
+  const openMaximized = () => {
+    setIsMaximizedMounted(true);
+    setIsMaximized(true);
+  };
+
+  const closeMaximized = () => {
+    setIsMaximized(false);
+  };
 
   const handleVolumeClick = () => {
     if (isMuted) {
@@ -63,12 +74,13 @@ export function Player() {
   useEffect(() => {
     if (!currentEpisode) {
       setIsMaximized(false);
+      setIsMaximizedMounted(false);
       setIsMinimized(false);
     }
   }, [currentEpisode]);
 
   useEffect(() => {
-    const shouldLockScroll = isMaximized && !!currentEpisode;
+    const shouldLockScroll = isMaximizedMounted && !!currentEpisode;
 
     if (!shouldLockScroll) return;
 
@@ -84,7 +96,7 @@ export function Player() {
       html.style.overflow = previousHtmlOverflow;
       body.style.overflow = previousBodyOverflow;
     };
-  }, [isMaximized, currentEpisode]);
+  }, [isMaximizedMounted, currentEpisode]);
 
   useEffect(() => {
     if (!currentEpisode || isMaximized) {
@@ -120,46 +132,59 @@ export function Player() {
 
   if (!currentEpisode) return null;
 
-  if (isMaximized) {
-    return <PlayerMaximized onMinimize={() => setIsMaximized(false)} />;
-  }
-
   return (
-    <div
-      ref={playerRef}
-      className="app-player pointer-events-auto fixed left-0 right-0 z-[100] rounded-t-3xl border-t border-border/50 bg-card/95 px-4 py-3 shadow-lg backdrop-blur-xl"
-    >
-      <div className="container mx-auto !p-0">
-        <div className="flex flex-col gap-4">
-          <div className="flex min-w-0 w-full flex-1 items-center justify-between space-x-3">
-            <PlayerInfo episode={currentEpisode} />
-            <PlayerActions
-              isMuted={isMuted}
-              isMinimized={isMinimized}
-              onVolumeClick={handleVolumeClick}
-              onMaximize={() => setIsMaximized(true)}
-              onMinimize={() => setIsMinimized(!isMinimized)}
-              onClose={close}
-            />
+    <>
+      <div
+        ref={playerRef}
+        aria-hidden={isMaximized}
+        className={cn(
+          'app-player pointer-events-auto fixed left-0 right-0 z-[100] rounded-t-3xl border-t border-border/50 bg-card/95 px-4 py-3 shadow-lg backdrop-blur-xl',
+          isMaximized && 'invisible pointer-events-none'
+        )}
+      >
+        <div className="container mx-auto !p-0">
+          <div className="flex flex-col gap-4">
+            <div className="flex min-w-0 w-full flex-1 items-center justify-between space-x-3">
+              <PlayerInfo
+                episode={currentEpisode}
+                onClick={openMaximized}
+              />
+              <PlayerActions
+                isMuted={isMuted}
+                isMinimized={isMinimized}
+                onVolumeClick={handleVolumeClick}
+                onMaximize={openMaximized}
+                onMinimize={() => setIsMinimized(!isMinimized)}
+                onClose={close}
+              />
+            </div>
+            {!isMinimized && (
+              <>
+                <PlayerProgress
+                  currentTime={currentTime}
+                  duration={duration}
+                  onSeek={seek}
+                />
+                <PlayerControls
+                  isPlaying={isPlaying}
+                  onToggle={toggle}
+                  onSkipForward={skipForward}
+                  onSkipBackward={skipBackward}
+                  skipSeconds={15}
+                />
+              </>
+            )}
           </div>
-          {!isMinimized && (
-            <>
-              <PlayerProgress
-                currentTime={currentTime}
-                duration={duration}
-                onSeek={seek}
-              />
-              <PlayerControls
-                isPlaying={isPlaying}
-                onToggle={toggle}
-                onSkipForward={skipForward}
-                onSkipBackward={skipBackward}
-                skipSeconds={15}
-              />
-            </>
-          )}
         </div>
       </div>
-    </div>
+
+      {isMaximizedMounted ? (
+        <PlayerMaximized
+          open={isMaximized}
+          onMinimize={closeMaximized}
+          onExitComplete={() => setIsMaximizedMounted(false)}
+        />
+      ) : null}
+    </>
   );
 }

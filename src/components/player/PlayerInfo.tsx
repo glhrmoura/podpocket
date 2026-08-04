@@ -5,11 +5,17 @@ import { ImageWithFallback } from '@/components/ui/image';
 
 interface PlayerInfoProps {
   episode: Episode;
+  onClick?: () => void;
 }
 
-export function PlayerInfo({ episode }: PlayerInfoProps) {
+export function PlayerInfo({ episode, onClick }: PlayerInfoProps) {
   return (
-    <div className="flex items-center space-x-3 flex-1 min-w-0">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Abrir player maximizado"
+      className="flex min-w-0 flex-1 items-center space-x-3 text-left transition-opacity hover:opacity-90"
+    >
       <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl">
         <ImageWithFallback
           fill
@@ -19,12 +25,10 @@ export function PlayerInfo({ episode }: PlayerInfoProps) {
           fallbackSize={24}
         />
       </div>
-      <div className="truncate">
-        <h4 className="font-medium truncate text-foreground">{episode.title}</h4>
-        <p className="text-sm text-primary-foreground truncate">
-          PodPocket
-        </p>
+      <div className="min-w-0 truncate">
+        <h4 className="truncate font-medium text-foreground">{episode.title}</h4>
+        <p className="truncate text-sm text-primary-foreground">PodPocket</p>
       </div>
-    </div>
+    </button>
   );
-} 
+}

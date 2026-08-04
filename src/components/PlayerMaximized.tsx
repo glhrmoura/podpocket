@@ -34,10 +34,16 @@ import {
 import { cn } from '@/lib/utils';
 
 interface PlayerMaximizedProps {
+  open: boolean;
   onMinimize?: () => void;
+  onExitComplete?: () => void;
 }
 
-export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
+export function PlayerMaximized({
+  open,
+  onMinimize,
+  onExitComplete,
+}: PlayerMaximizedProps) {
   const {
     currentEpisode,
     isPlaying,
@@ -62,7 +68,20 @@ export function PlayerMaximized({ onMinimize }: PlayerMaximizedProps) {
   const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
   return (
-    <div className="fixed inset-0 z-[100] flex h-dvh max-h-dvh flex-col overflow-hidden bg-background">
+    <div
+      data-state={open ? 'open' : 'closed'}
+      className={cn(
+        'fixed inset-0 z-[100] flex h-dvh max-h-dvh flex-col overflow-hidden bg-background',
+        'data-[state=open]:animate-in data-[state=closed]:animate-out',
+        'data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom',
+        'data-[state=open]:duration-300 data-[state=closed]:duration-300',
+        'fill-mode-forwards'
+      )}
+      onAnimationEnd={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (!open) onExitComplete?.();
+      }}
+    >
       <div
         className="flex shrink-0 justify-between px-4 pb-3"
         style={{
