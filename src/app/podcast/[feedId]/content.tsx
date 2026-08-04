@@ -57,7 +57,7 @@ export function PodcastContent({
 
   return (
     <PodcastSearchContext.Provider value={searchValue}>
-      <div className="page-shell h-dvh max-h-dvh overflow-hidden">
+      <div className="page-shell max-md:h-dvh max-md:max-h-dvh max-md:overflow-hidden">
         <Header
           title={podcast.name}
           icon="podcast"
@@ -105,7 +105,7 @@ export function PodcastEpisodes({
 
   return (
     <>
-      <main className="page-main min-h-0 flex-1 overflow-hidden">
+      <main className="page-main max-md:min-h-0 max-md:flex-1 max-md:overflow-hidden">
         <PodcastEpisodesHeading
           podcast={podcast}
           count={filteredEpisodes.length}

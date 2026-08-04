@@ -5,6 +5,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 
 import { Episode } from '@/types/episode';
 import { useCatalogColumns } from '@/hooks/use-catalog-columns';
+import { useIsMobileViewport } from '@/hooks/use-is-mobile-viewport';
 
 import { EpisodeCard } from '@/components/EpisodeCard';
 
@@ -21,7 +22,24 @@ function contentHeightForColumns(columns: number) {
   return 260;
 }
 
-export function VirtualEpisodeGrid({
+function EpisodeGridRows({
+  episodes,
+  onSelect,
+}: VirtualEpisodeGridProps) {
+  return (
+    <div className="catalog-grid">
+      {episodes.map((episode, index) => (
+        <EpisodeCard
+          key={episode.id || `${episode.audioUrl}-${index}`}
+          episode={episode}
+          onClick={onSelect}
+        />
+      ))}
+    </div>
+  );
+}
+
+function MobileVirtualEpisodeGrid({
   episodes,
   onSelect,
 }: VirtualEpisodeGridProps) {
@@ -53,7 +71,7 @@ export function VirtualEpisodeGrid({
           return (
             <div
               key={virtualRow.key}
-              className="absolute left-0 top-0 grid w-full grid-cols-2 gap-x-3 sm:gap-x-4 lg:grid-cols-3 lg:gap-x-5 xl:grid-cols-4 md:gap-x-6"
+              className="absolute left-0 top-0 grid w-full grid-cols-2 gap-x-3 sm:gap-x-4"
               style={{
                 height: virtualRow.size,
                 paddingBottom: ROW_GAP,
@@ -80,4 +98,17 @@ export function VirtualEpisodeGrid({
       </div>
     </div>
   );
+}
+
+export function VirtualEpisodeGrid({
+  episodes,
+  onSelect,
+}: VirtualEpisodeGridProps) {
+  const isMobile = useIsMobileViewport();
+
+  if (!isMobile) {
+    return <EpisodeGridRows episodes={episodes} onSelect={onSelect} />;
+  }
+
+  return <MobileVirtualEpisodeGrid episodes={episodes} onSelect={onSelect} />;
 }
