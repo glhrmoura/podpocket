@@ -1,10 +1,10 @@
 'use client';
 
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 
 import { Play, Pause } from 'lucide-react';
 
-import { usePlayer } from '@/contexts/PlayerContext';
+import { usePlayerPlayback } from '@/contexts/PlayerContext';
 
 import { Episode } from '@/types/episode';
 
@@ -19,7 +19,7 @@ import { WatchLaterButton } from '@/components/WatchLaterButton';
 interface EpisodeCardProps {
   episode: Episode;
   index: number;
-  onClick: () => void;
+  onClick: (episode: Episode) => void;
 }
 
 export const EpisodeCard = memo(function EpisodeCard({
@@ -27,44 +27,31 @@ export const EpisodeCard = memo(function EpisodeCard({
   index,
   onClick,
 }: EpisodeCardProps) {
-  const { currentEpisode, play, pause, isPlaying } = usePlayer();
-  const isCurrentEpisode = currentEpisode?.id === episode.id;
-  const plainDescription = stripHtml(episode.description);
+  const plainDescription = useMemo(
+    () => stripHtml(episode.description),
+    [episode.description]
+  );
 
   return (
     <div className="group relative h-full">
-      <Card className="media-card h-full cursor-pointer" onClick={onClick}>
+      <Card
+        className="media-card h-full cursor-pointer"
+        onClick={() => onClick(episode)}
+      >
         <CardContent className="p-0">
           <div className="flex h-full flex-col">
             <div className="relative aspect-square overflow-hidden bg-muted">
               <ImageWithFallback
                 fill
-                priority={index <= 2}
+                priority={index < 2}
+                sizes="(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
                 src={episode.imageUrl}
                 alt={episode.title}
                 className="object-cover transition-transform duration-500 ease-out md:group-hover:scale-105"
                 fallbackSize={80}
               />
               <div className="absolute inset-0 hidden bg-black/35 opacity-0 transition-opacity duration-300 md:flex md:items-center md:justify-center md:group-hover:opacity-100">
-                <Button
-                  size="icon"
-                  variant="secondary"
-                  className="h-14 w-14 scale-90 rounded-full bg-primary text-black transition-transform hover:bg-primary md:group-hover:scale-100"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (isCurrentEpisode && isPlaying) {
-                      pause();
-                    } else {
-                      play(episode);
-                    }
-                  }}
-                >
-                  {isCurrentEpisode && isPlaying ? (
-                    <Pause className="!h-7 !w-7" />
-                  ) : (
-                    <Play className="!h-7 !w-7 ml-0.5" />
-                  )}
-                </Button>
+                <EpisodeCardPlayButton episode={episode} />
               </div>
             </div>
             <div className="flex flex-grow flex-col p-4">
@@ -97,5 +84,36 @@ export const EpisodeCard = memo(function EpisodeCard({
         />
       </div>
     </div>
+  );
+});
+
+const EpisodeCardPlayButton = memo(function EpisodeCardPlayButton({
+  episode,
+}: {
+  episode: Episode;
+}) {
+  const { currentEpisode, play, pause, isPlaying } = usePlayerPlayback();
+  const isCurrentEpisode = currentEpisode?.id === episode.id;
+
+  return (
+    <Button
+      size="icon"
+      variant="secondary"
+      className="h-14 w-14 scale-90 rounded-full bg-primary text-black transition-transform hover:bg-primary md:group-hover:scale-100"
+      onClick={(e) => {
+        e.stopPropagation();
+        if (isCurrentEpisode && isPlaying) {
+          pause();
+        } else {
+          play(episode);
+        }
+      }}
+    >
+      {isCurrentEpisode && isPlaying ? (
+        <Pause className="!h-7 !w-7" />
+      ) : (
+        <Play className="!h-7 !w-7 ml-0.5" />
+      )}
+    </Button>
   );
 });

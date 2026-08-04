@@ -1,6 +1,13 @@
 'use client';
 
-import React, { createContext, useContext, useState, useRef, useEffect } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useRef,
+  useEffect,
+  useMemo,
+} from 'react';
 
 import { Episode } from '@/types/episode';
 import {
@@ -24,12 +31,10 @@ import {
   type MediaSessionControls,
 } from '@/utils/mediaSession';
 
-interface PlayerContextType {
+interface PlayerPlaybackContextType {
   currentEpisode: Episode | null;
   isOpen: boolean;
   isPlaying: boolean;
-  duration: number;
-  currentTime: number;
   isMuted: boolean;
   skipSeconds: number;
   play: (episode: Episode, startTime?: number) => void;
@@ -45,6 +50,13 @@ interface PlayerContextType {
   close: () => void;
 }
 
+interface PlayerTimeContextType {
+  duration: number;
+  currentTime: number;
+}
+
+type PlayerContextType = PlayerPlaybackContextType & PlayerTimeContextType;
+
 interface SavedPlayerState {
   episode?: Episode;
   episodeId?: string;
@@ -52,7 +64,12 @@ interface SavedPlayerState {
   isPlaying: boolean;
 }
 
-const PlayerContext = createContext<PlayerContextType | undefined>(undefined);
+const PlayerPlaybackContext = createContext<
+  PlayerPlaybackContextType | undefined
+>(undefined);
+const PlayerTimeContext = createContext<PlayerTimeContextType | undefined>(
+  undefined
+);
 
 interface PlayerProviderProps {
   children: React.ReactNode;
@@ -477,14 +494,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     seek,
   };
 
-  const value = {
-    currentEpisode,
-    isOpen: !!currentEpisode,
-    isPlaying,
-    duration,
-    currentTime,
-    isMuted,
-    skipSeconds,
+  const actionsRef = useRef({
     play,
     pause,
     toggle,
@@ -493,22 +503,91 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     unmute,
     skipForward,
     skipBackward,
-    playbackRate,
     setPlaybackRate,
-    close
+    close,
+  });
+
+  actionsRef.current = {
+    play,
+    pause,
+    toggle,
+    seek,
+    mute,
+    unmute,
+    skipForward,
+    skipBackward,
+    setPlaybackRate,
+    close,
   };
 
+  const stableActions = useMemo(
+    () => ({
+      play: (episode: Episode, startTime?: number) =>
+        actionsRef.current.play(episode, startTime),
+      pause: () => actionsRef.current.pause(),
+      toggle: () => actionsRef.current.toggle(),
+      seek: (time: number) => actionsRef.current.seek(time),
+      mute: () => actionsRef.current.mute(),
+      unmute: () => actionsRef.current.unmute(),
+      skipForward: () => actionsRef.current.skipForward(),
+      skipBackward: () => actionsRef.current.skipBackward(),
+      setPlaybackRate: (rate: number) =>
+        actionsRef.current.setPlaybackRate(rate),
+      close: () => actionsRef.current.close(),
+    }),
+    []
+  );
+
+  const playbackValue = useMemo(
+    () => ({
+      currentEpisode,
+      isOpen: !!currentEpisode,
+      isPlaying,
+      isMuted,
+      skipSeconds,
+      playbackRate,
+      ...stableActions,
+    }),
+    [
+      currentEpisode,
+      isPlaying,
+      isMuted,
+      skipSeconds,
+      playbackRate,
+      stableActions,
+    ]
+  );
+
+  const timeValue = useMemo(
+    () => ({
+      duration,
+      currentTime,
+    }),
+    [duration, currentTime]
+  );
+
   return (
-    <PlayerContext.Provider value={value}>
-      {children}
-    </PlayerContext.Provider>
+    <PlayerPlaybackContext.Provider value={playbackValue}>
+      <PlayerTimeContext.Provider value={timeValue}>
+        {children}
+      </PlayerTimeContext.Provider>
+    </PlayerPlaybackContext.Provider>
   );
 }
 
-export function usePlayer() {
-  const context = useContext(PlayerContext);
+export function usePlayerPlayback() {
+  const context = useContext(PlayerPlaybackContext);
   if (context === undefined) {
-    throw new Error('usePlayer must be used within a PlayerProvider');
+    throw new Error('usePlayerPlayback must be used within a PlayerProvider');
   }
   return context;
+}
+
+export function usePlayer() {
+  const playback = useContext(PlayerPlaybackContext);
+  const time = useContext(PlayerTimeContext);
+  if (playback === undefined || time === undefined) {
+    throw new Error('usePlayer must be used within a PlayerProvider');
+  }
+  return { ...playback, ...time };
 }

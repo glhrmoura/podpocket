@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Play, Pause, Clock, CalendarDays, X } from 'lucide-react';
-import { usePlayer } from '@/contexts/PlayerContext';
+import { usePlayerPlayback } from '@/contexts/PlayerContext';
 import { Episode } from '@/types/episode';
 import { formatDuration, formatPubDate } from '@/utils/format';
 import { formatEpisodeDescription } from '@/utils/text';
@@ -19,7 +19,7 @@ interface EpisodeModalProps {
 }
 
 export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
-  const { currentEpisode, play, pause, isPlaying } = usePlayer();
+  const { currentEpisode, play, pause, isPlaying } = usePlayerPlayback();
   const [isExpanded, setIsExpanded] = useState(false);
   const [lockedHeight, setLockedHeight] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);

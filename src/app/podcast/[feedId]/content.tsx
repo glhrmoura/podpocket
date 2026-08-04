@@ -3,7 +3,6 @@
 import {
   createContext,
   useContext,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
@@ -14,14 +13,11 @@ import { Episode } from '@/types/episode';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { normalizeText, stripHtml } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
-import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
 import { Header } from '@/components/Header';
-import { EpisodeCard } from '@/components/EpisodeCard';
 import { EpisodeModal } from '@/components/EpisodeModal';
 import { LibraryButton } from '@/components/LibraryButton';
-
-const ITEMS_PER_PAGE = 10;
+import { VirtualEpisodeGrid } from '@/components/VirtualEpisodeGrid';
 
 const PODCAST_PARENT = { label: 'Podcasts', href: '/' } as const;
 
@@ -86,7 +82,6 @@ export function PodcastEpisodes({
 }: PodcastEpisodesProps) {
   const { searchQuery } = usePodcastSearch();
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
-  const [page, setPage] = useState(1);
 
   const episodes = useMemo(
     () =>
@@ -116,22 +111,6 @@ export function PodcastEpisodes({
     });
   }, [episodes, searchQuery]);
 
-  const visibleEpisodes = useMemo(() => {
-    const end = page * ITEMS_PER_PAGE;
-    return filteredEpisodes.slice(0, end);
-  }, [filteredEpisodes, page]);
-
-  const hasMore = visibleEpisodes.length < filteredEpisodes.length;
-
-  const loadMoreRef = useInfiniteScroll({
-    enabled: hasMore,
-    onLoadMore: () => setPage((prev) => prev + 1),
-  });
-
-  useEffect(() => {
-    setPage(1);
-  }, [searchQuery]);
-
   return (
     <>
       <main className="page-main">
@@ -147,21 +126,10 @@ export function PodcastEpisodes({
             </p>
           </div>
         ) : (
-          <>
-            <div className="catalog-grid">
-              {visibleEpisodes.map((episode, index) => (
-                <EpisodeCard
-                  key={episode.id}
-                  episode={episode}
-                  index={index + 1}
-                  onClick={() => setSelectedEpisode(episode)}
-                />
-              ))}
-            </div>
-            {hasMore ? (
-              <div ref={loadMoreRef} className="h-1 w-full" aria-hidden />
-            ) : null}
-          </>
+          <VirtualEpisodeGrid
+            episodes={filteredEpisodes}
+            onSelect={setSelectedEpisode}
+          />
         )}
       </main>
       {selectedEpisode ? (
