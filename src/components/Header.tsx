@@ -164,6 +164,7 @@ export function Header({
               icon={pageMeta.icon}
               className="min-w-0 flex-1"
             />
+            <ThemeToggle />
           </div>
           {hasSearch ? searchField : null}
         </div>
