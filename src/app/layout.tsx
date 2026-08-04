@@ -6,6 +6,7 @@ import { Providers } from '@/providers';
 import { PageViewTracker } from '@/components/PageViewTracker';
 import { AppShell } from '@/components/AppShell';
 import { Player } from '@/components/Player';
+import { appleSplashImages } from '@/lib/apple-splash';
 import NextTopLoader from 'nextjs-toploader';
 
 import '@/styles/globals.css';
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     capable: true,
     title: 'PodPocket',
     statusBarStyle: 'black-translucent',
+    startupImage: [...appleSplashImages],
   },
   other: {
     'mobile-web-app-capable': 'yes',

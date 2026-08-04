@@ -4,7 +4,7 @@
   "description": "Ouça seus podcasts favoritos em um só lugar",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
+  "background_color": "#0b0b18",
   "theme_color": "#2bc856",
   "orientation": "portrait-primary",
   "scope": "/",
