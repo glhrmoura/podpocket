@@ -6,6 +6,7 @@ import { useMeta } from '@/contexts/PageMetaContext';
 import { useWatchLater } from '@/hooks/use-watch-later';
 
 import { Header } from '@/components/Header';
+import { PageHeading } from '@/components/PageHeading';
 import { WatchLaterEpisodeItem } from '@/components/WatchLaterEpisodeItem';
 
 export function WatchLaterContent() {
@@ -24,11 +25,10 @@ export function WatchLaterContent() {
     <div className="page-shell">
       <Header />
       <main className="page-main-sub">
-        <div className="page-heading">
-          <p className="page-heading-description">
-            Episódios que você salvou para ouvir depois
-          </p>
-        </div>
+        <PageHeading
+          title="Ouvir mais tarde"
+          description="Episódios que você salvou para ouvir depois"
+        />
         {entries.length === 0 ? (
           <div className="page-empty">
             <h2 className="page-empty-title">Nada salvo ainda</h2>

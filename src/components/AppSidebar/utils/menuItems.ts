@@ -6,4 +6,5 @@ export const menuItems = [
   { href: '/library', label: 'Biblioteca', iconName: 'Library' as const },
   { href: '/watch-later', label: 'Ouvir mais tarde', iconName: 'Clock' as const },
   { href: '/history', label: 'Lista de reprodução', iconName: 'History' as const },
+  { href: '/settings', label: 'Configurações', iconName: 'Settings' as const },
 ];

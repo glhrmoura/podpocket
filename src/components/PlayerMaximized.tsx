@@ -59,6 +59,7 @@ export function PlayerMaximized({
     close,
     playbackRate,
     setPlaybackRate,
+    skipSeconds,
   } = usePlayer();
 
   if (!currentEpisode) {
@@ -213,7 +214,7 @@ export function PlayerMaximized({
               >
                 <Rewind className="h-5 w-5" />
               </Button>
-              <span className="text-sm text-muted-foreground">15s</span>
+              <span className="text-sm text-muted-foreground">{skipSeconds}s</span>
             </div>
 
             <Button
@@ -230,7 +231,7 @@ export function PlayerMaximized({
             </Button>
 
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">15s</span>
+              <span className="text-sm text-muted-foreground">{skipSeconds}s</span>
               <Button
                 variant="ghost"
                 size="icon"

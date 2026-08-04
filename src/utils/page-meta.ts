@@ -30,6 +30,12 @@ export const SEARCH_META: PageMeta = {
   parent: { label: 'Podcasts', href: '/' },
 };
 
+export const SETTINGS_META: PageMeta = {
+  title: 'Configurações',
+  icon: 'settings',
+  parent: null,
+};
+
 export function getRouteMeta(pathname: string): PageMeta | null {
   if (pathname === '/') {
     return HOME_META;
@@ -49,6 +55,10 @@ export function getRouteMeta(pathname: string): PageMeta | null {
 
   if (pathname === '/search') {
     return SEARCH_META;
+  }
+
+  if (pathname === '/settings') {
+    return SETTINGS_META;
   }
 
   if (pathname.startsWith('/podcast/')) {

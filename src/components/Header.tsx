@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'nextjs-toploader/app';
 import { ArrowLeft, Search } from 'lucide-react';
@@ -43,6 +43,7 @@ export function Header({
   const pathname = usePathname();
   const { title, icon, parent } = useMeta();
   const hasSearch = Boolean(setSearchQuery);
+  const headerRef = useRef<HTMLElement>(null);
 
   const pageMeta = useMemo(() => {
     if (titleProp) {
@@ -71,6 +72,29 @@ export function Header({
   }, [pathname, title, icon, parent, titleProp, iconProp, parentProp]);
 
   const canGoBack = Boolean(pageMeta.parent);
+
+  useLayoutEffect(() => {
+    const element = headerRef.current;
+    if (!element) return;
+
+    const syncHeaderHeight = () => {
+      document.documentElement.style.setProperty(
+        '--app-header-height',
+        `${element.offsetHeight}px`
+      );
+    };
+
+    syncHeaderHeight();
+
+    const observer = new ResizeObserver(syncHeaderHeight);
+    observer.observe(element);
+    window.addEventListener('resize', syncHeaderHeight);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', syncHeaderHeight);
+    };
+  }, [hasSearch, pageMeta.title, pathname]);
 
   const handleBack = () => {
     if (typeof window !== 'undefined' && window.history.length > 1) {
@@ -121,7 +145,7 @@ export function Header({
   );
 
   return (
-    <header className="app-header">
+    <header ref={headerRef} className="app-header">
       <div className="app-header-inner max-md:pb-3 max-md:pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <div className="flex w-full flex-col gap-3 md:hidden">
           <div className="flex h-9 w-full items-center gap-2">

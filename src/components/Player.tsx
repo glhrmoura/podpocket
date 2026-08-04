@@ -33,6 +33,7 @@ export function Player() {
     seek,
     skipForward,
     skipBackward,
+    skipSeconds,
     isMuted,
     mute,
     unmute,
@@ -170,7 +171,7 @@ export function Player() {
                   onToggle={toggle}
                   onSkipForward={skipForward}
                   onSkipBackward={skipBackward}
-                  skipSeconds={15}
+                  skipSeconds={skipSeconds}
                 />
               </>
             )}

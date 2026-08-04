@@ -7,6 +7,7 @@ import { useMeta } from '@/contexts/PageMetaContext';
 import { usePodcastLibrary } from '@/hooks/use-podcast-library';
 
 import { Header } from '@/components/Header';
+import { PageHeading } from '@/components/PageHeading';
 import { PodcastCard } from '@/components/PodcastCard';
 
 export function LibraryContent() {
@@ -38,11 +39,10 @@ export function LibraryContent() {
     <div className="page-shell">
       <Header />
       <main className="page-main-sub">
-        <div className="page-heading">
-          <p className="page-heading-description">
-            Podcasts que você salvou na sua biblioteca
-          </p>
-        </div>
+        <PageHeading
+          title="Biblioteca"
+          description="Podcasts que você salvou na sua biblioteca"
+        />
         {podcasts.length === 0 ? (
           <div className="page-empty">
             <h2 className="page-empty-title">Nenhum podcast na biblioteca</h2>

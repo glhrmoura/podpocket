@@ -12,6 +12,11 @@ import {
 } from '@/services/firebase';
 import { getPlaybackHistory, upsertPlaybackEntry } from '@/utils/playbackHistory';
 import {
+  DEFAULT_SKIP_SECONDS,
+  getSkipSeconds,
+  PLAYER_SETTINGS_UPDATE_EVENT,
+} from '@/utils/playerSettings';
+import {
   setupMediaSessionHandlers,
   setMediaSessionPlaybackState,
   updateMediaSessionMetadata,
@@ -26,6 +31,7 @@ interface PlayerContextType {
   duration: number;
   currentTime: number;
   isMuted: boolean;
+  skipSeconds: number;
   play: (episode: Episode, startTime?: number) => void;
   pause: () => void;
   toggle: () => void;
@@ -106,6 +112,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   const [currentTime, setCurrentTime] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRateState] = useState(1.0);
+  const [skipSeconds, setSkipSeconds] = useState(DEFAULT_SKIP_SECONDS);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hasUserInteracted = useRef(false);
   const currentEpisodeRef = useRef<Episode | null>(null);
@@ -124,6 +131,22 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   useEffect(() => {
     currentEpisodeRef.current = currentEpisode;
   }, [currentEpisode]);
+
+  useEffect(() => {
+    setSkipSeconds(getSkipSeconds());
+
+    const handleUpdate = () => {
+      setSkipSeconds(getSkipSeconds());
+    };
+
+    window.addEventListener(PLAYER_SETTINGS_UPDATE_EVENT, handleUpdate);
+    window.addEventListener('storage', handleUpdate);
+
+    return () => {
+      window.removeEventListener(PLAYER_SETTINGS_UPDATE_EVENT, handleUpdate);
+      window.removeEventListener('storage', handleUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     isPlayingRef.current = isPlaying;
@@ -390,7 +413,8 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   const skipForward = () => {
     if (!audioRef.current || !currentEpisode) return;
     const audio = audioRef.current;
-    const newTime = Math.min(audio.currentTime + 10, audio.duration);
+    const seconds = getSkipSeconds();
+    const newTime = Math.min(audio.currentTime + seconds, audio.duration);
     audio.currentTime = newTime;
     setCurrentTime(newTime);
     updateMediaSessionPositionState({
@@ -404,7 +428,8 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
   const skipBackward = () => {
     if (!audioRef.current || !currentEpisode) return;
     const audio = audioRef.current;
-    const newTime = Math.max(audio.currentTime - 10, 0);
+    const seconds = getSkipSeconds();
+    const newTime = Math.max(audio.currentTime - seconds, 0);
     audio.currentTime = newTime;
     setCurrentTime(newTime);
     updateMediaSessionPositionState({
@@ -458,6 +483,7 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
     duration,
     currentTime,
     isMuted,
+    skipSeconds,
     play,
     pause,
     toggle,

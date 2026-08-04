@@ -17,6 +17,7 @@ import { useMeta } from '@/contexts/PageMetaContext';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
 import { Header } from '@/components/Header';
+import { PageHeading } from '@/components/PageHeading';
 import { SearchFilters } from '@/components/SearchFilters';
 import { PodcastCard } from '@/components/PodcastCard';
 
@@ -135,29 +136,30 @@ export function SearchContent({ podcasts }: SearchContentProps) {
         searchAutoFocus={!category}
       />
       <main className="page-main-sub">
-        <div className="mb-10 flex flex-col gap-8 lg:mb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-          <div className="page-heading mb-0 max-w-2xl shrink-0">
-            <p className="mb-3 text-sm font-medium text-primary">
+        <div className="mb-6 flex flex-col gap-8 lg:mb-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <PageHeading
+            className="mb-0"
+            title={category ? categoryLabel : 'Buscar podcasts'}
+            description={
+              category
+                ? 'Podcasts desta categoria no catálogo'
+                : 'Encontre feeds por nome, autor, descrição ou categoria'
+            }
+          />
+
+          <div className="flex w-full flex-col gap-3 sm:items-end lg:w-auto">
+            <p className="text-sm font-medium text-primary">
               {`${filteredPodcasts.length} resultado${filteredPodcasts.length === 1 ? '' : 's'}`}
             </p>
-            <h1 className="page-heading-title">
-              {category ? categoryLabel : 'Buscar podcasts'}
-            </h1>
-            <p className="page-heading-description">
-              {category
-                ? 'Podcasts desta categoria no catálogo'
-                : 'Encontre feeds por nome, autor, descrição ou categoria'}
-            </p>
+            <SearchFilters
+              category={category}
+              sort={sort}
+              onCategoryChange={(nextCategory) =>
+                updateFilters({ category: nextCategory })
+              }
+              onSortChange={(nextSort) => updateFilters({ sort: nextSort })}
+            />
           </div>
-
-          <SearchFilters
-            category={category}
-            sort={sort}
-            onCategoryChange={(nextCategory) =>
-              updateFilters({ category: nextCategory })
-            }
-            onSortChange={(nextSort) => updateFilters({ sort: nextSort })}
-          />
         </div>
 
         {filteredPodcasts.length === 0 ? (

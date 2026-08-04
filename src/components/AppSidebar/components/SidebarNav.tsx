@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Clock, History, Library, Podcast, Search } from 'lucide-react';
+import { Clock, History, Library, Podcast, Search, Settings } from 'lucide-react';
 
 import { SheetClose } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -16,6 +16,7 @@ const icons = {
   Library,
   Clock,
   History,
+  Settings,
 };
 
 interface SidebarNavProps {

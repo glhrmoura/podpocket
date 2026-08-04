@@ -5,6 +5,7 @@ import { useLayoutEffect } from 'react';
 import { useMeta } from '@/contexts/PageMetaContext';
 
 import { Header } from '@/components/Header';
+import { PageHeading } from '@/components/PageHeading';
 import { PlayedEpisodeItem } from '@/components/PlayedEpisodeItem';
 import { usePlaybackHistory } from '@/hooks/use-playback-history';
 
@@ -24,11 +25,10 @@ export function HistoryContent() {
     <div className="page-shell">
       <Header />
       <main className="page-main-sub">
-        <div className="page-heading">
-          <p className="page-heading-description">
-            Episódios que você começou a ouvir e o progresso de cada um
-          </p>
-        </div>
+        <PageHeading
+          title="Lista de reprodução"
+          description="Episódios que você começou a ouvir e o progresso de cada um"
+        />
         {history.length === 0 ? (
           <div className="page-empty">
             <h2 className="page-empty-title">Lista vazia</h2>
