@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, Heart, Home, History, Podcast } from 'lucide-react';
+import { ChevronRight, Clock, Heart, Home, History, Podcast } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { PageIconName, PageParent } from '@/contexts/PageMetaContext';
@@ -12,6 +12,7 @@ const pageIcons: Record<PageIconName, LucideIcon> = {
   podcast: Podcast,
   history: History,
   favorites: Heart,
+  watchLater: Clock,
 };
 
 interface PageTitleBarProps {
