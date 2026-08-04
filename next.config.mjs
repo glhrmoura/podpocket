@@ -1,6 +1,5 @@
 import withPWA from '@ducanh2912/next-pwa';
 
-/** @type {import('next').NextConfig} */
 const nextConfig = {
   swcMinify: true,
   reactStrictMode: true,
@@ -28,6 +27,15 @@ const nextConfig = {
         pathname: '/**',
       },
     ],
+  },
+  async redirects() {
+    return [
+      {
+        source: '/favorites',
+        destination: '/library',
+        permanent: true,
+      },
+    ];
   },
 };
 
