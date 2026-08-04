@@ -3,6 +3,7 @@
 import { Volume2, VolumeX, Maximize2, ChevronDown, ChevronUp, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { playerIconButtonClass } from '@/components/player/utils/iconButtonClass';
 
 interface PlayerActionsProps {
   isMuted: boolean;
@@ -29,38 +30,38 @@ export function PlayerActions({
         variant="ghost"
         size="icon"
         onClick={onVolumeClick}
-        className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
+        className={playerIconButtonClass}
       >
-        <VolumeIcon className="!h-6 !w-6" />
+        <VolumeIcon className="h-4 w-4" />
       </Button>
       <Button
         variant="ghost"
         size="icon"
         onClick={onMaximize}
-        className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
+        className={playerIconButtonClass}
       >
-        <Maximize2 className="!h-6 !w-6" />
+        <Maximize2 className="h-4 w-4" />
       </Button>
       <Button
         variant="ghost"
         size="icon"
         onClick={onMinimize}
-        className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
+        className={playerIconButtonClass}
       >
         {isMinimized ? (
-          <ChevronUp className="!h-6 !w-6" />
+          <ChevronUp className="h-4 w-4" />
         ) : (
-          <ChevronDown className="!h-6 !w-6" />
+          <ChevronDown className="h-4 w-4" />
         )}
       </Button>
       <Button
         variant="ghost"
         size="icon"
         onClick={onClose}
-        className="text-primary-foreground hover:text-foreground p-2 min-w-[40px] min-h-[40px]"
+        className={playerIconButtonClass}
       >
-        <X className="!h-6 !w-6" />
+        <X className="h-4 w-4" />
       </Button>
     </div>
   );
-} 
+}
