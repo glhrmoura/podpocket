@@ -102,6 +102,7 @@ function resolveSavedEpisode(saved: SavedPlayerState): Episode | null {
     duration: entry.duration,
     publishedAt: entry.publishedAt,
     podcastName: entry.podcastName,
+    podcastId: entry.podcastId,
   };
 }
 

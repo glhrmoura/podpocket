@@ -42,6 +42,7 @@ export function addWatchLater(episode: Episode) {
     duration: episode.duration || 0,
     publishedAt: episode.publishedAt,
     podcastName: episode.podcastName,
+    podcastId: episode.podcastId,
     savedAt: new Date().toISOString(),
   };
 

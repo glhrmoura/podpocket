@@ -9,4 +9,5 @@ export interface PlaybackHistoryEntry {
   publishedAt: string;
   lastPlayedAt: string;
   podcastName?: string;
+  podcastId?: string;
 }

@@ -7,4 +7,5 @@ export interface Episode {
   duration: number;
   publishedAt: string;
   podcastName?: string;
-} 
+  podcastId?: string;
+}

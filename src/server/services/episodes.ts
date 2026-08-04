@@ -103,5 +103,9 @@ export async function listEpisodesByPodcastId(
   }
 
   const xml = await response.text();
-  return parseEpisodes(xml);
+  const episodes = await parseEpisodes(xml);
+  return episodes.map((episode) => ({
+    ...episode,
+    podcastId: feedId,
+  }));
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   Minimize2,
   Play,
@@ -67,6 +68,9 @@ export function PlayerMaximized({
   }
 
   const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  const podcastHref = currentEpisode.podcastId
+    ? `/podcast/${currentEpisode.podcastId}`
+    : null;
 
   return (
     <div
@@ -167,9 +171,19 @@ export function PlayerMaximized({
         <div className="mx-auto flex w-full max-w-2xl shrink-0 flex-col items-center gap-4 pt-3 sm:gap-5 sm:pt-4">
           <div className="flex w-full flex-col items-center gap-2">
             {currentEpisode.podcastName ? (
-              <p className="max-w-full truncate text-center text-sm font-medium text-primary">
-                {currentEpisode.podcastName}
-              </p>
+              podcastHref ? (
+                <Link
+                  href={podcastHref}
+                  onClick={onMinimize}
+                  className="max-w-full truncate text-center text-sm font-medium text-primary transition-opacity hover:opacity-80"
+                >
+                  {currentEpisode.podcastName}
+                </Link>
+              ) : (
+                <p className="max-w-full truncate text-center text-sm font-medium text-primary">
+                  {currentEpisode.podcastName}
+                </p>
+              )
             ) : null}
             <h2 className="line-clamp-2 w-full text-center text-xl font-bold leading-snug sm:text-2xl">
               {currentEpisode.title}

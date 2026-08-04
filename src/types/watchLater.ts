@@ -8,4 +8,5 @@ export interface WatchLaterEntry {
   publishedAt: string;
   savedAt: string;
   podcastName?: string;
+  podcastId?: string;
 }

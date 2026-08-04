@@ -93,9 +93,10 @@ export function PodcastEpisodes({
       podcastFeed.map((episode) => ({
         ...episode,
         podcastName: podcast.name,
+        podcastId: podcast.id,
         imageUrl: episode.imageUrl || podcast.imageUrl,
       })),
-    [podcastFeed, podcast.name, podcast.imageUrl]
+    [podcastFeed, podcast.id, podcast.name, podcast.imageUrl]
   );
 
   const filteredEpisodes = useMemo(() => {

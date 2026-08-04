@@ -26,6 +26,7 @@ function toEpisode(entry: WatchLaterEntry): Episode {
     duration: entry.duration,
     publishedAt: entry.publishedAt,
     podcastName: entry.podcastName,
+    podcastId: entry.podcastId,
   };
 }
 
