@@ -1,6 +1,7 @@
 'use client';
 
 import { AppSidebar, SidebarProvider, useSidebar } from '@/components/AppSidebar';
+import { BottomNav } from '@/components/BottomNav';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -16,6 +17,7 @@ function AppShellInner({ children }: AppShellProps) {
     >
       <AppSidebar />
       <div className="app-content">{children}</div>
+      <BottomNav />
     </div>
   );
 }

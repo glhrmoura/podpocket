@@ -25,6 +25,13 @@
   --sidebar-width: 17.5rem;
   --sidebar-width-collapsed: 4.5rem;
   --app-topbar-height: 70px;
+  --bottom-nav-height: 0px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --bottom-nav-height: calc(4.75rem + env(safe-area-inset-bottom));
+  }
 }
 
 .dark {
@@ -102,7 +109,24 @@
   }
 
   .app-player {
-    transition: left 0.25s ease;
+    bottom: var(--bottom-nav-height, 0px);
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    transition: left 0.25s ease, bottom 0.25s ease;
+  }
+
+  .app-bottom-nav {
+    height: var(--bottom-nav-height);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .app-bottom-nav-inner {
+    height: calc(var(--bottom-nav-height) - env(safe-area-inset-bottom));
+  }
+
+  @media (max-width: 767px) {
+    .app-player {
+      padding-bottom: 0.75rem;
+    }
   }
 
   @media (min-width: 768px) {
@@ -144,23 +168,38 @@
   .page-main {
     @apply container relative mx-auto flex flex-1 flex-col px-4;
     padding-top: calc(7.5rem + env(safe-area-inset-top));
-    padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(1.5rem + var(--bottom-nav-height));
     transition: padding-bottom 0.3s ease;
   }
 
   .page-main-sub {
     @apply container relative mx-auto flex flex-1 flex-col px-4 sm:px-6 md:px-8;
     padding-top: calc(5.5rem + env(safe-area-inset-top));
-    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(1.5rem + var(--bottom-nav-height));
     transition: padding-bottom 0.3s ease;
   }
 
   html[data-player-open='true'] .page-main,
   html[data-player-open='true'] .page-main-sub {
-    padding-bottom: calc(var(--player-offset, 12rem) + 1rem);
+    padding-bottom: calc(
+      var(--player-offset, 12rem) + var(--bottom-nav-height) + 1rem
+    );
   }
 
   @media (min-width: 768px) {
+    .page-main {
+      padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+    }
+
+    .page-main-sub {
+      padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    }
+
+    html[data-player-open='true'] .page-main,
+    html[data-player-open='true'] .page-main-sub {
+      padding-bottom: calc(var(--player-offset, 12rem) + 1rem);
+    }
+
     .page-main,
     .page-main-sub {
       padding-top: calc(var(--app-topbar-height) + 1.5rem);

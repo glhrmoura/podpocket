@@ -127,8 +127,7 @@ export function Player() {
   return (
     <div
       ref={playerRef}
-      className="app-player fixed bottom-0 pointer-events-auto left-0 right-0 z-[100] rounded-t-3xl border-t border-border/50 bg-card/95 px-4 py-3 shadow-lg backdrop-blur-xl transition-all duration-300 safe-area-bottom"
-      style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+      className="app-player pointer-events-auto fixed left-0 right-0 z-[100] rounded-t-3xl border-t border-border/50 bg-card/95 px-4 py-3 shadow-lg backdrop-blur-xl"
     >
       <div className="container mx-auto !p-0">
         <div className="flex flex-col gap-4">
