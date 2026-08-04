@@ -24,8 +24,8 @@ export function WatchLaterButton({ episode, className }: WatchLaterButtonProps) 
       size="icon"
       aria-label={
         saved
-          ? 'Remover de assistir mais tarde'
-          : 'Adicionar a assistir mais tarde'
+          ? 'Remover de ouvir mais tarde'
+          : 'Adicionar a ouvir mais tarde'
       }
       aria-pressed={saved}
       className={cn(
