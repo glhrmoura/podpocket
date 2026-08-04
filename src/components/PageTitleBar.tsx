@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, Clock, Heart, Home, History, Podcast } from 'lucide-react';
+import { ChevronRight, Clock, Home, History, Library, Podcast } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { PageIconName, PageParent } from '@/contexts/PageMetaContext';
@@ -11,7 +11,7 @@ const pageIcons: Record<PageIconName, LucideIcon> = {
   home: Home,
   podcast: Podcast,
   history: History,
-  favorites: Heart,
+  library: Library,
   watchLater: Clock,
 };
 
