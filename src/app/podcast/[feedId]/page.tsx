@@ -4,10 +4,7 @@ import { notFound } from 'next/navigation';
 import { getPodcastById } from '@/server/services/catalog';
 import { listEpisodesByPodcastId } from '@/server/services/episodes';
 
-import {
-  PodcastContent,
-  PodcastEpisodes,
-} from '@/app/podcast/[feedId]/content';
+import { PodcastEpisodes } from '@/app/podcast/[feedId]/content';
 
 export const revalidate = 3600;
 
@@ -42,9 +39,5 @@ export default async function PodcastPage({ params }: PodcastPageProps) {
 
   const podcastFeed = await listEpisodesByPodcastId(feedId);
 
-  return (
-    <PodcastContent podcast={podcast}>
-      <PodcastEpisodes podcast={podcast} podcastFeed={podcastFeed} />
-    </PodcastContent>
-  );
+  return <PodcastEpisodes podcast={podcast} podcastFeed={podcastFeed} />;
 }

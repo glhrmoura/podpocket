@@ -1,8 +1,5 @@
 'use client';
 
-import { initializeApp } from 'firebase/app';
-import { getAnalytics, logEvent, Analytics } from 'firebase/analytics';
-
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -13,85 +10,106 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
-let app;
-let analytics: Analytics | undefined;
+type Analytics = import('firebase/analytics').Analytics;
 
-if (typeof window !== 'undefined') {
-  app = initializeApp(firebaseConfig);
-  analytics = getAnalytics(app);
+let analytics: Analytics | undefined;
+let analyticsPromise: Promise<Analytics | undefined> | null = null;
+
+function getAnalyticsInstance() {
+  if (typeof window === 'undefined') {
+    return Promise.resolve(undefined);
+  }
+
+  if (analytics) {
+    return Promise.resolve(analytics);
+  }
+
+  if (!analyticsPromise) {
+    analyticsPromise = Promise.all([
+      import('firebase/app'),
+      import('firebase/analytics'),
+    ]).then(([appModule, analyticsModule]) => {
+      const app =
+        appModule.getApps()[0] ?? appModule.initializeApp(firebaseConfig);
+      analytics = analyticsModule.getAnalytics(app);
+      return analytics;
+    });
+  }
+
+  return analyticsPromise;
+}
+
+function track(eventName: string, params: Record<string, unknown>) {
+  void getAnalyticsInstance().then((instance) => {
+    if (!instance) return;
+    void import('firebase/analytics').then(({ logEvent }) => {
+      logEvent(instance, eventName, params);
+    });
+  });
 }
 
 export const trackPageView = (page: string) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'page_view', {
+  if (typeof window === 'undefined') return;
+  track('page_view', {
     page_path: page,
     page_title: document.title,
   });
 };
 
 export const trackPlay = (episodeTitle: string) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'play', {
+  track('play', {
     episode_title: episodeTitle,
   });
 };
 
 export const trackPause = (episodeTitle: string) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'pause', {
+  track('pause', {
     episode_title: episodeTitle,
   });
 };
 
 export const trackSeek = (episodeTitle: string, seekTime: number) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'seek', {
+  track('seek', {
     episode_title: episodeTitle,
     seek_time: seekTime,
   });
 };
 
 export const trackVolumeChange = (episodeTitle: string, volume: number) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'volume_change', {
+  track('volume_change', {
     episode_title: episodeTitle,
     volume: volume,
   });
 };
 
 export const trackPlaybackSpeed = (episodeTitle: string, speed: number) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'playback_speed', {
+  track('playback_speed', {
     episode_title: episodeTitle,
     speed: speed,
   });
 };
 
 export const trackEpisodeComplete = (episodeTitle: string) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'episode_complete', {
+  track('episode_complete', {
     episode_title: episodeTitle,
   });
 };
 
 export const trackThemeChange = (theme: string) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'theme_change', {
+  track('theme_change', {
     theme: theme,
   });
 };
 
 export const trackNavigation = (from: string, to: string) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'navigation', {
+  track('navigation', {
     from: from,
     to: to,
   });
 };
 
 export const trackError = (error: string) => {
-  if (typeof window === 'undefined' || !analytics) return;
-  logEvent(analytics, 'error', {
+  track('error', {
     error_message: error,
   });
-}; 
+};
