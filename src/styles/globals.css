@@ -270,7 +270,7 @@
   }
 
   .featured-hero-slide {
-    @apply absolute left-1/2 top-0 block h-full w-[min(88vw,42rem)] overflow-hidden rounded-[1.75rem] border border-border/50 bg-card shadow-none transition-[transform,opacity,border-color,box-shadow] duration-500 ease-out;
+    @apply absolute left-1/2 top-0 block h-full w-[min(88vw,42rem)] overflow-hidden rounded-[1.75rem] border border-border/50 bg-card transition-[transform,opacity,border-color] duration-500 ease-out;
     transform-origin: center center;
   }
 
@@ -280,7 +280,6 @@
 
   .featured-hero-slide.is-active {
     @apply border-primary/40;
-    box-shadow: 0 18px 50px -28px hsl(var(--foreground) / 0.45);
   }
 
   .featured-hero-slide.is-prev,
@@ -304,7 +303,6 @@
 
   .featured-hero-countdown {
     @apply pointer-events-none absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center sm:right-4 sm:top-4 sm:h-12 sm:w-12;
-    filter: drop-shadow(0 1px 2px hsl(0 0% 0% / 0.45));
   }
 
   .featured-hero-countdown-ring {
@@ -376,7 +374,7 @@
 
   .media-card {
     @apply h-full overflow-hidden rounded-3xl border border-border bg-card
-      shadow-sm transition-colors duration-300 ease-out
+      transition-colors duration-300 ease-out
       hover:border-primary;
   }
 

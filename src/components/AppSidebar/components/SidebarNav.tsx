@@ -47,7 +47,7 @@ export function SidebarNav({
                   ? 'justify-center p-0'
                   : 'gap-3 px-3 py-3',
                 active
-                  ? 'bg-primary/10 font-medium text-primary shadow-sm shadow-primary/5'
+                  ? 'bg-primary/10 font-medium text-primary'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
               )}
             >

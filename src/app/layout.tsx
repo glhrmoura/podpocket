@@ -109,7 +109,7 @@ export default function RootLayout({
                 color="#29E0A9"
                 height={3}
                 showSpinner={false}
-                shadow="0 0 10px #29E0A9,0 0 5px #29E0A9"
+                shadow={false}
                 zIndex={9999}
               />
               <AppShell>

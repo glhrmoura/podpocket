@@ -118,7 +118,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
     >
       <div
         ref={panelRef}
-        className="relative flex max-h-[90dvh] w-full flex-col overflow-hidden overscroll-none rounded-3xl bg-background shadow-2xl md:max-w-3xl"
+        className="relative flex max-h-[90dvh] w-full flex-col overflow-hidden overscroll-none rounded-3xl border border-border bg-background md:max-w-3xl"
         style={lockedHeight ? { height: lockedHeight } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
@@ -127,7 +127,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="h-9 w-9 rounded-full border border-border/60 bg-background/90 text-muted-foreground shadow-sm hover:bg-muted hover:text-foreground"
+            className="h-9 w-9 rounded-full border border-border bg-background/90 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
             <span className="sr-only">Fechar</span>
@@ -138,7 +138,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
           <div className="flex flex-col gap-6 p-5 pt-14 md:gap-8 md:p-8 md:pt-8">
             <div className="flex flex-col gap-5 md:flex-row md:items-start md:gap-8">
               <div className="mx-auto w-44 shrink-0 sm:w-52 md:mx-0 md:w-56">
-                <div className="relative aspect-square overflow-hidden rounded-2xl bg-muted ring-1 ring-border/50 shadow-lg shadow-black/20">
+                <div className="relative aspect-square overflow-hidden rounded-2xl bg-muted ring-1 ring-border">
                   <ImageWithFallback
                     fill
                     src={episode.imageUrl}

@@ -32,7 +32,7 @@ export function PodcastCard({
       <Link href={`/podcast/${podcast.id}`} className="block h-full w-full">
         <Card
           className={cn(
-            'isolate h-full cursor-pointer overflow-hidden rounded-3xl border border-border bg-card shadow-none transition-colors group-hover:border-primary group-hover:bg-card'
+            'isolate h-full cursor-pointer overflow-hidden rounded-3xl border border-border bg-card transition-colors group-hover:border-primary group-hover:bg-card'
           )}
         >
           <CardContent className="flex h-full flex-col overflow-hidden rounded-[inherit] p-0">
