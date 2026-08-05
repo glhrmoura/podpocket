@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Library, Trash2 } from 'lucide-react';
+import { Library } from 'lucide-react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
@@ -21,95 +21,58 @@ export function LibraryPodcastItem({ podcast }: LibraryPodcastItemProps) {
   const author =
     podcast.author && podcast.author !== podcast.name ? podcast.author : '';
 
-  const handleRemove = () => {
-    togglePodcastLibrary(podcast);
-  };
-
   return (
-    <div>
-      <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4 transition-colors md:hidden">
-        <Link href={href} className="flex items-start gap-3.5">
-          <span className="relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-2xl bg-muted ring-1 ring-border">
-            <ImageWithFallback
-              fill
-              src={podcast.imageUrl}
-              alt={podcast.name}
-              className="object-cover"
-              fallbackSize={40}
-            />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
-            {categoryLabel ? (
-              <span className="truncate text-[11px] font-medium uppercase tracking-wider text-primary">
-                {categoryLabel}
-              </span>
-            ) : null}
-            <span className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight text-foreground">
-              {podcast.name}
-            </span>
-            {author ? (
-              <span className="truncate text-xs text-muted-foreground">
-                {author}
-              </span>
-            ) : null}
-          </span>
-        </Link>
-
-        <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            className="h-10 w-10 rounded-xl border border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-destructive"
-            onClick={handleRemove}
-            aria-label="Remover da biblioteca"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-          <Button asChild className="h-10 rounded-xl px-4 text-sm font-semibold">
-            <Link href={href}>Abrir</Link>
-          </Button>
-        </div>
-      </div>
-
-      <Card className="media-card group relative hidden flex-col md:flex">
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          className="absolute right-2 top-2 z-10 h-8 w-8 rounded-xl border border-border bg-background text-primary"
-          onClick={handleRemove}
-          aria-label="Remover da biblioteca"
-        >
-          <Library className="h-4 w-4" />
-        </Button>
-        <Link href={href} className="flex h-full flex-col">
+    <div className="group relative h-full w-full">
+      <Link href={href} className="block h-full w-full">
+        <Card className="media-card isolate h-full overflow-hidden">
           <CardContent className="flex h-full flex-col p-0">
             <div className="relative aspect-square overflow-hidden bg-muted">
               <ImageWithFallback
                 fill
                 src={podcast.imageUrl}
                 alt={podcast.name}
+                sizes="(max-width: 768px) 50vw, 25vw"
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 fallbackSize={80}
               />
             </div>
-            <div className="flex flex-grow flex-col gap-1.5 p-4">
+            <div className="flex flex-1 flex-col gap-1 px-2.5 pb-2.5 pt-3 sm:gap-1.5 sm:px-3 sm:pb-3 sm:pt-4">
               {categoryLabel ? (
-                <p className="truncate text-xs font-medium uppercase tracking-wider text-primary">
+                <p className="truncate text-[10px] font-medium uppercase tracking-wider text-primary sm:text-xs">
                   {categoryLabel}
                 </p>
               ) : null}
-              <h3 className="line-clamp-2 text-base font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
+              <h3 className="line-clamp-2 text-sm font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary sm:text-base">
                 {podcast.name}
               </h3>
               {author ? (
-                <p className="truncate text-sm text-muted-foreground">{author}</p>
+                <p className="truncate text-xs text-muted-foreground sm:text-sm">
+                  {author}
+                </p>
+              ) : null}
+              {podcast.description ? (
+                <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {podcast.description}
+                </p>
               ) : null}
             </div>
           </CardContent>
-        </Link>
-      </Card>
+        </Card>
+      </Link>
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        className="absolute right-2 top-2 z-10 h-8 w-8 rounded-xl border border-border bg-background text-primary"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          togglePodcastLibrary(podcast);
+        }}
+        aria-label="Remover da biblioteca"
+      >
+        <Library className="h-4 w-4" />
+      </Button>
     </div>
   );
 }

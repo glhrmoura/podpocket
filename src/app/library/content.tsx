@@ -51,7 +51,7 @@ export function LibraryContent() {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-5 lg:gap-6">
+          <div className="catalog-grid">
             {podcasts.map((podcast) => (
               <LibraryPodcastItem key={podcast.id} podcast={podcast} />
             ))}

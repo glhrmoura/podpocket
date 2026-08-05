@@ -40,10 +40,6 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: [
-      { url: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/icons/icon-512x512.png', sizes: '512x512', type: 'image/png' },
-    ],
     apple: [
       { url: '/icons/icon-48x48.png', sizes: '48x48', type: 'image/png' },
       { url: '/icons/icon-72x72.png', sizes: '72x72', type: 'image/png' },
@@ -94,7 +90,7 @@ export default function RootLayout({
       <body className={figtree.className}>
         <div id="app-splash">
           <img
-            src="/icons/icon-192x192.png"
+            src="/logo.svg"
             alt=""
             width={192}
             height={192}
