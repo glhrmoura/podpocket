@@ -190,7 +190,7 @@
   html[data-player-open='true'] .page-main,
   html[data-player-open='true'] .page-main-sub {
     padding-bottom: calc(
-      var(--player-offset, 12rem) + var(--bottom-nav-height)
+      var(--player-offset, 12rem) + var(--bottom-nav-height) + 0.75rem
     );
   }
 
@@ -205,7 +205,7 @@
 
     html[data-player-open='true'] .page-main,
     html[data-player-open='true'] .page-main-sub {
-      padding-bottom: var(--player-offset, 12rem);
+      padding-bottom: calc(var(--player-offset, 12rem) + 0.75rem);
     }
 
     .page-main,
