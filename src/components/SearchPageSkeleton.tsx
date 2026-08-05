@@ -1,12 +1,18 @@
+'use client';
+
+import { useState } from 'react';
+
 import { Header } from '@/components/Header';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function SearchPageSkeleton() {
+  const [searchQuery, setSearchQuery] = useState('');
+
   return (
     <div className="page-shell">
       <Header
-        searchQuery=""
-        setSearchQuery={() => undefined}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
         searchPlaceholder="Buscar podcasts..."
       />
       <main className="page-main-sub">
