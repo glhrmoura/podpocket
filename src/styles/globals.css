@@ -187,7 +187,12 @@
     padding-bottom: var(--bottom-nav-height);
   }
 
-  html[data-player-open='true'] .page-main,
+  html[data-player-open='true'] .page-main {
+    padding-bottom: calc(
+      var(--player-offset, 12rem) + var(--bottom-nav-height)
+    );
+  }
+
   html[data-player-open='true'] .page-main-sub {
     padding-bottom: calc(
       var(--player-offset, 12rem) + var(--bottom-nav-height) + 0.75rem
@@ -203,7 +208,10 @@
       padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
     }
 
-    html[data-player-open='true'] .page-main,
+    html[data-player-open='true'] .page-main {
+      padding-bottom: var(--player-offset, 12rem);
+    }
+
     html[data-player-open='true'] .page-main-sub {
       padding-bottom: calc(var(--player-offset, 12rem) + 0.75rem);
     }
