@@ -8,7 +8,7 @@ import { usePodcastLibrary } from '@/hooks/use-podcast-library';
 
 import { Header } from '@/components/Header';
 import { PageHeading } from '@/components/PageHeading';
-import { PodcastCard } from '@/components/PodcastCard';
+import { LibraryPodcastItem } from '@/components/LibraryPodcastItem';
 
 export function LibraryContent() {
   const library = usePodcastLibrary();
@@ -51,13 +51,9 @@ export function LibraryContent() {
             </p>
           </div>
         ) : (
-          <div className="catalog-grid">
-            {podcasts.map((podcast, index) => (
-              <PodcastCard
-                key={podcast.id}
-                podcast={podcast}
-                priority={index < 2}
-              />
+          <div className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-5 lg:gap-6">
+            {podcasts.map((podcast) => (
+              <LibraryPodcastItem key={podcast.id} podcast={podcast} />
             ))}
           </div>
         )}
