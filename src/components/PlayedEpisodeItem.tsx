@@ -97,7 +97,7 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
           <Button
             size="icon"
             variant="secondary"
-            className="rounded-full bg-primary hover:bg-primary text-black"
+            className="rounded-full bg-primary text-primary-foreground hover:bg-primary"
             onClick={handlePlay}
             aria-label={isCurrent && isPlaying ? 'Pausar' : 'Continuar reprodução'}
           >
@@ -142,7 +142,7 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
               <Button
                 size="icon"
                 variant="secondary"
-                className="rounded-full w-14 h-14 bg-primary hover:bg-primary text-black scale-90 group-hover:scale-100 transition-transform"
+                className="rounded-full w-14 h-14 scale-90 bg-primary text-primary-foreground transition-transform hover:bg-primary group-hover:scale-100"
                 onClick={handlePlay}
                 aria-label={isCurrent && isPlaying ? 'Pausar' : 'Continuar reprodução'}
               >

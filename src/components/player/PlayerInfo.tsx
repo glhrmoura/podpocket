@@ -27,7 +27,7 @@ export function PlayerInfo({ episode, onClick }: PlayerInfoProps) {
       </div>
       <div className="min-w-0 truncate">
         <h4 className="truncate font-medium text-foreground">{episode.title}</h4>
-        <p className="truncate text-sm text-primary-foreground">PodPocket</p>
+        <p className="truncate text-sm text-muted-foreground">PodPocket</p>
       </div>
     </button>
   );

@@ -17,7 +17,7 @@ export function CategorySeeMoreCard({
   return (
     <Link
       href={href}
-      className="group relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border/50 bg-muted transition-colors hover:border-primary hover:bg-muted/80"
+      className="group relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-muted transition-colors hover:border-primary hover:bg-muted/80"
       aria-label={`Ver mais podcasts de ${label}`}
     >
       <div className="aspect-square" aria-hidden />

@@ -139,7 +139,7 @@ export function Player() {
         ref={playerRef}
         aria-hidden={isMaximized}
         className={cn(
-          'app-player pointer-events-auto fixed left-0 right-0 z-[100] rounded-t-3xl border-t border-border/50 bg-card/95 px-4 py-3 shadow-lg backdrop-blur-xl',
+          'app-player pointer-events-auto fixed left-0 right-0 z-[100] rounded-t-3xl border-t border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur-xl',
           isMaximized && 'invisible pointer-events-none'
         )}
       >

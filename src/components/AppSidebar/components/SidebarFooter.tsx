@@ -17,7 +17,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
   return (
     <div
       className={cn(
-        'mt-auto border-t border-border/40 pt-5',
+        'mt-auto border-t border-border pt-5',
         collapsed ? 'px-2' : 'px-4'
       )}
       style={{
@@ -47,7 +47,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
         </div>
       ) : (
         <>
-          <div className="overflow-hidden rounded-3xl border border-border/50 bg-muted/30">
+          <div className="overflow-hidden rounded-3xl border border-border bg-muted/50">
             <button
               type="button"
               aria-expanded={open}
@@ -76,7 +76,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
               )}
             >
               <div className="overflow-hidden">
-                <div className="flex flex-col gap-1 border-t border-border/40 px-2 pb-2 pt-1">
+                <div className="flex flex-col gap-1 border-t border-border px-2 pb-2 pt-1">
                   <a
                     href="https://github.com/glhrmoura"
                     target="_blank"

@@ -29,7 +29,7 @@ export function WatchLaterButton({ episode, className }: WatchLaterButtonProps) 
       }
       aria-pressed={saved}
       className={cn(
-        'h-9 w-9 rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground',
+        'h-9 w-9 rounded-xl border border-border bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground',
         saved &&
           'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary',
         className

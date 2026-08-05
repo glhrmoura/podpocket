@@ -119,7 +119,7 @@ export function Header({
       <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         placeholder={searchPlaceholder}
-        className="h-9 rounded-2xl border-border/60 bg-muted/40 pl-10 transition-colors focus-visible:bg-background focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="h-9 rounded-2xl border-border bg-muted/60 pl-10 transition-colors focus-visible:bg-background focus-visible:ring-0 focus-visible:ring-offset-0"
         value={searchQuery}
         autoFocus={searchAutoFocus}
         onChange={(e) => setSearchQuery?.(e.target.value)}
@@ -154,7 +154,7 @@ export function Header({
                 size="icon"
                 onClick={handleBack}
                 aria-label="Voltar"
-                className="h-9 w-9 shrink-0 rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="h-9 w-9 shrink-0 rounded-xl border border-border bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <ArrowLeft className="h-4 w-4" />
               </Button>

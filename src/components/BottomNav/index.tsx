@@ -23,7 +23,7 @@ export function BottomNav() {
   return (
     <>
       <nav
-        className="app-bottom-nav fixed inset-x-0 bottom-0 z-[90] border-t border-border/50 bg-background/95 backdrop-blur-xl md:hidden"
+        className="app-bottom-nav fixed inset-x-0 bottom-0 z-[90] border-t border-border bg-background/95 backdrop-blur-xl md:hidden"
         aria-label="Navegação principal"
       >
         <div className="app-bottom-nav-inner flex items-stretch">

@@ -39,7 +39,7 @@ export function SettingsContent() {
           description="Personalize a experiência do PodPocket"
         />
 
-        <section className="max-w-xl rounded-3xl border border-border/50 bg-card/40 p-5 backdrop-blur-sm sm:p-6">
+        <section className="max-w-xl rounded-3xl border border-border bg-card p-5 sm:p-6">
           <div className="space-y-4">
             <div className="space-y-1.5">
               <h2 className="text-base font-semibold tracking-tight">
@@ -56,7 +56,7 @@ export function SettingsContent() {
                   type="button"
                   variant="ghost"
                   aria-label="Segundos ao pular"
-                  className="h-12 w-full justify-between rounded-full border border-border/60 bg-background px-5 font-normal text-foreground hover:bg-muted hover:text-foreground"
+                  className="h-12 w-full justify-between rounded-full border border-border bg-background px-5 font-normal text-foreground hover:bg-muted hover:text-foreground"
                 >
                   <span className="truncate">{skipSeconds} segundos</span>
                   <ChevronDown className="ml-3 h-4 w-4 shrink-0 text-muted-foreground" />
@@ -78,7 +78,7 @@ export function SettingsContent() {
                       className={cn(
                         'cursor-pointer rounded-xl px-3.5 py-3',
                         selected &&
-                          'bg-primary text-black focus:bg-primary focus:text-black'
+                          'bg-primary text-primary-foreground focus:bg-primary focus:text-primary-foreground'
                       )}
                     >
                       {option} segundos

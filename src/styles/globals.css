@@ -3,25 +3,25 @@
 @tailwind utilities;
 
 :root {
-  --background: 0 0% 100%;
+  --background: 240 20% 96.5%;
   --foreground: 240 10% 3.9%;
   --card: 0 0% 100%;
   --card-foreground: 240 10% 3.9%;
   --popover: 0 0% 100%;
   --popover-foreground: 240 10% 3.9%;
-  --primary: 162 75% 52%;
-  --primary-foreground: 240 10% 3.9%;
-  --secondary: 240 4.8% 95.9%;
+  --primary: 162 82% 28%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 14% 91%;
   --secondary-foreground: 240 5.9% 10%;
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
-  --accent: 240 4.8% 95.9%;
+  --muted: 240 14% 91%;
+  --muted-foreground: 240 6% 34%;
+  --accent: 240 14% 91%;
   --accent-foreground: 240 5.9% 10%;
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 240 5.9% 10%;
+  --border: 240 10% 78%;
+  --input: 240 10% 78%;
+  --ring: 162 82% 28%;
   --sidebar-width: 17.5rem;
   --sidebar-width-collapsed: 4.5rem;
   --app-topbar-height: 70px;
@@ -44,7 +44,7 @@
   --popover: 240 10% 3.9%;
   --popover-foreground: 0 0% 98%;
   --primary: 162 75% 52%;
-  --primary-foreground: 0deg 0% 100%;
+  --primary-foreground: 240 10% 3.9%;
   --secondary: 240 3.7% 15.9%;
   --secondary-foreground: 0 0% 98%;
   --muted: 240 3.7% 15.9%;
@@ -65,6 +65,10 @@
   html,
   body {
     overscroll-behavior: none;
+  }
+  html:not(.dark),
+  html:not(.dark) body {
+    background-color: #f2f2f7;
   }
   html.dark,
   html.dark body {
@@ -89,7 +93,7 @@
   }
 
   .app-sidebar {
-    @apply fixed inset-y-0 left-0 z-40 flex-col border-r border-border/50 bg-background/95 backdrop-blur-xl;
+    @apply fixed inset-y-0 left-0 z-40 flex-col border-r border-border bg-background/95 backdrop-blur-xl;
     width: var(--sidebar-width);
     transition: width 0.25s ease;
   }
@@ -100,7 +104,7 @@
   }
 
   .app-header {
-    @apply fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/95;
+    @apply fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/95;
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
     transition: left 0.25s ease;
@@ -111,7 +115,7 @@
   }
 
   .app-sidebar-header {
-    @apply flex h-[var(--app-topbar-height)] shrink-0 items-center border-b border-border/40;
+    @apply flex h-[var(--app-topbar-height)] shrink-0 items-center border-b border-border;
   }
 
   .app-player {
@@ -215,7 +219,7 @@
   }
 
   .page-heading-title {
-    @apply mb-1.5 text-2xl font-bold tracking-tight md:text-3xl;
+    @apply mb-1.5 text-2xl font-bold leading-snug tracking-tight md:text-3xl;
   }
 
   .page-heading-description {
@@ -371,7 +375,7 @@
   }
 
   .media-card {
-    @apply h-full overflow-hidden rounded-3xl border border-border/60 bg-card
+    @apply h-full overflow-hidden rounded-3xl border border-border bg-card
       shadow-sm transition-colors duration-300 ease-out
       hover:border-primary;
   }

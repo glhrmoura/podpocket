@@ -63,7 +63,7 @@ export const EpisodeCard = memo(function EpisodeCard({
       <div className="absolute right-2 top-2 z-10">
         <WatchLaterButton
           episode={episode}
-          className="h-8 w-8 border-border/60 bg-background text-muted-foreground"
+          className="h-8 w-8 border-border bg-background text-muted-foreground"
         />
       </div>
     </div>

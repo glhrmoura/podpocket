@@ -18,7 +18,7 @@ export function SidebarCollapseToggle() {
       aria-label={collapsed ? 'Expandir menu' : 'Retrair menu'}
       title={collapsed ? 'Expandir' : 'Retrair'}
       className={cn(
-        'fixed top-[calc(var(--app-topbar-height)/2)] z-[60] hidden h-8 w-8 -translate-y-1/2 rounded-xl border border-border/60 bg-background text-muted-foreground shadow-sm transition-[left,transform] duration-200 ease-in-out hover:bg-muted hover:text-foreground md:inline-flex',
+        'fixed top-[calc(var(--app-topbar-height)/2)] z-[60] hidden h-8 w-8 -translate-y-1/2 rounded-xl border border-border bg-background text-muted-foreground shadow-sm transition-[left,transform] duration-200 ease-in-out hover:bg-muted hover:text-foreground md:inline-flex',
         collapsed ? 'translate-x-3' : '-translate-x-1/2'
       )}
       style={{ left: 'var(--sidebar-width)' }}

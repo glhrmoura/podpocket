@@ -132,7 +132,7 @@ export function WatchLaterEpisodeItem({ entry }: WatchLaterEpisodeItemProps) {
           </Button>
           <Button
             type="button"
-            className="h-10 rounded-xl bg-primary px-4 text-sm font-semibold text-black hover:bg-primary"
+            className="h-10 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary"
             onClick={handlePlay}
           >
             {isEpisodePlaying ? (
@@ -174,7 +174,7 @@ export function WatchLaterEpisodeItem({ entry }: WatchLaterEpisodeItemProps) {
               <Button
                 type="button"
                 size="icon"
-                className="h-14 w-14 scale-90 rounded-xl bg-primary text-black transition-transform hover:bg-primary group-hover:scale-100"
+                className="h-14 w-14 scale-90 rounded-xl bg-primary text-primary-foreground transition-transform hover:bg-primary group-hover:scale-100"
                 onClick={handlePlay}
                 aria-label={playLabel}
               >

@@ -13,7 +13,7 @@ interface PlayerProgressProps {
 export function PlayerProgress({ currentTime, duration, onSeek }: PlayerProgressProps) {
   return (
     <div className="flex items-center gap-2 w-full">
-      <span className="text-xs text-primary-foreground tabular-nums">
+      <span className="text-xs tabular-nums text-muted-foreground">
         {formatTime(currentTime)}
       </span>
       <div className="flex-1">
@@ -25,7 +25,7 @@ export function PlayerProgress({ currentTime, duration, onSeek }: PlayerProgress
           onValueChange={([value]) => onSeek(value)}
         />
       </div>
-      <span className="text-xs text-primary-foreground tabular-nums">
+      <span className="text-xs tabular-nums text-muted-foreground">
         {formatTime(duration)}
       </span>
     </div>

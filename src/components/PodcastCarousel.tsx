@@ -148,7 +148,7 @@ export function PodcastCarousel({
             aria-label="Anterior"
             disabled={!canPrev}
             onClick={() => scrollByPage(-1)}
-            className="h-9 w-9 rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
+            className="h-9 w-9 rounded-xl border border-border bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -159,7 +159,7 @@ export function PodcastCarousel({
             aria-label="Próximo"
             disabled={!canNext}
             onClick={() => scrollByPage(1)}
-            className="h-9 w-9 rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
+            className="h-9 w-9 rounded-xl border border-border bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>

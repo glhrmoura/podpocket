@@ -37,7 +37,7 @@ export function PageTitleBar({
         <Icon className="h-4 w-4" />
       </span>
       <div className="h-5 w-px shrink-0 bg-border" aria-hidden />
-      <div className="flex min-w-0 items-center gap-1.5 text-sm leading-none">
+      <div className="flex min-w-0 items-center gap-1.5 text-sm leading-tight">
         {parent ? (
           <>
             <Link
@@ -49,7 +49,7 @@ export function PageTitleBar({
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
           </>
         ) : null}
-        <h1 className="truncate font-semibold tracking-tight text-foreground leading-none">
+        <h1 className="truncate font-semibold leading-tight tracking-tight text-foreground">
           {title}
         </h1>
       </div>

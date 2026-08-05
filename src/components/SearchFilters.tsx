@@ -92,7 +92,7 @@ function FilterSelect({
             variant="ghost"
             aria-label={label}
             className={cn(
-              'h-10 w-full justify-between rounded-xl border border-border/60 bg-muted/40 px-4 font-normal text-muted-foreground hover:bg-muted hover:text-foreground'
+              'h-10 w-full justify-between rounded-xl border border-border bg-muted/60 px-4 font-normal text-muted-foreground hover:bg-muted hover:text-foreground'
             )}
           >
             <span className="flex min-w-0 items-center gap-2.5">
@@ -116,7 +116,7 @@ function FilterSelect({
                 className={cn(
                   'cursor-pointer rounded-lg px-3.5 py-3',
                   isSelected &&
-                    'bg-primary text-black focus:bg-primary focus:text-black'
+                    'bg-primary text-primary-foreground focus:bg-primary focus:text-primary-foreground'
                 )}
               >
                 {option.label}
