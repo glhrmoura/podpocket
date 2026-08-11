@@ -90,7 +90,7 @@ export default function RootLayout({
       <body className={figtree.className}>
         <div id="app-splash">
           <img
-            src="/logo.svg"
+            src="/logo.png"
             alt=""
             width={192}
             height={192}

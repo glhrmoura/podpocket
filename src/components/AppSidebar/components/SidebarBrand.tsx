@@ -25,8 +25,8 @@ export function SidebarBrand({
       )}
       title="PodPocket"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/20">
-        <PodPocketMark className="h-6 w-6 text-primary" />
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl">
+        <PodPocketMark className="h-9 w-9 object-cover" />
       </span>
       {!collapsed ? (
         <span className="truncate text-xl font-bold leading-none tracking-tight text-primary">
