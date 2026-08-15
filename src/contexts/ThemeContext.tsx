@@ -20,7 +20,14 @@ function resolveTheme(value: string | null): Theme {
 }
 
 function applyTheme(theme: Theme) {
-  document.documentElement.classList.toggle('dark', theme === 'dark');
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
+  root.classList.toggle('dark', theme === 'dark');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      root.classList.remove('theme-switching');
+    });
+  });
 }
 
 function readStoredTheme(): Theme {

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --background: 240 20% 96.5%;
+  --background: 60 20% 96.1%;
   --foreground: 240 10% 3.9%;
   --card: 0 0% 100%;
   --card-foreground: 240 10% 3.9%;
@@ -11,17 +11,18 @@
   --popover-foreground: 240 10% 3.9%;
   --primary: 162 82% 28%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 240 14% 91%;
+  --secondary: 50 12% 90%;
   --secondary-foreground: 240 5.9% 10%;
-  --muted: 240 14% 91%;
+  --muted: 50 12% 90%;
   --muted-foreground: 240 6% 34%;
-  --accent: 240 14% 91%;
+  --accent: 50 12% 90%;
   --accent-foreground: 240 5.9% 10%;
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
-  --border: 240 10% 78%;
-  --input: 240 10% 78%;
+  --border: 50 9% 85%;
+  --input: 50 9% 85%;
   --ring: 162 82% 28%;
+  --sidebar: 50 17% 92.9%;
   --sidebar-width: 17.5rem;
   --sidebar-width-collapsed: 4.5rem;
   --app-topbar-height: 70px;
@@ -56,11 +57,16 @@
   --border: 240 3.7% 15.9%;
   --input: 240 3.7% 15.9%;
   --ring: 240 4.9% 83.9%;
+  --sidebar: 240deg 37% 7%;
 }
 
 @layer base {
   * {
     @apply border-border;
+  }
+  html.theme-switching,
+  html.theme-switching * {
+    transition: none !important;
   }
   html,
   body {
@@ -68,7 +74,7 @@
   }
   html:not(.dark),
   html:not(.dark) body {
-    background-color: #f2f2f7;
+    background-color: #f7f7f3;
   }
   html.dark,
   html.dark body {
@@ -93,7 +99,7 @@
   }
 
   .app-sidebar {
-    @apply fixed inset-y-0 left-0 z-40 flex-col border-r border-border bg-background/95 backdrop-blur-xl;
+    @apply fixed inset-y-0 left-0 z-40 flex-col border-r border-border bg-sidebar/95 backdrop-blur-xl;
     width: var(--sidebar-width);
     transition: width 0.25s ease;
   }

@@ -19,7 +19,7 @@ export function MobileMenuSheet() {
     <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
       <SheetContent
         side="left"
-        className="flex w-[300px] flex-col gap-0 border-r border-border bg-background/95 p-0 backdrop-blur-xl sm:max-w-[300px] md:hidden"
+        className="flex w-[300px] flex-col gap-0 border-r border-border bg-sidebar/95 p-0 backdrop-blur-xl sm:max-w-[300px] md:hidden"
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <SidebarPanel closeOnNavigate showClosePadding />
