@@ -14,6 +14,7 @@ import {
 } from '@/utils/search';
 import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
 import { Header } from '@/components/Header';
@@ -22,6 +23,7 @@ import { SearchFilters } from '@/components/SearchFilters';
 import { PodcastCard } from '@/components/PodcastCard';
 
 const ITEMS_PER_PAGE = 24;
+const SEARCH_DEBOUNCE_MS = 300;
 
 interface SearchContentProps {
   podcasts: PodcastCatalogItem[];
@@ -36,6 +38,10 @@ export function SearchContent({ podcasts }: SearchContentProps) {
   const sort = parseSearchSort(searchParams.get('sort'));
   const categoryLabel = getCategoryLabel(category) || category;
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const debouncedSearchQuery = useDebouncedValue(
+    searchQuery,
+    SEARCH_DEBOUNCE_MS
+  );
   const [page, setPage] = useState(1);
 
   useLayoutEffect(() => {
@@ -51,23 +57,19 @@ export function SearchContent({ podcasts }: SearchContentProps) {
   }, [initialQuery]);
 
   useEffect(() => {
-    const trimmed = searchQuery.trim();
+    const trimmed = debouncedSearchQuery.trim();
     const current = searchParams.get('q') || '';
 
     if (trimmed === current) return;
 
-    const timeout = window.setTimeout(() => {
-      router.replace(
-        buildSearchHref({
-          query: trimmed,
-          category,
-          sort,
-        })
-      );
-    }, 250);
-
-    return () => window.clearTimeout(timeout);
-  }, [searchQuery, searchParams, router, category, sort]);
+    router.replace(
+      buildSearchHref({
+        query: trimmed,
+        category,
+        sort,
+      })
+    );
+  }, [debouncedSearchQuery, searchParams, router, category, sort]);
 
   const updateFilters = (next: {
     category?: string;
@@ -75,7 +77,7 @@ export function SearchContent({ podcasts }: SearchContentProps) {
   }) => {
     router.replace(
       buildSearchHref({
-        query: searchQuery,
+        query: debouncedSearchQuery,
         category: next.category !== undefined ? next.category : category,
         sort: next.sort !== undefined ? next.sort : sort,
       })
@@ -83,7 +85,7 @@ export function SearchContent({ podcasts }: SearchContentProps) {
   };
 
   const filteredPodcasts = useMemo(() => {
-    const normalizedQuery = normalizeText(searchQuery);
+    const normalizedQuery = normalizeText(debouncedSearchQuery);
     const hasQuery = Boolean(normalizedQuery);
     const hasCategory = Boolean(category);
 
@@ -110,7 +112,7 @@ export function SearchContent({ podcasts }: SearchContentProps) {
     });
 
     return sortPodcasts(matched, sort);
-  }, [podcasts, searchQuery, category, sort]);
+  }, [podcasts, debouncedSearchQuery, category, sort]);
 
   const visiblePodcasts = useMemo(() => {
     return filteredPodcasts.slice(0, page * ITEMS_PER_PAGE);
@@ -125,7 +127,7 @@ export function SearchContent({ podcasts }: SearchContentProps) {
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, category, sort]);
+  }, [debouncedSearchQuery, category, sort]);
 
   return (
     <div className="page-shell">

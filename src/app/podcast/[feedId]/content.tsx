@@ -13,6 +13,7 @@ import { Episode } from '@/types/episode';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
 import { Header } from '@/components/Header';
 import { EpisodeModal } from '@/components/EpisodeModal';
@@ -20,6 +21,7 @@ import { LibraryButton } from '@/components/LibraryButton';
 import { VirtualEpisodeGrid } from '@/components/VirtualEpisodeGrid';
 
 const PODCAST_PARENT = { label: 'Podcasts', href: '/' } as const;
+const SEARCH_DEBOUNCE_MS = 300;
 
 interface PodcastSearchContextValue {
   searchQuery: string;
@@ -44,6 +46,10 @@ export function PodcastContent({
 }: PodcastContentProps) {
   const { setMeta } = useMeta();
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(
+    searchQuery,
+    SEARCH_DEBOUNCE_MS
+  );
 
   useLayoutEffect(() => {
     setMeta({
@@ -53,7 +59,10 @@ export function PodcastContent({
     });
   }, [podcast.name, setMeta]);
 
-  const searchValue = useMemo(() => ({ searchQuery }), [searchQuery]);
+  const searchValue = useMemo(
+    () => ({ searchQuery: debouncedSearchQuery }),
+    [debouncedSearchQuery]
+  );
 
   return (
     <PodcastSearchContext.Provider value={searchValue}>
