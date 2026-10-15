@@ -1,7 +1,8 @@
 {
-  "name": "podpocket-web",
+  "name": "podpocket",
   "private": true,
   "version": "0.1.24",
+  "packageManager": "yarn@1.22.22",
   "author": {
     "name": "Guilherme Moura",
     "email": "mouraggui@gmail.com"
