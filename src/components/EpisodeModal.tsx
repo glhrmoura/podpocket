@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { ImageWithFallback } from '@/components/ui/image';
 import { WatchLaterButton } from '@/components/WatchLaterButton';
 import { cn } from '@/lib/utils';
+import { useEpisodeDescription } from '@/hooks/use-episode-description';
 
 interface EpisodeModalProps {
   episode: Episode | null;
@@ -69,9 +70,11 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
     };
   }, [isOpen]);
 
+  const description = useEpisodeDescription(episode);
+
   const descriptionHtml = useMemo(
-    () => formatEpisodeDescription(episode?.description || ''),
-    [episode?.description]
+    () => formatEpisodeDescription(description),
+    [description]
   );
 
   if (!mounted || !episode || !isOpen) return null;
@@ -83,7 +86,7 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
     if (isEpisodePlaying) {
       pause();
     } else {
-      play(episode);
+      play(description ? { ...episode, description } : episode);
       onClose();
     }
   };

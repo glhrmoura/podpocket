@@ -37,7 +37,9 @@ export default async function PodcastPage({ params }: PodcastPageProps) {
     notFound();
   }
 
-  const podcastFeed = await listEpisodesByPodcastId(feedId);
+  const podcastFeed = (await listEpisodesByPodcastId(feedId)).map(
+    (episode) => ({ ...episode, description: '' })
+  );
 
   return <PodcastEpisodes podcast={podcast} podcastFeed={podcastFeed} />;
 }

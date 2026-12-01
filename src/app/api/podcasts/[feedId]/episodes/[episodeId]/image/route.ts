@@ -9,6 +9,8 @@ export const runtime = 'nodejs';
 
 const CACHE_CONTROL =
   'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400';
+const FALLBACK_CACHE_CONTROL = 'public, max-age=86400, s-maxage=604800';
+const SOURCE_TIMEOUT_MS = 3000;
 
 interface RouteContext {
   params: { feedId: string; episodeId: string };
@@ -40,7 +42,10 @@ export async function GET(request: Request, { params }: RouteContext) {
     }
 
     const width = pickWidth(new URL(request.url).searchParams.get('w'));
-    const source = await fetch(sourceUrl, { cache: 'no-store' });
+    const source = await fetch(sourceUrl, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
+    });
     const type = source.headers.get('content-type') || '';
 
     if (!source.ok || !type.startsWith('image/')) {
@@ -65,7 +70,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     if (sourceUrl) {
       return NextResponse.redirect(sourceUrl, {
         status: 302,
-        headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600' },
+        headers: { 'Cache-Control': FALLBACK_CACHE_CONTROL },
       });
     }
 
