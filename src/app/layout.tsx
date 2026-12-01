@@ -77,7 +77,7 @@ export default function RootLayout({
       <head>
         <style
           dangerouslySetInnerHTML={{
-            __html: `html,body{margin:0;background-color:${SPLASH_BG}}#app-splash{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background-color:${SPLASH_BG};transition:opacity 180ms ease}@media (max-width:768px){#app-splash{display:flex}}#app-splash.is-hidden{opacity:0;pointer-events:none}#app-splash img{width:28vmin;height:28vmin;object-fit:contain}`,
+            __html: `html,body{margin:0;background-color:${SPLASH_BG}}#app-splash{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background-color:${SPLASH_BG};transition:opacity 180ms ease}@media (max-width:768px) and (display-mode:standalone){#app-splash{display:flex}}#app-splash.is-hidden{opacity:0;pointer-events:none}#app-splash img{width:28vmin;height:28vmin;object-fit:contain}`,
           }}
         />
         <script
@@ -93,7 +93,7 @@ export default function RootLayout({
             alt=""
             width={192}
             height={192}
-            fetchPriority="high"
+            loading="lazy"
           />
         </div>
         <div id="root">

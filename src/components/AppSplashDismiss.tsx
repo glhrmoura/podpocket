@@ -11,7 +11,10 @@ export function AppSplashDismiss() {
     const splash = document.getElementById('app-splash');
     if (!splash) return;
 
-    if (!window.matchMedia('(max-width: 768px)').matches) {
+    if (
+      !window.matchMedia('(max-width: 768px) and (display-mode: standalone)')
+        .matches
+    ) {
       splash.remove();
       return;
     }
