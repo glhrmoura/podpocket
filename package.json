@@ -32,6 +32,7 @@
     "nextjs-toploader": "^3.9.17",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "sharp": "^0.33.5",
     "tailwind-merge": "^2.2.1",
     "tailwindcss-animate": "^1.0.7",
     "xml2js": "^0.6.2"

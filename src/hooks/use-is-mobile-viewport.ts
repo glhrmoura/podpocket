@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 export function useIsMobileViewport() {
-  const [isMobile, setIsMobile] = useState(true);
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 767px)');

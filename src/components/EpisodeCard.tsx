@@ -5,6 +5,7 @@ import { memo } from 'react';
 import { Episode } from '@/types/episode';
 
 import { formatPubDate, formatDuration } from '@/utils/format';
+import { episodeImageSrcSet, episodeImageUrl } from '@/utils/episodeImage';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { WatchLaterButton } from '@/components/WatchLaterButton';
@@ -12,12 +13,19 @@ import { WatchLaterButton } from '@/components/WatchLaterButton';
 interface EpisodeCardProps {
   episode: Episode;
   onClick: (episode: Episode) => void;
+  eager?: boolean;
+  priority?: boolean;
 }
 
 export const EpisodeCard = memo(function EpisodeCard({
   episode,
   onClick,
+  eager = false,
+  priority = false,
 }: EpisodeCardProps) {
+  const resized =
+    (eager || priority) && episode.podcastId && episode.id && episode.imageUrl;
+
   return (
     <div className="relative h-full">
       <Card
@@ -29,11 +37,35 @@ export const EpisodeCard = memo(function EpisodeCard({
             <div className="relative aspect-square overflow-hidden bg-muted">
               {episode.imageUrl ? (
                 <img
-                  src={episode.imageUrl}
+                  src={
+                    resized
+                      ? episodeImageUrl(
+                          episode.podcastId as string,
+                          episode.id,
+                          episode.imageUrl,
+                          384
+                        )
+                      : episode.imageUrl
+                  }
+                  srcSet={
+                    resized
+                      ? episodeImageSrcSet(
+                          episode.podcastId as string,
+                          episode.id,
+                          episode.imageUrl
+                        )
+                      : undefined
+                  }
+                  sizes={
+                    resized
+                      ? '(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw'
+                      : undefined
+                  }
                   alt=""
                   width={200}
                   height={200}
-                  loading="lazy"
+                  loading={eager || priority ? 'eager' : 'lazy'}
+                  fetchPriority={priority ? 'high' : undefined}
                   decoding="async"
                   draggable={false}
                   className="h-full w-full object-cover"
@@ -53,9 +85,9 @@ export const EpisodeCard = memo(function EpisodeCard({
                   </span>
                 ) : null}
               </div>
-              <h3 className="line-clamp-2 text-sm font-semibold leading-snug tracking-tight sm:text-base">
+              <h2 className="line-clamp-2 text-sm font-semibold leading-snug tracking-tight sm:text-base">
                 {episode.title}
-              </h3>
+              </h2>
             </div>
           </div>
         </CardContent>

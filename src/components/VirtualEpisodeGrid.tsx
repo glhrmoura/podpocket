@@ -16,6 +16,8 @@ interface VirtualEpisodeGridProps {
 }
 
 const ROW_GAP = 16;
+const FIRST_PAINT_EPISODES = 24;
+const FIRST_PAINT_RECT = { width: 390, height: 844 };
 
 function contentHeightForColumns(columns: number) {
   if (columns >= 4) return 304;
@@ -34,6 +36,8 @@ function EpisodeGridRows({
           key={episode.id || `${episode.audioUrl}-${index}`}
           episode={episode}
           onClick={onSelect}
+          eager={index < 8}
+          priority={index === 0}
         />
       ))}
     </div>
@@ -55,6 +59,7 @@ function MobileVirtualEpisodeGrid({
     getScrollElement: () => parentRef.current,
     estimateSize: () => rowHeight,
     overscan: 1,
+    initialRect: FIRST_PAINT_RECT,
   });
 
   return (
@@ -92,6 +97,8 @@ function MobileVirtualEpisodeGrid({
                     key={episode.id || `${episode.audioUrl}-${index}`}
                     episode={episode}
                     onClick={onSelect}
+                    eager={index < 4}
+                    priority={index === 0}
                   />
                 );
               })}
@@ -110,20 +117,32 @@ export function VirtualEpisodeGrid({
 }: VirtualEpisodeGridProps) {
   const isMobile = useIsMobileViewport();
 
-  if (!isMobile) {
-    return (
-      <>
-        {header}
-        <EpisodeGridRows episodes={episodes} onSelect={onSelect} />
-      </>
-    );
-  }
-
   return (
-    <MobileVirtualEpisodeGrid
-      episodes={episodes}
-      onSelect={onSelect}
-      header={header}
-    />
+    <>
+      <div className="flex min-h-0 flex-1 flex-col md:hidden">
+        {isMobile !== false ? (
+          <MobileVirtualEpisodeGrid
+            episodes={episodes}
+            onSelect={onSelect}
+            header={header}
+          />
+        ) : null}
+      </div>
+      <div className="hidden md:block">
+        {isMobile !== true ? (
+          <>
+            {header}
+            <EpisodeGridRows
+              episodes={
+                isMobile === null
+                  ? episodes.slice(0, FIRST_PAINT_EPISODES)
+                  : episodes
+              }
+              onSelect={onSelect}
+            />
+          </>
+        ) : null}
+      </div>
+    </>
   );
 }
