@@ -1,0 +1,17 @@
+# PodPocket
+
+> A podcast player web app: discover, listen to and manage Brazilian and international podcasts in one place.
+
+PodPocket is a Portuguese-language progressive web app. Visitors browse a catalog of podcasts by category, search by name, author or description, open a podcast to see its episodes from the RSS feed, and play them with a persistent player. The library, watch-later list and playback history are kept on the device.
+
+## Pages
+
+- [Home](https://podpocket.vercel.app/): featured podcasts and podcasts by category
+- [Search](https://podpocket.vercel.app/search): search the podcast catalog
+- [Library](https://podpocket.vercel.app/library): podcasts saved by the visitor
+- [Watch later](https://podpocket.vercel.app/watch-later): episodes saved for later
+- [History](https://podpocket.vercel.app/history): episodes already played
+
+## API
+
+- [Podcast catalog](https://podpocket.vercel.app/api/podcasts): JSON list of podcasts

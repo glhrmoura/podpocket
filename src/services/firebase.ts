@@ -1,5 +1,7 @@
 'use client';
 
+import { whenPageSettled } from '@/utils/idle';
+
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -14,9 +16,12 @@ type Analytics = import('firebase/analytics').Analytics;
 
 let analytics: Analytics | undefined;
 let analyticsPromise: Promise<Analytics | undefined> | null = null;
-
 function getAnalyticsInstance() {
-  if (typeof window === 'undefined') {
+  if (
+    typeof window === 'undefined' ||
+    !firebaseConfig.apiKey ||
+    !firebaseConfig.measurementId
+  ) {
     return Promise.resolve(undefined);
   }
 
@@ -25,15 +30,16 @@ function getAnalyticsInstance() {
   }
 
   if (!analyticsPromise) {
-    analyticsPromise = Promise.all([
-      import('firebase/app'),
-      import('firebase/analytics'),
-    ]).then(([appModule, analyticsModule]) => {
-      const app =
-        appModule.getApps()[0] ?? appModule.initializeApp(firebaseConfig);
-      analytics = analyticsModule.getAnalytics(app);
-      return analytics;
-    });
+    analyticsPromise = whenPageSettled()
+      .then(() =>
+        Promise.all([import('firebase/app'), import('firebase/analytics')])
+      )
+      .then(([appModule, analyticsModule]) => {
+        const app =
+          appModule.getApps()[0] ?? appModule.initializeApp(firebaseConfig);
+        analytics = analyticsModule.getAnalytics(app);
+        return analytics;
+      });
   }
 
   return analyticsPromise;

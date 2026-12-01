@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { cn } from '@/lib/utils';
+import { useNearViewport } from '@/hooks/use-near-viewport';
 
 import { PodcastCard } from '@/components/PodcastCard';
 import { CategorySeeMoreCard } from '@/components/CategorySeeMoreCard';
@@ -22,6 +23,7 @@ export function PodcastCarousel({
   category,
 }: PodcastCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const [sectionRef, nearViewport] = useNearViewport<HTMLElement>();
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -129,7 +131,8 @@ export function PodcastCarousel({
       : Math.max(track.clientWidth * 0.8, 160);
 
     track.scrollBy({
-      left: direction * step * Math.max(1, Math.floor(track.clientWidth / step)),
+      left:
+        direction * step * Math.max(1, Math.floor(track.clientWidth / step)),
       behavior: 'smooth',
     });
   };
@@ -137,7 +140,7 @@ export function PodcastCarousel({
   if (podcasts.length === 0) return null;
 
   return (
-    <section className="home-section">
+    <section ref={sectionRef} className="home-section">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="home-section-title mb-0 min-w-0 flex-1">{title}</h2>
         <div className="flex shrink-0 items-center gap-2">
@@ -169,10 +172,7 @@ export function PodcastCarousel({
       <div className="podcast-carousel">
         <div
           ref={trackRef}
-          className={cn(
-            'podcast-carousel-track',
-            isDragging && 'is-dragging'
-          )}
+          className={cn('podcast-carousel-track', isDragging && 'is-dragging')}
         >
           {podcasts.map((podcast) => (
             <div
@@ -180,7 +180,11 @@ export function PodcastCarousel({
               data-carousel-item
               className="podcast-carousel-item"
             >
-              <PodcastCard podcast={podcast} variant="rail" />
+              <PodcastCard
+                podcast={podcast}
+                variant="rail"
+                showImage={nearViewport}
+              />
             </div>
           ))}
           {category ? (

@@ -11,6 +11,12 @@ export const FEATURED_PODCAST_NAMES = [
 
 export const CATEGORY_SECTION_LIMIT = 10;
 
+export interface CategorySection {
+  category: string;
+  label: string;
+  podcasts: PodcastCatalogItem[];
+}
+
 export function getFeaturedPodcasts(
   podcasts: PodcastCatalogItem[]
 ): PodcastCatalogItem[] {
@@ -22,7 +28,9 @@ export function getFeaturedPodcasts(
     .filter((podcast): podcast is PodcastCatalogItem => Boolean(podcast));
 }
 
-export function groupPodcastsByCategory(podcasts: PodcastCatalogItem[]) {
+export function groupPodcastsByCategory(
+  podcasts: PodcastCatalogItem[]
+): CategorySection[] {
   const groups = new Map<string, PodcastCatalogItem[]>();
 
   for (const podcast of podcasts) {

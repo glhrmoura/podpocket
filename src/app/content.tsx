@@ -1,23 +1,21 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { useMeta } from '@/contexts/PageMetaContext';
-import {
-  getFeaturedPodcasts,
-  groupPodcastsByCategory,
-} from '@/utils/home';
+import type { CategorySection } from '@/utils/home';
 
 import { Header } from '@/components/Header';
 import { FeaturedHero } from '@/components/FeaturedHero';
 import { PodcastCarousel } from '@/components/PodcastCarousel';
 
 interface ContentProps {
-  podcasts: PodcastCatalogItem[];
+  featuredPodcasts: PodcastCatalogItem[];
+  categorySections: CategorySection[];
 }
 
-export function Content({ podcasts }: ContentProps) {
+export function Content({ featuredPodcasts, categorySections }: ContentProps) {
   const { setMeta } = useMeta();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -28,16 +26,6 @@ export function Content({ podcasts }: ContentProps) {
       parent: null,
     });
   }, [setMeta]);
-
-  const featuredPodcasts = useMemo(
-    () => getFeaturedPodcasts(podcasts),
-    [podcasts]
-  );
-
-  const categorySections = useMemo(
-    () => groupPodcastsByCategory(podcasts),
-    [podcasts]
-  );
 
   return (
     <div className="page-shell">

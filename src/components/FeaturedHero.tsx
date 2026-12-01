@@ -292,10 +292,11 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
                 <div className="featured-hero-media">
                   <ImageWithFallback
                     fill
-                    priority={slideIndex >= count && slideIndex < count + 2}
+                    priority={slideIndex === (canLoop ? count : 0)}
                     src={podcast.imageUrl}
                     alt={podcast.name}
-                    sizes="(max-width: 768px) 88vw, 720px"
+                    sizes="(max-width: 768px) 88vw, 672px"
+                    optimized
                     className="object-cover"
                     fallbackSize={96}
                   />
@@ -313,9 +314,9 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
                       {podcast.author || getCategoryLabel(podcast.category)}
                     </p>
                   )}
-                  <h3 className="text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
+                  <h2 className="text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
                     {podcast.name}
-                  </h3>
+                  </h2>
                   {podcast.description ? (
                     <p className="mt-2 line-clamp-2 max-w-xl text-sm text-muted-foreground sm:text-base">
                       {podcast.description}

@@ -39,6 +39,7 @@ export function SidebarNav({
           const link = (
             <Link
               href={href}
+              prefetch={false}
               title={label}
               aria-label={label}
               className={cn(

@@ -144,7 +144,10 @@ export function Header({
   );
 
   return (
-    <header ref={headerRef} className="app-header">
+    <header
+      ref={headerRef}
+      className={hasSearch ? 'app-header app-header--search' : 'app-header'}
+    >
       <div className="app-header-inner max-md:pb-3 max-md:pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <div className="flex w-full flex-col gap-3 md:hidden">
           <div className="flex h-9 w-full items-center gap-2">

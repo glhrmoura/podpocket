@@ -16,12 +16,14 @@ interface PodcastCardProps {
   podcast: PodcastCatalogItem;
   priority?: boolean;
   variant?: PodcastCardVariant;
+  showImage?: boolean;
 }
 
 export function PodcastCard({
   podcast,
   priority = false,
   variant = 'grid',
+  showImage = true,
 }: PodcastCardProps) {
   const isCompact = variant === 'rail';
   const metaLabel =
@@ -38,19 +40,21 @@ export function PodcastCard({
           <CardContent className="flex h-full flex-col overflow-hidden rounded-[inherit] p-0">
             <div className="flex h-full flex-col overflow-hidden rounded-[inherit]">
               <div className="relative aspect-square overflow-hidden rounded-t-[calc(1.5rem-1px)] bg-muted">
-                <ImageWithFallback
-                  fill
-                  priority={priority}
-                  src={podcast.imageUrl}
-                  alt={podcast.name}
-                  sizes={
-                    variant === 'rail'
-                      ? '(max-width: 768px) 38vw, 160px'
-                      : '(max-width: 768px) 50vw, 25vw'
-                  }
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  fallbackSize={80}
-                />
+                {showImage ? (
+                  <ImageWithFallback
+                    fill
+                    priority={priority}
+                    src={podcast.imageUrl}
+                    alt={podcast.name}
+                    sizes={
+                      variant === 'rail'
+                        ? '(max-width: 768px) 38vw, 160px'
+                        : '(max-width: 768px) 50vw, 25vw'
+                    }
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    fallbackSize={80}
+                  />
+                ) : null}
               </div>
               <div
                 className={cn(

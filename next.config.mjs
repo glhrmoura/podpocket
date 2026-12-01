@@ -26,6 +26,16 @@ const nextConfig = {
         hostname: 'www.omnycontent.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'megaphone-images.spotifycdn.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.hipsters.tech',
+        pathname: '/**',
+      },
     ],
   },
   async redirects() {
@@ -46,6 +56,19 @@ const pwa = withPWA({
   skipWaiting: true,
   fallbacks: {
     document: '/offline.html',
+  },
+  extendDefaultRuntimeCaching: true,
+  workboxOptions: {
+    runtimeCaching: [
+      {
+        urlPattern: () => false,
+        handler: 'NetworkOnly',
+        method: 'GET',
+        options: {
+          cacheName: 'cross-origin',
+        },
+      },
+    ],
   },
 });
 

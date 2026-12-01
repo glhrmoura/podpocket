@@ -55,7 +55,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
               className="flex w-full items-center justify-between gap-3 p-4 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <span className="min-w-0">
-                <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70">
+                <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   Desenvolvedor
                 </span>
                 <span className="mt-0.5 block text-sm font-semibold tracking-tight">
@@ -97,7 +97,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
               </div>
             </div>
           </div>
-          <p className="mt-3 px-1 text-[10px] tracking-wide text-muted-foreground/45">
+          <p className="mt-3 px-1 text-[10px] tracking-wide text-muted-foreground">
             v{packageJson.version}
           </p>
         </>

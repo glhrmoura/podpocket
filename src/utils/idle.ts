@@ -1,0 +1,36 @@
+let pageIdle: Promise<void> | null = null;
+let pageSettled: Promise<void> | null = null;
+
+function afterNextPaint(resolve: () => void) {
+  requestAnimationFrame(() => setTimeout(resolve));
+}
+
+function onIdle(resolve: () => void) {
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(() => resolve(), { timeout: 4000 });
+  } else {
+    setTimeout(resolve, 200);
+  }
+}
+
+export function whenPageIdle(): Promise<void> {
+  if (!pageIdle) {
+    pageIdle = new Promise((resolve) => {
+      const settle = () => afterNextPaint(() => onIdle(resolve));
+      if (document.readyState === 'complete') settle();
+      else window.addEventListener('load', settle, { once: true });
+    });
+  }
+
+  return pageIdle;
+}
+
+export function whenPageSettled(): Promise<void> {
+  if (!pageSettled) {
+    pageSettled = whenPageIdle().then(
+      () => new Promise((resolve) => setTimeout(() => onIdle(resolve), 1000))
+    );
+  }
+
+  return pageSettled;
+}

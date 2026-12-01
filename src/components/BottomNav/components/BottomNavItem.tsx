@@ -21,6 +21,7 @@ export function BottomNavItem({
   return (
     <Link
       href={href}
+      prefetch={false}
       aria-label={label}
       aria-current={active ? 'page' : undefined}
       className={cn(

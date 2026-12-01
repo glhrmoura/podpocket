@@ -4,9 +4,10 @@ import { Figtree } from 'next/font/google';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { Providers } from '@/providers';
 import { PageViewTracker } from '@/components/PageViewTracker';
+import { IdlePrefetch } from '@/components/IdlePrefetch';
 import { AppShell } from '@/components/AppShell';
 import { AppSplashDismiss } from '@/components/AppSplashDismiss';
-import { Player } from '@/components/Player';
+import { LazyPlayer } from '@/components/LazyPlayer';
 import { appleSplashImages } from '@/lib/apple-splash';
 import NextTopLoader from 'nextjs-toploader';
 
@@ -62,8 +63,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   themeColor: SPLASH_BG,
   viewportFit: 'cover',
 };
@@ -90,7 +89,7 @@ export default function RootLayout({
       <body className={figtree.className}>
         <div id="app-splash">
           <img
-            src="/logo.png"
+            src="/splash-logo.webp"
             alt=""
             width={192}
             height={192}
@@ -110,8 +109,9 @@ export default function RootLayout({
               />
               <AppShell>
                 <PageViewTracker />
+                <IdlePrefetch />
                 {children}
-                <Player />
+                <LazyPlayer />
               </AppShell>
             </Providers>
           </ThemeProvider>
