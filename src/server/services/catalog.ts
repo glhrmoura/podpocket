@@ -17,7 +17,7 @@ const PODCAST_META_BY_TITLE: Record<string, PodcastMetaOverride> = {
   NerdCast: {
     name: 'NerdCast',
     imageUrl:
-      'https://megaphone-images.spotifycdn.com/podcasts/4adb4810-6e35-11f0-aab6-435e1b2473fa/image/749d9ceec478a5d865f55bbfaa021532.jpg',
+      'https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/4c/7a/65/4c7a6515-85e9-cf2a-5342-5f11cfce9a0f/mza_17837230665868506995.jpg/1200x1200bb.jpg',
   },
   'RapaduraCast - Podcast de Cinema e Streaming': {
     name: 'RapaduraCast',
@@ -31,7 +31,7 @@ const PODCAST_META_BY_TITLE: Record<string, PodcastMetaOverride> = {
   },
   'Matando Robôs Gigantes': {
     imageUrl:
-      'https://megaphone-images.spotifycdn.com/podcasts/96efe9a4-848f-11ee-b328-c317b0f4e5dc/image/a0c783482d569e17b0f554a3e3dd911d.png',
+      'https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/80/76/d2/8076d2be-5aae-acad-d877-05220f19cf56/mza_5884006794877581480.jpg/1200x1200bb.jpg',
   },
   'Hipsters Ponto Tech': {
     imageUrl:

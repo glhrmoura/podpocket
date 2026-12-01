@@ -118,6 +118,9 @@ export function Header({
     <div className="relative w-full md:w-80">
       <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
+        type="search"
+        name="q"
+        aria-label={searchPlaceholder}
         placeholder={searchPlaceholder}
         className="h-9 rounded-2xl border-border bg-muted/60 pl-10 transition-colors focus-visible:bg-background focus-visible:ring-0 focus-visible:ring-offset-0"
         value={searchQuery}

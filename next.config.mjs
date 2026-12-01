@@ -33,6 +33,11 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: '*.mzstatic.com',
+        pathname: '/image/**',
+      },
+      {
+        protocol: 'https',
         hostname: 'www.hipsters.tech',
         pathname: '/**',
       },
