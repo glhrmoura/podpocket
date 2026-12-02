@@ -4,6 +4,7 @@ import { useState, memo } from 'react';
 import Image, { type ImageLoaderProps } from 'next/image';
 
 import { cn } from '@/lib/utils';
+import { isPodcastImagePath, podcastImageLoader } from '@/utils/podcastImage';
 
 interface ImageWithFallbackProps {
   src?: string | null;
@@ -82,10 +83,14 @@ export const ImageWithFallback = memo(function ImageWithFallback({
     );
   }
 
+  const selfHosted = isPodcastImagePath(src as string);
+
   if (fill) {
     return (
       <Image
-        loader={optimized ? undefined : imageLoader}
+        loader={
+          selfHosted ? podcastImageLoader : optimized ? undefined : imageLoader
+        }
         src={src as string}
         alt={alt}
         fill
@@ -93,7 +98,7 @@ export const ImageWithFallback = memo(function ImageWithFallback({
         quality={quality}
         priority={priority}
         loading={priority ? undefined : loading}
-        unoptimized={!optimized}
+        unoptimized={!optimized && !selfHosted}
         className={className}
         onError={() => setImageError(true)}
       />
@@ -102,7 +107,7 @@ export const ImageWithFallback = memo(function ImageWithFallback({
 
   return (
     <Image
-      loader={imageLoader}
+      loader={selfHosted ? podcastImageLoader : imageLoader}
       src={src as string}
       alt={alt}
       width={width || 100}
@@ -111,7 +116,7 @@ export const ImageWithFallback = memo(function ImageWithFallback({
       quality={quality}
       priority={priority}
       loading={priority ? undefined : loading}
-      unoptimized
+      unoptimized={!selfHosted}
       className={className}
       onError={() => setImageError(true)}
     />

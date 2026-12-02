@@ -85,6 +85,32 @@ function parseEpisodes(xml: string): Promise<Episode[]> {
   });
 }
 
+function parseChannelImage(xml: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    parseString(xml, (err: Error | null, result: XmlResult) => {
+      if (err) return reject(err);
+      resolve(getChannelImage(result?.rss?.channel?.[0]));
+    });
+  });
+}
+
+export async function getPodcastFeedImageUrl(feedId: string): Promise<string> {
+  const response = await fetch(getFeedUrlByPodcastId(feedId), {
+    next: { revalidate: 86400 },
+    headers: {
+      accept: 'application/rss+xml, application/xml, text/xml, */*',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch podcast feed: ${response.status} ${response.statusText}`
+    );
+  }
+
+  return parseChannelImage(await response.text());
+}
+
 export async function listEpisodesByPodcastId(
   feedId: string,
   options?: { fresh?: boolean }

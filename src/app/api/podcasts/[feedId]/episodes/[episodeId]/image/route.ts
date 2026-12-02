@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import sharp from 'sharp';
 
-import { getPodcastById } from '@/server/services/catalog';
+import {
+  getPodcastById,
+  getPodcastSourceImageUrl,
+} from '@/server/services/catalog';
+import { needsSelfHostedImage } from '@/utils/podcastImage';
 import { listEpisodesByPodcastId } from '@/server/services/episodes';
 import { EPISODE_IMAGE_WIDTHS } from '@/utils/episodeImage';
 
@@ -11,6 +15,14 @@ const CACHE_CONTROL =
   'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400';
 const FALLBACK_CACHE_CONTROL = 'public, max-age=86400, s-maxage=604800';
 const SOURCE_TIMEOUT_MS = 3000;
+
+function isImageType(type: string): boolean {
+  return (
+    !type ||
+    type.startsWith('image/') ||
+    type.startsWith('application/octet-stream')
+  );
+}
 
 interface RouteContext {
   params: { feedId: string; episodeId: string };
@@ -35,7 +47,10 @@ export async function GET(request: Request, { params }: RouteContext) {
   try {
     const episodes = await listEpisodesByPodcastId(params.feedId);
     const episode = episodes.find((item) => item.id === params.episodeId);
-    sourceUrl = episode?.imageUrl || podcast.imageUrl;
+    const podcastSource = getPodcastSourceImageUrl(params.feedId);
+    sourceUrl =
+      episode?.imageUrl ||
+      (needsSelfHostedImage(podcastSource) ? '' : podcastSource);
 
     if (!sourceUrl) {
       return new NextResponse(null, { status: 404 });
@@ -48,7 +63,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     });
     const type = source.headers.get('content-type') || '';
 
-    if (!source.ok || !type.startsWith('image/')) {
+    if (!source.ok || !isImageType(type)) {
       throw new Error(`Unusable image response: ${source.status} ${type}`);
     }
 

@@ -1,6 +1,7 @@
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { PodcastRssEntry } from '@/types/podcastRss';
 import { readPodcastsRss } from '@/server/db/podcasts-rss';
+import { publicPodcastImageUrl } from '@/utils/podcastImage';
 
 interface PodcastMetaOverride {
   name?: string;
@@ -41,7 +42,9 @@ const PODCAST_META_BY_TITLE: Record<string, PodcastMetaOverride> = {
 
 let cachedCatalog: PodcastCatalogRecord[] | null = null;
 
-function buildPodcastCatalog(entries: PodcastRssEntry[]): PodcastCatalogRecord[] {
+function buildPodcastCatalog(
+  entries: PodcastRssEntry[]
+): PodcastCatalogRecord[] {
   return entries
     .filter((entry) => Boolean(entry.rss))
     .map((entry) => {
@@ -52,7 +55,10 @@ function buildPodcastCatalog(entries: PodcastRssEntry[]): PodcastCatalogRecord[]
         name: meta.name || entry.title,
         author: meta.author || entry.author || '',
         description: meta.description || entry.description || '',
-        imageUrl: meta.imageUrl || entry.imageUrl || '',
+        imageUrl: publicPodcastImageUrl(
+          entry.id,
+          meta.imageUrl || entry.imageUrl
+        ),
         category: entry.category || '',
         rssTitle: entry.title,
       };
@@ -85,6 +91,13 @@ export function listPodcasts(): PodcastCatalogItem[] {
 export function getPodcastById(id: string): PodcastCatalogItem | undefined {
   const record = getCatalogRecords().find((podcast) => podcast.id === id);
   return record ? toPublicItem(record) : undefined;
+}
+
+export function getPodcastSourceImageUrl(id: string): string {
+  const entry = readPodcastsRss().find((item) => item.id === id);
+  if (!entry) return '';
+
+  return PODCAST_META_BY_TITLE[entry.title]?.imageUrl || entry.imageUrl || '';
 }
 
 export function getFeedUrlByPodcastId(feedId: string): string {

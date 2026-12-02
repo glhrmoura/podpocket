@@ -1,5 +1,6 @@
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { PodcastLibraryEntry } from '@/types/podcastLibrary';
+import { publicPodcastImageUrl } from '@/utils/podcastImage';
 
 const STORAGE_KEY = 'podcastLibrary';
 const LEGACY_STORAGE_KEY = 'podcastFavorites';
@@ -9,13 +10,17 @@ function emitUpdate() {
   window.dispatchEvent(new Event(UPDATE_EVENT));
 }
 
-function normalizeEntry(entry: PodcastLibraryEntry & { favoritedAt?: string }): PodcastLibraryEntry {
+function normalizeEntry(
+  entry: PodcastLibraryEntry & { favoritedAt?: string }
+): PodcastLibraryEntry {
   return {
     id: entry.id,
     name: entry.name,
     author: entry.author,
     description: entry.description,
-    imageUrl: entry.imageUrl,
+    imageUrl: entry.imageUrl.startsWith('/')
+      ? entry.imageUrl
+      : publicPodcastImageUrl(entry.id, entry.imageUrl),
     category: entry.category,
     savedAt: entry.savedAt || entry.favoritedAt || new Date().toISOString(),
   };
@@ -24,14 +29,18 @@ function normalizeEntry(entry: PodcastLibraryEntry & { favoritedAt?: string }): 
 function readStoredEntries(): PodcastLibraryEntry[] {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) {
-    const parsed = JSON.parse(stored) as Array<PodcastLibraryEntry & { favoritedAt?: string }>;
+    const parsed = JSON.parse(stored) as Array<
+      PodcastLibraryEntry & { favoritedAt?: string }
+    >;
     return parsed.map(normalizeEntry);
   }
 
   const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
   if (!legacy) return [];
 
-  const parsed = JSON.parse(legacy) as Array<PodcastLibraryEntry & { favoritedAt?: string }>;
+  const parsed = JSON.parse(legacy) as Array<
+    PodcastLibraryEntry & { favoritedAt?: string }
+  >;
   const migrated = parsed.map(normalizeEntry);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
   localStorage.removeItem(LEGACY_STORAGE_KEY);
