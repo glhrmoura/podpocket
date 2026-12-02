@@ -1,6 +1,6 @@
 import { generateId } from '@/utils/id';
 
-export const PODCAST_IMAGE_WIDTHS = [128, 192, 256, 384, 512] as const;
+export const PODCAST_IMAGE_WIDTHS = [128, 192, 256, 320, 384, 512] as const;
 
 const PODCAST_IMAGE_PATH = /^\/api\/podcasts\/[^/]+\/image(\?|$)/;
 

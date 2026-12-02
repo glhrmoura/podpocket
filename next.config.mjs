@@ -5,6 +5,7 @@ const nextConfig = {
   reactStrictMode: true,
   cacheHandler: import.meta.resolve('./cache-handler.js').replace('file://', ''),
   images: {
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 320, 384],
     remotePatterns: [
       {
         protocol: 'https',
@@ -78,4 +79,4 @@ const pwa = withPWA({
   },
 });
 
-export default pwa(nextConfig); 
+export default pwa(nextConfig);
