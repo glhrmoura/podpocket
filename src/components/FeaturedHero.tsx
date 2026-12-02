@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
 import { cn } from '@/lib/utils';
+import { whenPageIdle } from '@/utils/idle';
 
 import { ImageWithFallback } from '@/components/ui/image';
 
@@ -127,6 +128,17 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
 
   const [index, setIndex] = useState(canLoop ? count : 0);
   const [animate, setAnimate] = useState(true);
+  const [showAllImages, setShowAllImages] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void whenPageIdle().then(() => {
+      if (!cancelled) setShowAllImages(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const logicalIndex = canLoop ? ((index % count) + count) % count : 0;
 
@@ -290,16 +302,18 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
                 }}
               >
                 <div className="featured-hero-media">
-                  <ImageWithFallback
-                    fill
-                    priority={slideIndex === (canLoop ? count : 0)}
-                    src={podcast.imageUrl}
-                    alt={podcast.name}
-                    sizes="(max-width: 768px) 88vw, 672px"
-                    optimized
-                    className="object-cover"
-                    fallbackSize={96}
-                  />
+                  {isActive || showAllImages ? (
+                    <ImageWithFallback
+                      fill
+                      priority={slideIndex === (canLoop ? count : 0)}
+                      src={podcast.imageUrl}
+                      alt={podcast.name}
+                      sizes="(max-width: 768px) 88vw, 672px"
+                      optimized
+                      className="object-cover"
+                      fallbackSize={96}
+                    />
+                  ) : null}
                   <div className="featured-hero-overlay" />
                 </div>
                 {canLoop ? (

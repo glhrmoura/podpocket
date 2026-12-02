@@ -59,6 +59,7 @@ const pwa = withPWA({
   disable: process.env.NODE_ENV === 'development',
   register: true,
   skipWaiting: true,
+  dynamicStartUrl: false,
   fallbacks: {
     document: '/offline.html',
   },

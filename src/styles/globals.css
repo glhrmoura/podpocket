@@ -271,6 +271,11 @@
     @apply mb-10;
   }
 
+  .home-section ~ .home-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 290px;
+  }
+
   .home-section-title {
     @apply text-xl font-semibold tracking-tight md:text-2xl;
   }
