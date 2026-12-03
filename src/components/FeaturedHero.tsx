@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
 import { cn } from '@/lib/utils';
-import { whenPageIdle } from '@/utils/idle';
+import { whenPageIdle, whenPageSettled } from '@/utils/idle';
 
 import { ImageWithFallback } from '@/components/ui/image';
 
@@ -129,6 +129,17 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
   const [index, setIndex] = useState(canLoop ? count : 0);
   const [animate, setAnimate] = useState(true);
   const [showAllImages, setShowAllImages] = useState(false);
+  const [autoplayReady, setAutoplayReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void whenPageSettled().then(() => {
+      if (!cancelled) setAutoplayReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -318,7 +329,7 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
                 </div>
                 {canLoop ? (
                   <FeaturedCountdown
-                    active={isActive}
+                    active={isActive && autoplayReady}
                     onComplete={() => stepRef.current(1)}
                   />
                 ) : null}
