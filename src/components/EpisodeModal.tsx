@@ -8,6 +8,7 @@ import { Episode } from '@/types/episode';
 import { formatDuration, formatPubDate } from '@/utils/format';
 import { formatEpisodeDescription } from '@/utils/text';
 import { Button } from '@/components/ui/button';
+import { resizedEpisodeImage } from '@/utils/episodeImage';
 import { ImageWithFallback } from '@/components/ui/image';
 import { WatchLaterButton } from '@/components/WatchLaterButton';
 import { cn } from '@/lib/utils';
@@ -144,7 +145,13 @@ export function EpisodeModal({ episode, isOpen, onClose }: EpisodeModalProps) {
                 <div className="relative aspect-square overflow-hidden rounded-2xl bg-muted ring-1 ring-border">
                   <ImageWithFallback
                     fill
-                    src={episode.imageUrl}
+                    src={resizedEpisodeImage({
+                      podcastId: episode.podcastId,
+                      episodeId: episode.id,
+                      imageUrl: episode.imageUrl,
+                    })}
+                    fallbackSrc={episode.imageUrl}
+                    sizes="224px"
                     alt={episode.title}
                     className="object-cover"
                     fallbackSize={64}

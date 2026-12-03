@@ -21,6 +21,7 @@ import { formatDuration, formatPubDate, formatTime } from '@/utils/format';
 
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
+import { resizedEpisodeImage } from '@/utils/episodeImage';
 import { ImageWithFallback } from '@/components/ui/image';
 import {
   DropdownMenu,
@@ -159,7 +160,13 @@ export function PlayerMaximized({
         <div className="flex min-h-0 flex-1 items-center justify-center py-2">
           <div className="relative aspect-square h-full max-h-full w-auto max-w-full">
             <ImageWithFallback
-              src={currentEpisode.imageUrl}
+              src={resizedEpisodeImage({
+                podcastId: currentEpisode.podcastId,
+                episodeId: currentEpisode.id,
+                imageUrl: currentEpisode.imageUrl,
+              })}
+              fallbackSrc={currentEpisode.imageUrl}
+              sizes="(max-width: 768px) 90vw, 512px"
               alt={currentEpisode.title}
               fill
               className="rounded-3xl object-cover"

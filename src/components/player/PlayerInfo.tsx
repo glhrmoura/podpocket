@@ -1,6 +1,7 @@
 'use client';
 
 import { Episode } from '@/types/episode';
+import { resizedEpisodeImage } from '@/utils/episodeImage';
 import { ImageWithFallback } from '@/components/ui/image';
 
 interface PlayerInfoProps {
@@ -19,7 +20,13 @@ export function PlayerInfo({ episode, onClick }: PlayerInfoProps) {
       <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl">
         <ImageWithFallback
           fill
-          src={episode.imageUrl}
+          src={resizedEpisodeImage({
+            podcastId: episode.podcastId,
+            episodeId: episode.id,
+            imageUrl: episode.imageUrl,
+          })}
+          fallbackSrc={episode.imageUrl}
+          sizes="48px"
           alt={episode.title}
           className="rounded-xl object-cover"
           fallbackSize={24}

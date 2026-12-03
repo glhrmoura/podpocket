@@ -10,6 +10,7 @@ import { removePlaybackEntry } from '@/utils/playbackHistory';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { resizedEpisodeImage } from '@/utils/episodeImage';
 import { ImageWithFallback } from '@/components/ui/image';
 
 interface PlayedEpisodeItemProps {
@@ -93,7 +94,13 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
           >
             <ImageWithFallback
               fill
-              src={entry.imageUrl}
+              src={resizedEpisodeImage({
+                podcastId: entry.podcastId,
+                episodeId: entry.episodeId,
+                imageUrl: entry.imageUrl,
+              })}
+              fallbackSrc={entry.imageUrl}
+              sizes="72px"
               alt={entry.title}
               className="object-cover"
               fallbackSize={40}
@@ -163,7 +170,13 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
           <div className="relative aspect-square overflow-hidden bg-muted">
             <ImageWithFallback
               fill
-              src={entry.imageUrl}
+              src={resizedEpisodeImage({
+                podcastId: entry.podcastId,
+                episodeId: entry.episodeId,
+                imageUrl: entry.imageUrl,
+              })}
+              fallbackSrc={entry.imageUrl}
+              sizes="(max-width: 1279px) 33vw, 25vw"
               alt={entry.title}
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               fallbackSize={80}
