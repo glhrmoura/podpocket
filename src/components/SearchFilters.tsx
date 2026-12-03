@@ -90,7 +90,7 @@ function FilterSelect({
           <Button
             type="button"
             variant="ghost"
-            aria-label={label}
+            aria-label={`${label}: ${valueLabel}`}
             className={cn(
               'h-10 w-full justify-between rounded-xl border border-border bg-muted/60 px-4 font-normal text-muted-foreground hover:bg-muted hover:text-foreground'
             )}

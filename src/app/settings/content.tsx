@@ -55,7 +55,7 @@ export function SettingsContent() {
                 <Button
                   type="button"
                   variant="ghost"
-                  aria-label="Segundos ao pular"
+                  aria-label={`${skipSeconds} segundos ao pular`}
                   className="h-12 w-full justify-between rounded-full border border-border bg-background px-5 font-normal text-foreground hover:bg-muted hover:text-foreground"
                 >
                   <span className="truncate">{skipSeconds} segundos</span>
