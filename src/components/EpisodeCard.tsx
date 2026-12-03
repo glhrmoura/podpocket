@@ -1,6 +1,6 @@
 'use client';
 
-import { memo } from 'react';
+import { memo, useState } from 'react';
 
 import { Episode } from '@/types/episode';
 
@@ -16,7 +16,6 @@ interface EpisodeCardProps {
   onClick: (episode: Episode) => void;
   eager?: boolean;
   priority?: boolean;
-  firstScreen?: boolean;
 }
 
 export const EpisodeCard = memo(function EpisodeCard({
@@ -24,13 +23,10 @@ export const EpisodeCard = memo(function EpisodeCard({
   onClick,
   eager = false,
   priority = false,
-  firstScreen = false,
 }: EpisodeCardProps) {
+  const [resizeFailed, setResizeFailed] = useState(false);
   const resized =
-    (firstScreen || eager || priority) &&
-    episode.podcastId &&
-    episode.id &&
-    episode.imageUrl;
+    !resizeFailed && episode.podcastId && episode.id && episode.imageUrl;
   const pageIdle = usePageIdle();
   const showImage = Boolean(episode.imageUrl) && (resized || pageIdle);
 
@@ -76,6 +72,7 @@ export const EpisodeCard = memo(function EpisodeCard({
                   fetchPriority={priority ? 'high' : undefined}
                   decoding="async"
                   draggable={false}
+                  onError={resized ? () => setResizeFailed(true) : undefined}
                   className="h-full w-full object-cover"
                 />
               ) : (

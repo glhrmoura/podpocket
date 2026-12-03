@@ -41,7 +41,6 @@ function EpisodeGridRows({
           episode={episode}
           onClick={onSelect}
           eager={index < DESKTOP_EAGER_EPISODES}
-          firstScreen={index < FIRST_PAINT_EPISODES}
           priority={index === 0}
         />
       ))}
@@ -103,7 +102,6 @@ function MobileVirtualEpisodeGrid({
                     episode={episode}
                     onClick={onSelect}
                     eager={index < MOBILE_EAGER_EPISODES}
-                    firstScreen={index < FIRST_PAINT_EPISODES}
                     priority={index === 0}
                   />
                 );
