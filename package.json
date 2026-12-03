@@ -14,6 +14,7 @@
     "start": "next start",
     "lint": "next lint",
     "deploy": "node scripts/deploy.js",
+    "sync:feed-images": "node scripts/sync-feed-images.js",
     "prepare": "husky"
   },
   "dependencies": {
