@@ -19,7 +19,8 @@ interface VirtualEpisodeGridProps {
 const ROW_GAP = 16;
 const FIRST_PAINT_EPISODES = 12;
 const DESKTOP_PAGE_SIZE = 24;
-const EAGER_EPISODES = 2;
+const MOBILE_EAGER_EPISODES = 2;
+const DESKTOP_EAGER_EPISODES = 4;
 const FIRST_PAINT_RECT = { width: 390, height: 844 };
 
 function contentHeightForColumns(columns: number) {
@@ -39,7 +40,7 @@ function EpisodeGridRows({
           key={episode.id || `${episode.audioUrl}-${index}`}
           episode={episode}
           onClick={onSelect}
-          eager={index < EAGER_EPISODES}
+          eager={index < DESKTOP_EAGER_EPISODES}
           priority={index === 0}
         />
       ))}
@@ -100,7 +101,7 @@ function MobileVirtualEpisodeGrid({
                     key={episode.id || `${episode.audioUrl}-${index}`}
                     episode={episode}
                     onClick={onSelect}
-                    eager={index < EAGER_EPISODES}
+                    eager={index < MOBILE_EAGER_EPISODES}
                     priority={index === 0}
                   />
                 );
