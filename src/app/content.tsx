@@ -6,10 +6,13 @@ import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { useMeta } from '@/contexts/PageMetaContext';
 import type { CategorySection } from '@/utils/home';
 import { whenPageIdle } from '@/utils/idle';
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
 import { Header } from '@/components/Header';
 import { FeaturedHero } from '@/components/FeaturedHero';
 import { PodcastCarousel } from '@/components/PodcastCarousel';
+
+const SECTIONS_PER_PAGE = 3;
 
 let cachedSections: CategorySection[] | null = null;
 
@@ -47,7 +50,15 @@ export function Content({
     };
   }, [allSections, hasMoreSections]);
 
-  const visibleSections = allSections ?? initialSections;
+  const [sectionCount, setSectionCount] = useState(initialSections.length);
+  const sections = allSections ?? initialSections;
+  const visibleSections = sections.slice(0, sectionCount);
+  const loadMoreRef = useInfiniteScroll({
+    enabled: sectionCount < sections.length,
+    onLoadMore: () =>
+      setSectionCount((current) => current + SECTIONS_PER_PAGE),
+    rootMargin: '400px 0px',
+  });
 
   useLayoutEffect(() => {
     setMeta({
@@ -78,6 +89,9 @@ export function Content({
             podcasts={section.podcasts}
           />
         ))}
+        {sectionCount < sections.length ? (
+          <div ref={loadMoreRef} className="h-1 w-full" aria-hidden />
+        ) : null}
       </main>
     </div>
   );
