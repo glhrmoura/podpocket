@@ -16,6 +16,7 @@ interface EpisodeCardProps {
   onClick: (episode: Episode) => void;
   eager?: boolean;
   priority?: boolean;
+  firstScreen?: boolean;
 }
 
 export const EpisodeCard = memo(function EpisodeCard({
@@ -23,9 +24,13 @@ export const EpisodeCard = memo(function EpisodeCard({
   onClick,
   eager = false,
   priority = false,
+  firstScreen = false,
 }: EpisodeCardProps) {
   const resized =
-    (eager || priority) && episode.podcastId && episode.id && episode.imageUrl;
+    (firstScreen || eager || priority) &&
+    episode.podcastId &&
+    episode.id &&
+    episode.imageUrl;
   const pageIdle = usePageIdle();
   const showImage = Boolean(episode.imageUrl) && (resized || pageIdle);
 
