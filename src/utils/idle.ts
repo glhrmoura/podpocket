@@ -43,3 +43,35 @@ export function whenPageSettled(): Promise<void> {
 
   return pageSettled;
 }
+
+const ENGAGEMENT_FALLBACK_MS = 15000;
+const INTERACTION_EVENTS = [
+  'pointerdown',
+  'keydown',
+  'scroll',
+  'touchstart',
+] as const;
+let userEngaged: Promise<void> | null = null;
+
+export function whenUserEngaged(): Promise<void> {
+  if (!userEngaged) {
+    userEngaged = new Promise((resolve) => {
+      const finish = () => {
+        window.clearTimeout(timer);
+        for (const event of INTERACTION_EVENTS) {
+          window.removeEventListener(event, finish, true);
+        }
+        resolve();
+      };
+      const timer = window.setTimeout(finish, ENGAGEMENT_FALLBACK_MS);
+      for (const event of INTERACTION_EVENTS) {
+        window.addEventListener(event, finish, {
+          capture: true,
+          passive: true,
+        });
+      }
+    });
+  }
+
+  return userEngaged;
+}

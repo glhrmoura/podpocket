@@ -1,6 +1,6 @@
 'use client';
 
-import { whenPageSettled } from '@/utils/idle';
+import { whenPageSettled, whenUserEngaged } from '@/utils/idle';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -13,28 +13,6 @@ const firebaseConfig = {
 };
 
 type Analytics = import('firebase/analytics').Analytics;
-
-const ANALYTICS_FALLBACK_MS = 15000;
-const INTERACTION_EVENTS = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
-
-function whenUserEngaged(): Promise<void> {
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      window.clearTimeout(timer);
-      for (const event of INTERACTION_EVENTS) {
-        window.removeEventListener(event, finish, true);
-      }
-      resolve();
-    };
-    const timer = window.setTimeout(finish, ANALYTICS_FALLBACK_MS);
-    for (const event of INTERACTION_EVENTS) {
-      window.addEventListener(event, finish, { capture: true, passive: true });
-    }
-  });
-}
 
 let analytics: Analytics | undefined;
 let analyticsPromise: Promise<Analytics | undefined> | null = null;

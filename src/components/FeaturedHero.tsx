@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
 import { cn } from '@/lib/utils';
-import { whenPageSettled } from '@/utils/idle';
+import { whenPageSettled, whenUserEngaged } from '@/utils/idle';
 import { usePageIdle } from '@/hooks/use-page-idle';
 
 import { ImageWithFallback } from '@/components/ui/image';
@@ -133,9 +133,11 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
 
   useEffect(() => {
     let cancelled = false;
-    void whenPageSettled().then(() => {
-      if (!cancelled) setAutoplayReady(true);
-    });
+    void whenPageSettled()
+      .then(whenUserEngaged)
+      .then(() => {
+        if (!cancelled) setAutoplayReady(true);
+      });
     return () => {
       cancelled = true;
     };
