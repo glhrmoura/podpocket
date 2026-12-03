@@ -11,7 +11,7 @@ export const FEATURED_PODCAST_NAMES = [
 
 export const CATEGORY_SECTION_LIMIT = 10;
 
-export const INITIAL_SECTION_COUNT = 3;
+export const INITIAL_SECTION_COUNT = 2;
 
 export interface CategorySection {
   category: string;

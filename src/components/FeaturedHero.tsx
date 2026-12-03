@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
 import { cn } from '@/lib/utils';
-import { whenPageIdle, whenPageSettled } from '@/utils/idle';
+import { whenPageSettled } from '@/utils/idle';
+import { usePageIdle } from '@/hooks/use-page-idle';
 
 import { ImageWithFallback } from '@/components/ui/image';
 
@@ -128,7 +129,6 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
 
   const [index, setIndex] = useState(canLoop ? count : 0);
   const [animate, setAnimate] = useState(true);
-  const [showAllImages, setShowAllImages] = useState(false);
   const [autoplayReady, setAutoplayReady] = useState(false);
 
   useEffect(() => {
@@ -141,15 +141,7 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    void whenPageIdle().then(() => {
-      if (!cancelled) setShowAllImages(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const pageIdle = usePageIdle();
 
   const logicalIndex = canLoop ? ((index % count) + count) % count : 0;
 
@@ -293,6 +285,8 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
             const offset = slideIndex - index;
             const isActive = offset === 0;
 
+            if (!pageIdle && Math.abs(offset) > 1) return null;
+
             return (
               <Link
                 key={`${podcast.id}-${slideIndex}`}
@@ -313,7 +307,7 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
                 }}
               >
                 <div className="featured-hero-media">
-                  {isActive || showAllImages ? (
+                  {isActive || pageIdle ? (
                     <ImageWithFallback
                       fill
                       priority={slideIndex === (canLoop ? count : 0)}
