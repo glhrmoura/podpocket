@@ -6,6 +6,7 @@ import {
   getPodcastSourceImageUrl,
 } from '@/server/services/catalog';
 import { getPodcastFeedImageUrl } from '@/server/services/episodes';
+import { readFeedImages } from '@/server/db/podcasts-rss';
 import {
   needsSelfHostedImage,
   PODCAST_IMAGE_WIDTHS,
@@ -42,6 +43,9 @@ function pickWidth(value: string | null): number {
 async function resolveSourceUrl(feedId: string): Promise<string> {
   const catalogSource = getPodcastSourceImageUrl(feedId);
   if (!needsSelfHostedImage(catalogSource)) return catalogSource;
+
+  const knownFeedImage = readFeedImages()[feedId];
+  if (knownFeedImage) return knownFeedImage;
 
   const feedImage = await getPodcastFeedImageUrl(feedId);
   return needsSelfHostedImage(feedImage) ? '' : feedImage;
