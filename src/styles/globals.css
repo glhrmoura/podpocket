@@ -486,3 +486,7 @@
     height: 0;
   }
 }
+
+html[data-search-pending] .search-main {
+  visibility: hidden;
+}

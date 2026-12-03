@@ -17,6 +17,7 @@ interface PodcastCardProps {
   priority?: boolean;
   variant?: PodcastCardVariant;
   showImage?: boolean;
+  headingLevel?: 'h2' | 'h3';
 }
 
 export function PodcastCard({
@@ -24,14 +25,20 @@ export function PodcastCard({
   priority = false,
   variant = 'grid',
   showImage = true,
+  headingLevel = 'h3',
 }: PodcastCardProps) {
+  const Heading = headingLevel;
   const isCompact = variant === 'rail';
   const metaLabel =
     podcast.author || getCategoryLabel(podcast.category) || podcast.category;
 
   return (
     <div className="group relative h-full w-full">
-      <Link href={`/podcast/${podcast.id}`} className="block h-full w-full">
+      <Link
+        href={`/podcast/${podcast.id}`}
+        prefetch={false}
+        className="block h-full w-full"
+      >
         <Card
           className={cn(
             'isolate h-full cursor-pointer overflow-hidden rounded-3xl border border-border bg-card transition-colors group-hover:border-primary group-hover:bg-card'
@@ -75,7 +82,7 @@ export function PodcastCard({
                 >
                   {metaLabel || '\u00a0'}
                 </p>
-                <h3
+                <Heading
                   className={cn(
                     'font-semibold tracking-tight leading-snug line-clamp-2 group-hover:text-primary transition-colors',
                     isCompact
@@ -84,7 +91,7 @@ export function PodcastCard({
                   )}
                 >
                   {podcast.name}
-                </h3>
+                </Heading>
                 {variant === 'grid' && podcast.description ? (
                   <p className="mt-0 hidden min-h-[2.5rem] text-sm text-muted-foreground leading-relaxed sm:line-clamp-2">
                     {podcast.description}

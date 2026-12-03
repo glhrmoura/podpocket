@@ -1,13 +1,22 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'nextjs-toploader/app';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
+import { whenPageIdle } from '@/utils/idle';
 import {
   buildSearchHref,
+  DEFAULT_SEARCH_SORT,
   parseSearchSort,
   sortPodcasts,
   type SearchSort,
@@ -24,25 +33,125 @@ import { PodcastCard } from '@/components/PodcastCard';
 
 const ITEMS_PER_PAGE = 24;
 const SEARCH_DEBOUNCE_MS = 300;
+const PENDING_ATTRIBUTE = 'data-search-pending';
+const PENDING_SCRIPT = `if(/[?&](q|category|sort)=/.test(location.search))document.documentElement.setAttribute('${PENDING_ATTRIBUTE}','')`;
 
-interface SearchContentProps {
-  podcasts: PodcastCatalogItem[];
+interface SearchState {
+  query: string;
+  category: string;
+  sort: SearchSort;
 }
 
-export function SearchContent({ podcasts }: SearchContentProps) {
-  const router = useRouter();
+const DEFAULT_SEARCH_STATE: SearchState = {
+  query: '',
+  category: '',
+  sort: DEFAULT_SEARCH_SORT,
+};
+
+let cachedCatalog: PodcastCatalogItem[] | null = null;
+let catalogRequest: Promise<PodcastCatalogItem[] | null> | null = null;
+
+function loadCatalog(): Promise<PodcastCatalogItem[] | null> {
+  if (cachedCatalog) return Promise.resolve(cachedCatalog);
+
+  if (!catalogRequest) {
+    catalogRequest = fetch('/api/podcasts')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((podcasts: PodcastCatalogItem[] | null) => {
+        if (Array.isArray(podcasts)) cachedCatalog = podcasts;
+        else catalogRequest = null;
+        return cachedCatalog;
+      })
+      .catch(() => {
+        catalogRequest = null;
+        return null;
+      });
+  }
+
+  return catalogRequest;
+}
+
+function isDefaultSearch(state: SearchState) {
+  return !state.query && !state.category && state.sort === DEFAULT_SEARCH_SORT;
+}
+
+function filterPodcasts(
+  podcasts: PodcastCatalogItem[],
+  { query, category, sort }: SearchState
+) {
+  const normalizedQuery = normalizeText(query);
+
+  const matched = podcasts.filter((podcast) => {
+    if (category && podcast.category !== category) return false;
+    if (!normalizedQuery) return true;
+
+    return [
+      podcast.name,
+      podcast.author,
+      podcast.description,
+      getCategoryLabel(podcast.category) || podcast.category,
+    ].some((value) => normalizeText(value).includes(normalizedQuery));
+  });
+
+  return sortPodcasts(matched, sort);
+}
+
+function SearchParamsSync({
+  onChange,
+}: {
+  onChange: (state: SearchState) => void;
+}) {
   const searchParams = useSearchParams();
-  const { setMeta } = useMeta();
-  const initialQuery = searchParams.get('q') || '';
+  const query = searchParams.get('q') || '';
   const category = searchParams.get('category') || '';
   const sort = parseSearchSort(searchParams.get('sort'));
-  const categoryLabel = getCategoryLabel(category) || category;
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
+
+  useLayoutEffect(() => {
+    onChange({ query, category, sort });
+  }, [query, category, sort, onChange]);
+
+  return null;
+}
+
+interface SearchContentProps {
+  initialPodcasts: PodcastCatalogItem[];
+  totalCount: number;
+}
+
+export function SearchContent({
+  initialPodcasts,
+  totalCount,
+}: SearchContentProps) {
+  const router = useRouter();
+  const { setMeta } = useMeta();
+  const [urlState, setUrlState] = useState<SearchState | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebouncedValue(
     searchQuery,
     SEARCH_DEBOUNCE_MS
   );
+  const [catalog, setCatalog] = useState(cachedCatalog);
   const [page, setPage] = useState(1);
+
+  const params = urlState ?? DEFAULT_SEARCH_STATE;
+  const { category, sort } = params;
+  const categoryLabel = getCategoryLabel(category) || category;
+  const activeSearch = useMemo(
+    () => ({ query: debouncedSearchQuery.trim(), category, sort }),
+    [debouncedSearchQuery, category, sort]
+  );
+  const needsCatalog = !isDefaultSearch(activeSearch) || page > 1;
+
+  const handleUrlState = useCallback((next: SearchState) => {
+    setUrlState((current) =>
+      current &&
+      current.query === next.query &&
+      current.category === next.category &&
+      current.sort === next.sort
+        ? current
+        : next
+    );
+  }, []);
 
   useLayoutEffect(() => {
     setMeta({
@@ -53,23 +162,34 @@ export function SearchContent({ podcasts }: SearchContentProps) {
   }, [setMeta]);
 
   useEffect(() => {
-    setSearchQuery(initialQuery);
-  }, [initialQuery]);
+    if (urlState) setSearchQuery(urlState.query);
+  }, [urlState]);
 
   useEffect(() => {
+    if (catalog) return;
+
+    let cancelled = false;
+    const ready = needsCatalog ? Promise.resolve() : whenPageIdle();
+
+    void ready
+      .then(loadCatalog)
+      .then((podcasts) => {
+        if (!cancelled && podcasts) setCatalog(podcasts);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [catalog, needsCatalog]);
+
+  useEffect(() => {
+    if (!urlState) return;
+
     const trimmed = debouncedSearchQuery.trim();
-    const current = searchParams.get('q') || '';
+    if (trimmed === urlState.query) return;
 
-    if (trimmed === current) return;
-
-    router.replace(
-      buildSearchHref({
-        query: trimmed,
-        category,
-        sort,
-      })
-    );
-  }, [debouncedSearchQuery, searchParams, router, category, sort]);
+    router.replace(buildSearchHref({ query: trimmed, category, sort }));
+  }, [debouncedSearchQuery, urlState, router, category, sort]);
 
   const updateFilters = (next: {
     category?: string;
@@ -85,40 +205,27 @@ export function SearchContent({ podcasts }: SearchContentProps) {
   };
 
   const filteredPodcasts = useMemo(() => {
-    const normalizedQuery = normalizeText(debouncedSearchQuery);
-    const hasQuery = Boolean(normalizedQuery);
-    const hasCategory = Boolean(category);
+    if (catalog) return filterPodcasts(catalog, activeSearch);
+    if (isDefaultSearch(activeSearch)) return initialPodcasts;
+    return null;
+  }, [catalog, activeSearch, initialPodcasts]);
 
-    const matched = podcasts.filter((podcast) => {
-      if (hasCategory && podcast.category !== category) {
-        return false;
-      }
+  const resultCount = catalog
+    ? filteredPodcasts?.length ?? 0
+    : isDefaultSearch(activeSearch)
+      ? totalCount
+      : null;
 
-      if (!hasQuery) return true;
+  const visiblePodcasts = useMemo(
+    () => filteredPodcasts?.slice(0, page * ITEMS_PER_PAGE) ?? [],
+    [filteredPodcasts, page]
+  );
 
-      const normalizedName = normalizeText(podcast.name);
-      const normalizedAuthor = normalizeText(podcast.author);
-      const normalizedDescription = normalizeText(podcast.description);
-      const normalizedCategory = normalizeText(
-        getCategoryLabel(podcast.category) || podcast.category
-      );
-
-      return (
-        normalizedName.includes(normalizedQuery) ||
-        normalizedAuthor.includes(normalizedQuery) ||
-        normalizedDescription.includes(normalizedQuery) ||
-        normalizedCategory.includes(normalizedQuery)
-      );
-    });
-
-    return sortPodcasts(matched, sort);
-  }, [podcasts, debouncedSearchQuery, category, sort]);
-
-  const visiblePodcasts = useMemo(() => {
-    return filteredPodcasts.slice(0, page * ITEMS_PER_PAGE);
-  }, [filteredPodcasts, page]);
-
-  const hasMore = visiblePodcasts.length < filteredPodcasts.length;
+  const hasMore =
+    filteredPodcasts !== null &&
+    (catalog
+      ? visiblePodcasts.length < filteredPodcasts.length
+      : totalCount > visiblePodcasts.length);
 
   const loadMoreRef = useInfiniteScroll({
     enabled: hasMore,
@@ -129,15 +236,27 @@ export function SearchContent({ podcasts }: SearchContentProps) {
     setPage(1);
   }, [debouncedSearchQuery, category, sort]);
 
+  const pending = filteredPodcasts === null;
+
+  useEffect(() => {
+    if (urlState && !pending) {
+      document.documentElement.removeAttribute(PENDING_ATTRIBUTE);
+    }
+  }, [urlState, pending]);
+
   return (
     <div className="page-shell">
+      <script dangerouslySetInnerHTML={{ __html: PENDING_SCRIPT }} />
+      <Suspense fallback={null}>
+        <SearchParamsSync onChange={handleUrlState} />
+      </Suspense>
       <Header
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         searchPlaceholder="Buscar podcasts..."
         searchAutoFocus={!category}
       />
-      <main className="page-main-sub">
+      <main className="page-main-sub search-main">
         <div className="mb-6 flex flex-col gap-8 lg:mb-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
           <PageHeading
             className="mb-0"
@@ -150,8 +269,10 @@ export function SearchContent({ podcasts }: SearchContentProps) {
           />
 
           <div className="flex w-full flex-col gap-3 sm:items-end lg:w-auto">
-            <p className="text-sm font-medium text-primary">
-              {`${filteredPodcasts.length} resultado${filteredPodcasts.length === 1 ? '' : 's'}`}
+            <p className="h-5 text-sm font-medium leading-5 text-primary">
+              {resultCount === null
+                ? ' '
+                : `${resultCount} resultado${resultCount === 1 ? '' : 's'}`}
             </p>
             <SearchFilters
               category={category}
@@ -164,7 +285,9 @@ export function SearchContent({ podcasts }: SearchContentProps) {
           </div>
         </div>
 
-        {filteredPodcasts.length === 0 ? (
+        {pending ? (
+          <div className="min-h-[50vh]" aria-busy="true" />
+        ) : visiblePodcasts.length === 0 ? (
           <div className="page-empty">
             <h2 className="page-empty-title">Nenhum podcast encontrado</h2>
             <p className="page-empty-description">
@@ -179,6 +302,7 @@ export function SearchContent({ podcasts }: SearchContentProps) {
                   key={podcast.id}
                   podcast={podcast}
                   priority={index < 2}
+                  headingLevel="h2"
                 />
               ))}
             </div>
