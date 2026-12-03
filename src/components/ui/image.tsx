@@ -5,9 +5,11 @@ import Image, { type ImageLoaderProps } from 'next/image';
 
 import { cn } from '@/lib/utils';
 import { isPodcastImagePath, podcastImageLoader } from '@/utils/podcastImage';
+import { episodeImageLoader, isEpisodeImagePath } from '@/utils/episodeImage';
 
 interface ImageWithFallbackProps {
   src?: string | null;
+  fallbackSrc?: string | null;
   alt: string;
   className?: string;
   fallbackClassName?: string;
@@ -26,8 +28,15 @@ function imageLoader({ src }: ImageLoaderProps) {
   return src;
 }
 
+function selfHostedLoader(src: string) {
+  if (isPodcastImagePath(src)) return podcastImageLoader;
+  if (isEpisodeImagePath(src)) return episodeImageLoader;
+  return null;
+}
+
 export const ImageWithFallback = memo(function ImageWithFallback({
-  src,
+  src: primarySrc,
+  fallbackSrc,
   alt,
   className,
   fallbackClassName,
@@ -41,8 +50,15 @@ export const ImageWithFallback = memo(function ImageWithFallback({
   priority = false,
   optimized = false,
 }: ImageWithFallbackProps) {
-  const [imageError, setImageError] = useState(false);
-  const hasSrc = Boolean(src) && !imageError;
+  const [failedSources, setFailedSources] = useState<string[]>([]);
+  const src = [primarySrc, fallbackSrc].find(
+    (candidate): candidate is string =>
+      Boolean(candidate) && !failedSources.includes(candidate as string)
+  );
+  const hasSrc = Boolean(src);
+  const handleError = () => {
+    if (src) setFailedSources((current) => [...current, src]);
+  };
 
   if (!hasSrc) {
     return (
@@ -83,13 +99,14 @@ export const ImageWithFallback = memo(function ImageWithFallback({
     );
   }
 
-  const selfHosted = isPodcastImagePath(src as string);
+  const selfHostedImageLoader = selfHostedLoader(src as string);
+  const selfHosted = Boolean(selfHostedImageLoader);
 
   if (fill) {
     return (
       <Image
         loader={
-          selfHosted ? podcastImageLoader : optimized ? undefined : imageLoader
+          selfHostedImageLoader ?? (optimized ? undefined : imageLoader)
         }
         src={src as string}
         alt={alt}
@@ -100,14 +117,14 @@ export const ImageWithFallback = memo(function ImageWithFallback({
         loading={priority ? undefined : loading}
         unoptimized={!optimized && !selfHosted}
         className={className}
-        onError={() => setImageError(true)}
+        onError={handleError}
       />
     );
   }
 
   return (
     <Image
-      loader={selfHosted ? podcastImageLoader : imageLoader}
+      loader={selfHostedImageLoader ?? imageLoader}
       src={src as string}
       alt={alt}
       width={width || 100}
@@ -118,7 +135,7 @@ export const ImageWithFallback = memo(function ImageWithFallback({
       loading={priority ? undefined : loading}
       unoptimized={!selfHosted}
       className={className}
-      onError={() => setImageError(true)}
+      onError={handleError}
     />
   );
 });
