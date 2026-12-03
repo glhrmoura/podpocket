@@ -106,9 +106,9 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
                 {entry.podcastName}
               </p>
             ) : null}
-            <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight">
+            <h2 className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight">
               {entry.title}
-            </h3>
+            </h2>
             <ProgressInfo
               currentTime={entry.currentTime}
               duration={duration}
@@ -190,9 +190,9 @@ export function PlayedEpisodeItem({ entry }: PlayedEpisodeItemProps) {
                 {entry.podcastName}
               </p>
             ) : null}
-            <h3 className="line-clamp-2 pr-6 text-base font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
+            <h2 className="line-clamp-2 pr-6 text-base font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
               {entry.title}
-            </h3>
+            </h2>
             <ProgressInfo
               currentTime={entry.currentTime}
               duration={duration}

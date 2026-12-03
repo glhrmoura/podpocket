@@ -42,9 +42,9 @@ export function LibraryPodcastItem({ podcast }: LibraryPodcastItemProps) {
                   {categoryLabel}
                 </p>
               ) : null}
-              <h3 className="line-clamp-2 text-sm font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary sm:text-base">
+              <h2 className="line-clamp-2 text-sm font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary sm:text-base">
                 {podcast.name}
-              </h3>
+              </h2>
               {author ? (
                 <p className="truncate text-xs text-muted-foreground sm:text-sm">
                   {author}
