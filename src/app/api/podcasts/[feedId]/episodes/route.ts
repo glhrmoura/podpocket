@@ -19,9 +19,22 @@ export async function GET(request: Request, { params }: RouteContext) {
 
     const { searchParams } = new URL(request.url);
     const fresh = searchParams.get('fresh') === '1';
+    const compact = searchParams.get('compact') === '1';
     const episodes = await listEpisodesByPodcastId(params.feedId, { fresh });
 
-    return NextResponse.json(episodes);
+    return NextResponse.json(
+      compact
+        ? episodes.map((episode) => ({ ...episode, description: '' }))
+        : episodes,
+      fresh
+        ? undefined
+        : {
+            headers: {
+              'Cache-Control':
+                'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+            },
+          }
+    );
   } catch (error) {
     console.error('Failed to list episodes:', error);
     return NextResponse.json(

@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
@@ -14,6 +15,7 @@ import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { normalizeText } from '@/utils/text';
 import { useMeta } from '@/contexts/PageMetaContext';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { whenPageSettled } from '@/utils/idle';
 
 import { Header } from '@/components/Header';
 import { EpisodeModal } from '@/components/EpisodeModal';
@@ -22,6 +24,34 @@ import { VirtualEpisodeGrid } from '@/components/VirtualEpisodeGrid';
 
 const PODCAST_PARENT = { label: 'Podcasts', href: '/' } as const;
 const SEARCH_DEBOUNCE_MS = 300;
+
+const cachedEpisodes = new Map<string, Episode[]>();
+const episodeRequests = new Map<string, Promise<Episode[] | null>>();
+
+function loadAllEpisodes(podcastId: string): Promise<Episode[] | null> {
+  const cached = cachedEpisodes.get(podcastId);
+  if (cached) return Promise.resolve(cached);
+
+  let request = episodeRequests.get(podcastId);
+  if (!request) {
+    request = fetch(
+      `/api/podcasts/${encodeURIComponent(podcastId)}/episodes?compact=1`
+    )
+      .then((response) => (response.ok ? response.json() : null))
+      .then((episodes: Episode[] | null) => {
+        if (Array.isArray(episodes)) cachedEpisodes.set(podcastId, episodes);
+        episodeRequests.delete(podcastId);
+        return cachedEpisodes.get(podcastId) ?? null;
+      })
+      .catch(() => {
+        episodeRequests.delete(podcastId);
+        return null;
+      });
+    episodeRequests.set(podcastId, request);
+  }
+
+  return request;
+}
 
 interface PodcastSearchContextValue {
   searchQuery: string;
@@ -82,15 +112,42 @@ export function PodcastContent({
 
 interface PodcastEpisodesProps {
   podcast: PodcastCatalogItem;
-  podcastFeed: Episode[];
+  initialEpisodes: Episode[];
+  totalCount: number;
 }
 
 export function PodcastEpisodes({
   podcast,
-  podcastFeed,
+  initialEpisodes,
+  totalCount,
 }: PodcastEpisodesProps) {
   const { searchQuery } = usePodcastSearch();
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
+  const [allEpisodes, setAllEpisodes] = useState(
+    () => cachedEpisodes.get(podcast.id) ?? null
+  );
+  const hasMoreEpisodes = totalCount > initialEpisodes.length;
+
+  const needsAllEpisodes = Boolean(searchQuery);
+
+  useEffect(() => {
+    if (allEpisodes || !hasMoreEpisodes) return;
+
+    let cancelled = false;
+    const ready = needsAllEpisodes ? Promise.resolve() : whenPageSettled();
+
+    void ready
+      .then(() => loadAllEpisodes(podcast.id))
+      .then((episodes) => {
+        if (episodes && !cancelled) setAllEpisodes(episodes);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [allEpisodes, hasMoreEpisodes, needsAllEpisodes, podcast.id]);
+
+  const podcastFeed = allEpisodes ?? initialEpisodes;
 
   const episodes = useMemo(
     () =>
@@ -119,7 +176,7 @@ export function PodcastEpisodes({
           <>
             <PodcastEpisodesHeading
               podcast={podcast}
-              count={filteredEpisodes.length}
+              count={searchQuery ? filteredEpisodes.length : totalCount}
             />
             <div className="page-empty">
               <h2 className="page-empty-title">Nenhum episódio encontrado</h2>
@@ -135,7 +192,7 @@ export function PodcastEpisodes({
             header={
               <PodcastEpisodesHeading
                 podcast={podcast}
-                count={filteredEpisodes.length}
+                count={searchQuery ? filteredEpisodes.length : totalCount}
               />
             }
           />

@@ -6,6 +6,7 @@ import { Episode } from '@/types/episode';
 
 import { formatPubDate, formatDuration } from '@/utils/format';
 import { episodeImageSrcSet, episodeImageUrl } from '@/utils/episodeImage';
+import { usePageIdle } from '@/hooks/use-page-idle';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { WatchLaterButton } from '@/components/WatchLaterButton';
@@ -25,6 +26,8 @@ export const EpisodeCard = memo(function EpisodeCard({
 }: EpisodeCardProps) {
   const resized =
     (eager || priority) && episode.podcastId && episode.id && episode.imageUrl;
+  const pageIdle = usePageIdle();
+  const showImage = Boolean(episode.imageUrl) && (resized || pageIdle);
 
   return (
     <div className="relative h-full">
@@ -35,7 +38,7 @@ export const EpisodeCard = memo(function EpisodeCard({
         <CardContent className="p-0">
           <div className="flex h-full flex-col">
             <div className="relative aspect-square overflow-hidden bg-muted">
-              {episode.imageUrl ? (
+              {showImage ? (
                 <img
                   src={
                     resized

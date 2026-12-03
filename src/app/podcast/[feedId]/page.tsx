@@ -8,6 +8,12 @@ import { PodcastEpisodes } from '@/app/podcast/[feedId]/content';
 
 export const revalidate = 3600;
 
+const FIRST_PAINT_EPISODES = 12;
+
+export function generateStaticParams() {
+  return [];
+}
+
 interface PodcastPageProps {
   params: { feedId: string };
 }
@@ -37,9 +43,16 @@ export default async function PodcastPage({ params }: PodcastPageProps) {
     notFound();
   }
 
-  const podcastFeed = (await listEpisodesByPodcastId(feedId)).map(
-    (episode) => ({ ...episode, description: '' })
-  );
+  const episodes = await listEpisodesByPodcastId(feedId);
+  const initialEpisodes = episodes
+    .slice(0, FIRST_PAINT_EPISODES)
+    .map((episode) => ({ ...episode, description: '' }));
 
-  return <PodcastEpisodes podcast={podcast} podcastFeed={podcastFeed} />;
+  return (
+    <PodcastEpisodes
+      podcast={podcast}
+      initialEpisodes={initialEpisodes}
+      totalCount={episodes.length}
+    />
+  );
 }

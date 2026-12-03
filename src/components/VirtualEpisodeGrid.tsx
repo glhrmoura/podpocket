@@ -1,11 +1,12 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
 import { Episode } from '@/types/episode';
 import { useCatalogColumns } from '@/hooks/use-catalog-columns';
 import { useIsMobileViewport } from '@/hooks/use-is-mobile-viewport';
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
 import { EpisodeCard } from '@/components/EpisodeCard';
 
@@ -16,7 +17,8 @@ interface VirtualEpisodeGridProps {
 }
 
 const ROW_GAP = 16;
-const FIRST_PAINT_EPISODES = 24;
+const FIRST_PAINT_EPISODES = 12;
+const DESKTOP_PAGE_SIZE = 24;
 const FIRST_PAINT_RECT = { width: 390, height: 844 };
 
 function contentHeightForColumns(columns: number) {
@@ -97,7 +99,7 @@ function MobileVirtualEpisodeGrid({
                     key={episode.id || `${episode.audioUrl}-${index}`}
                     episode={episode}
                     onClick={onSelect}
-                    eager={index < 4}
+                    eager={index < 8}
                     priority={index === 0}
                   />
                 );
@@ -107,6 +109,36 @@ function MobileVirtualEpisodeGrid({
         })}
       </div>
     </div>
+  );
+}
+
+function DesktopEpisodeGrid({
+  episodes,
+  onSelect,
+}: Omit<VirtualEpisodeGridProps, 'header'>) {
+  const [count, setCount] = useState(FIRST_PAINT_EPISODES);
+
+  useEffect(() => {
+    setCount(FIRST_PAINT_EPISODES);
+  }, [episodes]);
+
+  const hasMore = count < episodes.length;
+  const loadMoreRef = useInfiniteScroll({
+    enabled: hasMore,
+    onLoadMore: () => setCount((current) => current + DESKTOP_PAGE_SIZE),
+    rootMargin: '600px 0px',
+  });
+
+  return (
+    <>
+      <EpisodeGridRows
+        episodes={episodes.slice(0, count)}
+        onSelect={onSelect}
+      />
+      {hasMore ? (
+        <div ref={loadMoreRef} className="h-1 w-full" aria-hidden />
+      ) : null}
+    </>
   );
 }
 
@@ -132,14 +164,7 @@ export function VirtualEpisodeGrid({
         {isMobile !== true ? (
           <>
             {header}
-            <EpisodeGridRows
-              episodes={
-                isMobile === null
-                  ? episodes.slice(0, FIRST_PAINT_EPISODES)
-                  : episodes
-              }
-              onSelect={onSelect}
-            />
+            <DesktopEpisodeGrid episodes={episodes} onSelect={onSelect} />
           </>
         ) : null}
       </div>

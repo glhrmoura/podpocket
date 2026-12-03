@@ -1,4 +1,9 @@
 let pageIdle: Promise<void> | null = null;
+let pageIdleReached = false;
+
+export function isPageIdle(): boolean {
+  return pageIdleReached;
+}
 let pageSettled: Promise<void> | null = null;
 
 function afterNextPaint(resolve: () => void) {
@@ -16,7 +21,11 @@ function onIdle(resolve: () => void) {
 export function whenPageIdle(): Promise<void> {
   if (!pageIdle) {
     pageIdle = new Promise((resolve) => {
-      const settle = () => afterNextPaint(() => onIdle(resolve));
+      const done = () => {
+        pageIdleReached = true;
+        resolve();
+      };
+      const settle = () => afterNextPaint(() => onIdle(done));
       if (document.readyState === 'complete') settle();
       else window.addEventListener('load', settle, { once: true });
     });
