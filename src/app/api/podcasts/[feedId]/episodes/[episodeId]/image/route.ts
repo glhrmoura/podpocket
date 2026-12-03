@@ -8,6 +8,7 @@ import {
 import { needsSelfHostedImage } from '@/utils/podcastImage';
 import { listEpisodesByPodcastId } from '@/server/services/episodes';
 import { EPISODE_IMAGE_WIDTHS } from '@/utils/episodeImage';
+import { readFeedImages } from '@/server/db/podcasts-rss';
 
 export const runtime = 'nodejs';
 
@@ -50,7 +51,9 @@ export async function GET(request: Request, { params }: RouteContext) {
     const podcastSource = getPodcastSourceImageUrl(params.feedId);
     sourceUrl =
       episode?.imageUrl ||
-      (needsSelfHostedImage(podcastSource) ? '' : podcastSource);
+      (needsSelfHostedImage(podcastSource)
+        ? readFeedImages()[params.feedId] || ''
+        : podcastSource);
 
     if (!sourceUrl) {
       return new NextResponse(null, { status: 404 });
