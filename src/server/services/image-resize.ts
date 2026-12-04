@@ -1,7 +1,8 @@
 import sharp from 'sharp';
 import { unstable_cache } from 'next/cache';
+import { waitUntil } from '@vercel/functions';
 
-const SOURCE_TIMEOUT_MS = 10000;
+const SOURCE_TIMEOUT_MS = 45000;
 
 function isImageType(type: string): boolean {
   return (
@@ -40,7 +41,21 @@ const readResizedImage = unstable_cache(fetchResizedImage, ['resized-image'], {
 
 export async function resizeRemoteImage(
   sourceUrl: string,
-  width: number
-): Promise<Buffer> {
-  return Buffer.from(await readResizedImage(sourceUrl, width), 'base64');
+  width: number,
+  waitMs: number
+): Promise<Buffer | null> {
+  const pending = readResizedImage(sourceUrl, width);
+  waitUntil(pending.catch(() => undefined));
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), waitMs);
+  });
+
+  try {
+    const encoded = await Promise.race([pending, timeout]);
+    return encoded === null ? null : Buffer.from(encoded, 'base64');
+  } finally {
+    clearTimeout(timer);
+  }
 }

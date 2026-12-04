@@ -13,10 +13,13 @@ import {
 } from '@/utils/podcast-image';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 const CACHE_CONTROL =
   'public, max-age=31536000, s-maxage=2592000, stale-while-revalidate=86400';
 const MISSING_CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400';
+const PENDING_CACHE_CONTROL = 'public, max-age=0, s-maxage=60';
+const SOURCE_WAIT_MS = 2500;
 const DEFAULT_WIDTH = 384;
 
 interface RouteContext {
@@ -54,7 +57,14 @@ export async function GET(request: Request, { params }: RouteContext) {
     }
 
     const width = pickWidth(new URL(request.url).searchParams.get('w'));
-    const image = await resizeRemoteImage(sourceUrl, width);
+    const image = await resizeRemoteImage(sourceUrl, width, SOURCE_WAIT_MS);
+
+    if (!image) {
+      return NextResponse.redirect(sourceUrl, {
+        status: 302,
+        headers: { 'Cache-Control': PENDING_CACHE_CONTROL },
+      });
+    }
 
     return new NextResponse(image, {
       headers: {

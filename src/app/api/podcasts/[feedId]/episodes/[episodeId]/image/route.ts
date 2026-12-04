@@ -11,10 +11,13 @@ import { EPISODE_IMAGE_WIDTHS } from '@/utils/episode-image';
 import { readFeedImages } from '@/server/db/podcasts-rss';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 const CACHE_CONTROL =
   'public, max-age=31536000, s-maxage=2592000, stale-while-revalidate=86400';
 const FALLBACK_CACHE_CONTROL = 'public, max-age=3600, s-maxage=3600';
+const PENDING_CACHE_CONTROL = 'public, max-age=0, s-maxage=60';
+const SOURCE_WAIT_MS = 1500;
 
 interface RouteContext {
   params: { feedId: string; episodeId: string };
@@ -53,7 +56,18 @@ export async function GET(request: Request, { params }: RouteContext) {
     }
 
     const width = pickWidth(new URL(request.url).searchParams.get('w'));
-    const image = await resizeRemoteImage(sourceUrl, width);
+    const image = await resizeRemoteImage(sourceUrl, width, SOURCE_WAIT_MS);
+
+    if (!image) {
+      const cover = new URL(
+        `/api/podcasts/${encodeURIComponent(params.feedId)}/image?w=${width}`,
+        request.url
+      );
+      return NextResponse.redirect(cover, {
+        status: 302,
+        headers: { 'Cache-Control': PENDING_CACHE_CONTROL },
+      });
+    }
 
     return new NextResponse(image, {
       headers: {
