@@ -10,7 +10,10 @@ import { removeWatchLater } from '@/utils/watchLater';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { resizedEpisodeImage } from '@/utils/episodeImage';
+import {
+  CATALOG_GRID_SIZES,
+  resizedEpisodeImage,
+} from '@/utils/episodeImage';
 import { ImageWithFallback } from '@/components/ui/image';
 
 interface WatchLaterEpisodeItemProps {
@@ -178,7 +181,7 @@ export function WatchLaterEpisodeItem({ entry }: WatchLaterEpisodeItemProps) {
                 imageUrl: entry.imageUrl,
               })}
               fallbackSrc={entry.imageUrl}
-              sizes="(max-width: 1279px) 33vw, 25vw"
+              sizes={CATALOG_GRID_SIZES}
               alt={entry.title}
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               fallbackSize={80}

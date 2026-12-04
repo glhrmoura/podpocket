@@ -5,7 +5,11 @@ import { memo, useState } from 'react';
 import { Episode } from '@/types/episode';
 
 import { formatPubDate, formatDuration } from '@/utils/format';
-import { episodeImageSrcSet, episodeImageUrl } from '@/utils/episodeImage';
+import {
+  CATALOG_GRID_SIZES,
+  episodeImageSrcSet,
+  episodeImageUrl,
+} from '@/utils/episodeImage';
 import { usePageIdle } from '@/hooks/use-page-idle';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -61,9 +65,7 @@ export const EpisodeCard = memo(function EpisodeCard({
                       : undefined
                   }
                   sizes={
-                    resized
-                      ? '(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw'
-                      : undefined
+resized ? CATALOG_GRID_SIZES : undefined
                   }
                   alt=""
                   width={200}

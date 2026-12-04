@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
 import { cn } from '@/lib/utils';
+import { CATALOG_GRID_SIZES } from '@/utils/episodeImage';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { LibraryButton } from '@/components/LibraryButton';
@@ -56,7 +57,7 @@ export function PodcastCard({
                     sizes={
                       variant === 'rail'
                         ? '(max-width: 768px) 38vw, 160px'
-                        : '(max-width: 768px) 50vw, 25vw'
+                        : CATALOG_GRID_SIZES
                     }
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     fallbackSize={80}

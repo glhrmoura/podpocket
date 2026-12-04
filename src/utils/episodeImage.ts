@@ -1,8 +1,11 @@
 import { generateId } from '@/utils/id';
 
-export const EPISODE_IMAGE_WIDTHS = [128, 256, 384, 512, 768] as const;
+export const EPISODE_IMAGE_WIDTHS = [128, 256, 320, 384, 512, 768] as const;
 
-const CARD_IMAGE_WIDTHS = [256, 384, 512] as const;
+export const CATALOG_GRID_SIZES =
+  '(max-width: 767px) calc(50vw - 24px), (max-width: 1023px) 310px, (max-width: 1279px) 290px, 270px';
+
+const CARD_IMAGE_WIDTHS = [256, 320, 384, 512] as const;
 
 const EPISODE_IMAGE_PATH =
   /^\/api\/podcasts\/[^/]+\/episodes\/[^/]+\/image(\?|$)/;
