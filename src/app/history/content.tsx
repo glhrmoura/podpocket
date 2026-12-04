@@ -1,9 +1,5 @@
 'use client';
 
-import { useLayoutEffect } from 'react';
-
-import { useMeta } from '@/contexts/page-meta-context';
-
 import { Header } from '@/components/Header';
 import { PageHeading } from '@/components/PageHeading';
 import { PlayedEpisodeItem } from '@/components/PlayedEpisodeItem';
@@ -11,15 +7,6 @@ import { usePlaybackHistory } from '@/hooks/use-playback-history';
 
 export function HistoryContent() {
   const history = usePlaybackHistory();
-  const { setMeta } = useMeta();
-
-  useLayoutEffect(() => {
-    setMeta({
-      title: 'Lista de reprodução',
-      icon: 'history',
-      parent: null,
-    });
-  }, [setMeta]);
 
   return (
     <div className="page-shell">

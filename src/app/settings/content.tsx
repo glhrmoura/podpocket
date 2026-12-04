@@ -1,9 +1,7 @@
 'use client';
 
-import { useLayoutEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { useMeta } from '@/contexts/page-meta-context';
 import { useSkipSeconds } from '@/hooks/use-player-settings';
 import { SKIP_SECONDS_OPTIONS } from '@/utils/player-settings';
 import { cn } from '@/lib/utils';
@@ -19,16 +17,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export function SettingsContent() {
-  const { setMeta } = useMeta();
   const { skipSeconds, setSkipSeconds } = useSkipSeconds();
-
-  useLayoutEffect(() => {
-    setMeta({
-      title: 'Configurações',
-      icon: 'settings',
-      parent: null,
-    });
-  }, [setMeta]);
 
   return (
     <div className="page-shell">

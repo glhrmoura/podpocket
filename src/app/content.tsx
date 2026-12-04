@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
-import { useMeta } from '@/contexts/page-meta-context';
 import type { CategorySection } from '@/utils/home';
 import { whenPageIdle } from '@/utils/idle';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
@@ -27,7 +26,6 @@ export function Content({
   initialSections,
   hasMoreSections,
 }: ContentProps) {
-  const { setMeta } = useMeta();
   const [searchQuery, setSearchQuery] = useState('');
   const [allSections, setAllSections] = useState(cachedSections);
 
@@ -59,14 +57,6 @@ export function Content({
       setSectionCount((current) => current + SECTIONS_PER_PAGE),
     rootMargin: '400px 0px',
   });
-
-  useLayoutEffect(() => {
-    setMeta({
-      title: 'Podcasts',
-      icon: 'podcast',
-      parent: null,
-    });
-  }, [setMeta]);
 
   return (
     <div className="page-shell">

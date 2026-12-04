@@ -1,8 +1,5 @@
 'use client';
 
-import { useLayoutEffect } from 'react';
-
-import { useMeta } from '@/contexts/page-meta-context';
 import { useWatchLater } from '@/hooks/use-watch-later';
 
 import { Header } from '@/components/Header';
@@ -11,15 +8,6 @@ import { WatchLaterEpisodeItem } from '@/components/WatchLaterEpisodeItem';
 
 export function WatchLaterContent() {
   const entries = useWatchLater();
-  const { setMeta } = useMeta();
-
-  useLayoutEffect(() => {
-    setMeta({
-      title: 'Ouvir mais tarde',
-      icon: 'watchLater',
-      parent: null,
-    });
-  }, [setMeta]);
 
   return (
     <div className="page-shell">

@@ -1,5 +1,7 @@
 'use client';
 
+import { Suspense } from 'react';
+
 import { AppSidebar, SidebarProvider, useSidebar } from '@/components/AppSidebar';
 import { BottomNav } from '@/components/BottomNav';
 
@@ -15,9 +17,13 @@ function AppShellInner({ children }: AppShellProps) {
       className="app-shell"
       data-sidebar-collapsed={collapsed ? 'true' : 'false'}
     >
-      <AppSidebar />
+      <Suspense fallback={null}>
+        <AppSidebar />
+      </Suspense>
       <div className="app-content">{children}</div>
-      <BottomNav />
+      <Suspense fallback={null}>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }

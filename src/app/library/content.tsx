@@ -1,9 +1,8 @@
 'use client';
 
-import { useLayoutEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
-import { useMeta } from '@/contexts/page-meta-context';
 import { usePodcastLibrary } from '@/hooks/use-podcast-library';
 
 import { Header } from '@/components/Header';
@@ -12,15 +11,6 @@ import { LibraryPodcastItem } from '@/components/LibraryPodcastItem';
 
 export function LibraryContent() {
   const library = usePodcastLibrary();
-  const { setMeta } = useMeta();
-
-  useLayoutEffect(() => {
-    setMeta({
-      title: 'Biblioteca',
-      icon: 'library',
-      parent: null,
-    });
-  }, [setMeta]);
 
   const podcasts = useMemo<PodcastCatalogItem[]>(
     () =>

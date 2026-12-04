@@ -13,7 +13,7 @@ import {
 import { Episode } from '@/types/episode';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { normalizeText } from '@/utils/text';
-import { useMeta } from '@/contexts/page-meta-context';
+import { useSetMeta } from '@/contexts/page-meta-context';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { whenPageSettled } from '@/utils/idle';
 
@@ -74,7 +74,7 @@ export function PodcastContent({
   podcast,
   children,
 }: PodcastContentProps) {
-  const { setMeta } = useMeta();
+  const setMeta = useSetMeta();
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebouncedValue(
     searchQuery,

@@ -1,6 +1,12 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from 'react';
 
 export type PageIconName =
   | 'home'
@@ -33,16 +39,25 @@ const initialMeta: PageMeta = {
   parent: null,
 };
 
+type SetMeta = (meta: Partial<PageMeta>) => void;
+
 const PageMetaContext = createContext<PageMetaContextType | undefined>(undefined);
+const SetPageMetaContext = createContext<SetMeta | undefined>(undefined);
 
 export function PageMetaProvider({ children }: { children: React.ReactNode }) {
   const [meta, setMetaState] = useState<PageMeta>(initialMeta);
 
   const setMeta = useCallback((value: Partial<PageMeta>) => {
-    setMetaState((prev) => ({
-      ...prev,
-      ...value,
-    }));
+    setMetaState((prev) => {
+      const next = { ...prev, ...value };
+      const unchanged =
+        next.title === prev.title &&
+        next.icon === prev.icon &&
+        next.parent?.href === prev.parent?.href &&
+        next.parent?.label === prev.parent?.label;
+
+      return unchanged ? prev : next;
+    });
   }, []);
 
   const setTitle = useCallback((title: string | null) => {
@@ -56,17 +71,15 @@ export function PageMetaProvider({ children }: { children: React.ReactNode }) {
     setMetaState(initialMeta);
   }, []);
 
+  const value = useMemo(
+    () => ({ ...meta, setMeta, setTitle, resetMeta }),
+    [meta, setMeta, setTitle, resetMeta]
+  );
+
   return (
-    <PageMetaContext.Provider
-      value={{
-        ...meta,
-        setMeta,
-        setTitle,
-        resetMeta,
-      }}
-    >
-      {children}
-    </PageMetaContext.Provider>
+    <SetPageMetaContext.Provider value={setMeta}>
+      <PageMetaContext.Provider value={value}>{children}</PageMetaContext.Provider>
+    </SetPageMetaContext.Provider>
   );
 }
 
@@ -76,4 +89,12 @@ export function useMeta() {
     throw new Error('useMeta must be used within a PageMetaProvider');
   }
   return context;
+}
+
+export function useSetMeta() {
+  const setMeta = useContext(SetPageMetaContext);
+  if (setMeta === undefined) {
+    throw new Error('useSetMeta must be used within a PageMetaProvider');
+  }
+  return setMeta;
 }

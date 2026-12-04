@@ -6,6 +6,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -18,11 +19,10 @@ import {
   buildSearchHref,
   DEFAULT_SEARCH_SORT,
   parseSearchSort,
-  sortPodcasts,
+  orderSortedPodcasts,
   type SearchSort,
 } from '@/utils/search';
 import { normalizeText } from '@/utils/text';
-import { useMeta } from '@/contexts/page-meta-context';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
@@ -55,7 +55,7 @@ function loadCatalog(): Promise<PodcastCatalogItem[] | null> {
   if (cachedCatalog) return Promise.resolve(cachedCatalog);
 
   if (!catalogRequest) {
-    catalogRequest = fetch('/api/podcasts')
+    catalogRequest = fetch('/api/podcasts?order=name')
       .then((response) => (response.ok ? response.json() : null))
       .then((podcasts: PodcastCatalogItem[] | null) => {
         if (Array.isArray(podcasts)) cachedCatalog = podcasts;
@@ -93,7 +93,7 @@ function filterPodcasts(
     ].some((value) => normalizeText(value).includes(normalizedQuery));
   });
 
-  return sortPodcasts(matched, sort);
+  return orderSortedPodcasts(matched, sort);
 }
 
 function SearchParamsSync({
@@ -123,9 +123,14 @@ export function SearchContent({
   totalCount,
 }: SearchContentProps) {
   const router = useRouter();
-  const { setMeta } = useMeta();
   const [urlState, setUrlState] = useState<SearchState | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const typedRef = useRef(false);
+
+  const handleSearchQueryChange = useCallback((query: string) => {
+    typedRef.current = true;
+    setSearchQuery(query);
+  }, []);
   const debouncedSearchQuery = useDebouncedValue(
     searchQuery,
     SEARCH_DEBOUNCE_MS
@@ -153,14 +158,6 @@ export function SearchContent({
     );
   }, []);
 
-  useLayoutEffect(() => {
-    setMeta({
-      title: 'Buscar',
-      icon: 'podcast',
-      parent: { label: 'Podcasts', href: '/' },
-    });
-  }, [setMeta]);
-
   useEffect(() => {
     if (urlState) setSearchQuery(urlState.query);
   }, [urlState]);
@@ -183,7 +180,7 @@ export function SearchContent({
   }, [catalog, needsCatalog]);
 
   useEffect(() => {
-    if (!urlState) return;
+    if (!urlState || !typedRef.current) return;
 
     const trimmed = debouncedSearchQuery.trim();
     if (trimmed === urlState.query) return;
@@ -252,7 +249,7 @@ export function SearchContent({
       </Suspense>
       <Header
         searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
+        setSearchQuery={handleSearchQueryChange}
         searchPlaceholder="Buscar podcasts..."
         searchAutoFocus={!category}
       />
@@ -296,16 +293,18 @@ export function SearchContent({
           </div>
         ) : (
           <>
-            <div className="catalog-grid">
-              {visiblePodcasts.map((podcast, index) => (
-                <PodcastCard
-                  key={podcast.id}
-                  podcast={podcast}
-                  priority={index < 2}
-                  headingLevel="h2"
-                />
-              ))}
-            </div>
+            <Suspense fallback={null}>
+              <div className="catalog-grid">
+                {visiblePodcasts.map((podcast, index) => (
+                  <PodcastCard
+                    key={podcast.id}
+                    podcast={podcast}
+                    priority={index < 2}
+                    headingLevel="h2"
+                  />
+                ))}
+              </div>
+            </Suspense>
             {hasMore ? (
               <div ref={loadMoreRef} className="h-1 w-full" aria-hidden />
             ) : null}
