@@ -6,9 +6,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
-import { cleanPodcastDescription } from '@/utils/podcastDescription';
+import { cleanPodcastDescription } from '@/utils/podcast-description';
 import { cn } from '@/lib/utils';
-import { whenPageSettled, whenUserEngaged } from '@/utils/idle';
+import { whenPageSettled } from '@/utils/idle';
 import { usePageIdle } from '@/hooks/use-page-idle';
 
 import { buttonVariants } from '@/components/ui/button';
@@ -29,11 +29,9 @@ function useAutoplayReady() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let cancelled = false;
-    void whenPageSettled()
-      .then(whenUserEngaged)
-      .then(() => {
-        if (!cancelled) setReady(true);
-      });
+    void whenPageSettled().then(() => {
+      if (!cancelled) setReady(true);
+    });
 
     return () => {
       cancelled = true;
