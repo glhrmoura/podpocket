@@ -1,4 +1,5 @@
 import { parseString } from 'xml2js';
+import { unstable_cache } from 'next/cache';
 
 import { Episode } from '@/types/episode';
 import { XmlItem, XmlResult } from '@/types/podcast';
@@ -134,4 +135,28 @@ export async function listEpisodesByPodcastId(
     ...episode,
     podcastId: feedId,
   }));
+}
+
+const EPISODE_IMAGES_REVALIDATE_SECONDS = 3600;
+
+const readEpisodeImages = unstable_cache(
+  async (feedId: string): Promise<Record<string, string>> => {
+    const episodes = await listEpisodesByPodcastId(feedId);
+    return Object.fromEntries(
+      episodes.map((episode) => [episode.id, episode.imageUrl || ''])
+    );
+  },
+  ['episode-images'],
+  { revalidate: EPISODE_IMAGES_REVALIDATE_SECONDS }
+);
+
+export async function getEpisodeImageUrl(
+  feedId: string,
+  episodeId: string
+): Promise<string> {
+  const images = await readEpisodeImages(feedId);
+  if (episodeId in images) return images[episodeId];
+
+  const episodes = await listEpisodesByPodcastId(feedId);
+  return episodes.find((episode) => episode.id === episodeId)?.imageUrl || '';
 }

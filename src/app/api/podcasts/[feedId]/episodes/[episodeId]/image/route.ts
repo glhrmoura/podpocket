@@ -6,7 +6,7 @@ import {
   getPodcastSourceImageUrl,
 } from '@/server/services/catalog';
 import { needsSelfHostedImage } from '@/utils/podcast-image';
-import { listEpisodesByPodcastId } from '@/server/services/episodes';
+import { getEpisodeImageUrl } from '@/server/services/episodes';
 import { EPISODE_IMAGE_WIDTHS } from '@/utils/episode-image';
 import { readFeedImages } from '@/server/db/podcasts-rss';
 
@@ -46,11 +46,13 @@ export async function GET(request: Request, { params }: RouteContext) {
   let sourceUrl = '';
 
   try {
-    const episodes = await listEpisodesByPodcastId(params.feedId);
-    const episode = episodes.find((item) => item.id === params.episodeId);
+    const episodeImage = await getEpisodeImageUrl(
+      params.feedId,
+      params.episodeId
+    );
     const podcastSource = getPodcastSourceImageUrl(params.feedId);
     sourceUrl =
-      episode?.imageUrl ||
+      episodeImage ||
       (needsSelfHostedImage(podcastSource)
         ? readFeedImages()[params.feedId] || ''
         : podcastSource);
