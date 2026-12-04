@@ -189,8 +189,7 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
               className={cn(
                 'featured-slide',
                 isActive && 'is-active',
-                isActive && changed && 'is-entering',
-                isActive && live && 'is-live'
+                isActive && changed && 'is-entering'
               )}
               role="group"
               aria-roledescription="destaque"
@@ -220,6 +219,7 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
                   ) : null}
                   <Link
                     href={href}
+                    prefetch={false}
                     tabIndex={isActive ? 0 : -1}
                     className={cn(
                       buttonVariants({ size: 'lg' }),
@@ -232,6 +232,7 @@ export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
 
                 <Link
                   href={href}
+                  prefetch={false}
                   tabIndex={-1}
                   aria-hidden
                   className="featured-cover"

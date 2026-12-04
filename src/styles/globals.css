@@ -314,10 +314,6 @@
     opacity: 0.45;
   }
 
-  .featured-slide.is-live .featured-backdrop-image {
-    animation: featured-drift 14s ease-out both;
-  }
-
   .featured-scrim {
     @apply absolute inset-0;
     background:
@@ -411,8 +407,7 @@
   @media (prefers-reduced-motion: reduce) {
     .featured-slide,
     .featured-slide.is-entering .featured-copy > *,
-    .featured-slide.is-entering .featured-cover,
-    .featured-slide.is-live .featured-backdrop-image {
+    .featured-slide.is-entering .featured-cover {
       animation: none;
       transition: none;
     }
@@ -424,15 +419,6 @@
     }
     to {
       transform: scaleX(1);
-    }
-  }
-
-  @keyframes featured-drift {
-    from {
-      transform: scale(1) translate3d(0, 0, 0);
-    }
-    to {
-      transform: scale(1.12) translate3d(-2%, -1%, 0);
     }
   }
 
