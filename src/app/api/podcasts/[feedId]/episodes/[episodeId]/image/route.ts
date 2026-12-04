@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import sharp from 'sharp';
 
 import {
   getPodcastById,
   getPodcastSourceImageUrl,
 } from '@/server/services/catalog';
+import { resizeRemoteImage } from '@/server/services/image-resize';
 import { needsSelfHostedImage } from '@/utils/podcast-image';
 import { getEpisodeImageUrl } from '@/server/services/episodes';
 import { EPISODE_IMAGE_WIDTHS } from '@/utils/episode-image';
@@ -14,16 +14,7 @@ export const runtime = 'nodejs';
 
 const CACHE_CONTROL =
   'public, max-age=31536000, s-maxage=2592000, stale-while-revalidate=86400';
-const FALLBACK_CACHE_CONTROL = 'public, max-age=86400, s-maxage=604800';
-const SOURCE_TIMEOUT_MS = 3000;
-
-function isImageType(type: string): boolean {
-  return (
-    !type ||
-    type.startsWith('image/') ||
-    type.startsWith('application/octet-stream')
-  );
-}
+const FALLBACK_CACHE_CONTROL = 'public, max-age=3600, s-maxage=3600';
 
 interface RouteContext {
   params: { feedId: string; episodeId: string };
@@ -62,21 +53,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     }
 
     const width = pickWidth(new URL(request.url).searchParams.get('w'));
-    const source = await fetch(sourceUrl, {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
-    });
-    const type = source.headers.get('content-type') || '';
-
-    if (!source.ok || !isImageType(type)) {
-      throw new Error(`Unusable image response: ${source.status} ${type}`);
-    }
-
-    const image = await sharp(Buffer.from(await source.arrayBuffer()))
-      .rotate()
-      .resize({ width, height: width, fit: 'cover', withoutEnlargement: true })
-      .webp({ quality: 72 })
-      .toBuffer();
+    const image = await resizeRemoteImage(sourceUrl, width);
 
     return new NextResponse(image, {
       headers: {
