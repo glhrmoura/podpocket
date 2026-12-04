@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { ArrowUpDown, ChevronDown, Tags, type LucideIcon } from 'lucide-react';
 
 import { getCategoryLabel, getCategoryOptions } from '@/utils/category';
@@ -8,17 +9,19 @@ import {
   SEARCH_SORT_OPTIONS,
   type SearchSort,
 } from '@/utils/search';
-import { cn } from '@/lib/utils';
+import { whenPageSettled } from '@/utils/idle';
+import type { SearchFilterMenu } from '@/components/SearchFilterMenu';
 
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 
 const ALL_CATEGORIES = '__all__';
+
+type FilterMenuComponent = typeof SearchFilterMenu;
+
+const loadFilterMenu = (): Promise<FilterMenuComponent> =>
+  import('@/components/SearchFilterMenu').then(
+    (module) => module.SearchFilterMenu
+  );
 
 interface SearchFiltersProps {
   category: string;
@@ -83,48 +86,60 @@ function FilterSelect({
   options,
   onValueChange,
 }: FilterSelectProps) {
+  const [Menu, setMenu] = useState<FilterMenuComponent | null>(null);
+  const [openOnMount, setOpenOnMount] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void whenPageSettled()
+      .then(loadFilterMenu)
+      .then((component) => {
+        if (!cancelled) setMenu(() => component);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const openMenu = () => {
+    void loadFilterMenu().then((component) => {
+      setOpenOnMount(true);
+      setMenu(() => component);
+    });
+  };
+
+  const trigger = (
+    <Button
+      type="button"
+      variant="ghost"
+      aria-label={`${label}: ${valueLabel}`}
+      aria-haspopup="menu"
+      onClick={Menu ? undefined : openMenu}
+      className="h-10 w-full justify-between rounded-xl border border-border bg-muted/60 px-4 font-normal text-muted-foreground hover:bg-muted hover:text-foreground"
+    >
+      <span className="flex min-w-0 items-center gap-2.5">
+        <Icon className="h-4 w-4 shrink-0" />
+        <span className="truncate">{valueLabel}</span>
+      </span>
+      <ChevronDown className="ml-3 h-4 w-4 shrink-0 opacity-60" />
+    </Button>
+  );
+
   return (
     <div className="min-w-0 flex-1 sm:w-56 sm:flex-none">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            aria-label={`${label}: ${valueLabel}`}
-            className={cn(
-              'h-10 w-full justify-between rounded-xl border border-border bg-muted/60 px-4 font-normal text-muted-foreground hover:bg-muted hover:text-foreground'
-            )}
-          >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{valueLabel}</span>
-            </span>
-            <ChevronDown className="ml-3 h-4 w-4 shrink-0 opacity-60" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className="max-h-72 min-w-[14rem] w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto p-2"
+      {Menu ? (
+        <Menu
+          value={value}
+          options={options}
+          defaultOpen={openOnMount}
+          onValueChange={onValueChange}
         >
-          {options.map((option) => {
-            const isSelected = option.value === value;
-
-            return (
-              <DropdownMenuItem
-                key={option.value}
-                onSelect={() => onValueChange(option.value)}
-                className={cn(
-                  'cursor-pointer rounded-lg px-3.5 py-3',
-                  isSelected &&
-                    'bg-primary text-primary-foreground focus:bg-primary focus:text-primary-foreground'
-                )}
-              >
-                {option.label}
-              </DropdownMenuItem>
-            );
-          })}
-        </DropdownMenuContent>
-      </DropdownMenu>
+          {trigger}
+        </Menu>
+      ) : (
+        trigger
+      )}
     </div>
   );
 }
