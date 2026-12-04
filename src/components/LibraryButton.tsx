@@ -4,7 +4,7 @@ import { Library } from 'lucide-react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { useIsInPodcastLibrary } from '@/hooks/use-podcast-library';
-import { togglePodcastLibrary } from '@/utils/podcastLibrary';
+import { togglePodcastLibrary } from '@/utils/podcast-library';
 import { cn } from '@/lib/utils';
 
 import { Button } from '@/components/ui/button';

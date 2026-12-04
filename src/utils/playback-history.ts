@@ -1,5 +1,5 @@
 import { Episode } from '@/types/episode';
-import { PlaybackHistoryEntry } from '@/types/playbackHistory';
+import { PlaybackHistoryEntry } from '@/types/playback-history';
 
 const STORAGE_KEY = 'playbackHistory';
 

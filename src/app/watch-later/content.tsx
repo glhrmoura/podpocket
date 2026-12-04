@@ -2,7 +2,7 @@
 
 import { useLayoutEffect } from 'react';
 
-import { useMeta } from '@/contexts/PageMetaContext';
+import { useMeta } from '@/contexts/page-meta-context';
 import { useWatchLater } from '@/hooks/use-watch-later';
 
 import { Header } from '@/components/Header';

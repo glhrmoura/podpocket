@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/utils';
 
-import { useSidebar } from '@/components/AppSidebar/context/SidebarContext';
+import { useSidebar } from '@/components/AppSidebar/context/sidebar-context';
 import { SidebarPanel } from '@/components/AppSidebar/components/SidebarPanel';
 import { SidebarCollapseToggle } from '@/components/AppSidebar/components/SidebarCollapseToggle';
 
@@ -26,4 +26,4 @@ export { MobileSidebar, MobileMenuSheet, BottomNavMenuButton } from '@/component
 export {
   SidebarProvider,
   useSidebar,
-} from '@/components/AppSidebar/context/SidebarContext';
+} from '@/components/AppSidebar/context/sidebar-context';

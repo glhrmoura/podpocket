@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
-import { useMeta } from '@/contexts/PageMetaContext';
+import { useMeta } from '@/contexts/page-meta-context';
 import type { CategorySection } from '@/utils/home';
 import { whenPageIdle } from '@/utils/idle';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';

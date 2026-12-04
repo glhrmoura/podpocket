@@ -1,4 +1,4 @@
-import type { PageIconName, PageMeta, PageParent } from '@/contexts/PageMetaContext';
+import type { PageIconName, PageMeta, PageParent } from '@/contexts/page-meta-context';
 
 export const HOME_META: PageMeta = {
   title: 'Podcasts',

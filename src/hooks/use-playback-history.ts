@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { PlaybackHistoryEntry } from '@/types/playbackHistory';
-import { getPlaybackHistory } from '@/utils/playbackHistory';
+import { PlaybackHistoryEntry } from '@/types/playback-history';
+import { getPlaybackHistory } from '@/utils/playback-history';
 
 export function usePlaybackHistory() {
   const [history, setHistory] = useState<PlaybackHistoryEntry[]>([]);

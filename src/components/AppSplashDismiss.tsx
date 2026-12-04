@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme } from '@/contexts/theme-context';
 
 export function AppSplashDismiss() {
   const { ready } = useTheme();

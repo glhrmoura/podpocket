@@ -2,18 +2,18 @@
 
 import { Pause, Play, Trash2 } from 'lucide-react';
 
-import { usePlayer } from '@/contexts/PlayerContext';
-import { PlaybackHistoryEntry } from '@/types/playbackHistory';
+import { usePlayer } from '@/contexts/player-context';
+import { PlaybackHistoryEntry } from '@/types/playback-history';
 import { Episode } from '@/types/episode';
 import { formatTime } from '@/utils/format';
-import { removePlaybackEntry } from '@/utils/playbackHistory';
+import { removePlaybackEntry } from '@/utils/playback-history';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   CATALOG_GRID_SIZES,
   resizedEpisodeImage,
-} from '@/utils/episodeImage';
+} from '@/utils/episode-image';
 import { ImageWithFallback } from '@/components/ui/image';
 
 interface PlayedEpisodeItemProps {

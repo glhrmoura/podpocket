@@ -9,7 +9,7 @@ import {
   PageIconName,
   PageParent,
   useMeta,
-} from '@/contexts/PageMetaContext';
+} from '@/contexts/page-meta-context';
 import { getRouteMeta } from '@/utils/page-meta';
 
 import { Input } from '@/components/ui/input';

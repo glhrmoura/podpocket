@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Figtree } from 'next/font/google';
 
-import { ThemeProvider } from '@/contexts/ThemeContext';
+import { ThemeProvider } from '@/contexts/theme-context';
 import { Providers } from '@/providers';
 import { PageViewTracker } from '@/components/PageViewTracker';
 import { IdlePrefetch } from '@/components/IdlePrefetch';

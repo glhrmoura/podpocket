@@ -3,7 +3,7 @@
 import { Play, Pause, Rewind, FastForward } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { playerIconButtonClass } from '@/components/player/utils/iconButtonClass';
+import { playerIconButtonClass } from '@/components/player/utils/icon-button-class';
 import { cn } from '@/lib/utils';
 
 interface PlayerControlsProps {

@@ -2,18 +2,18 @@
 
 import { CalendarDays, Clock, Pause, Play, Trash2 } from 'lucide-react';
 
-import { usePlayer } from '@/contexts/PlayerContext';
-import { WatchLaterEntry } from '@/types/watchLater';
+import { usePlayer } from '@/contexts/player-context';
+import { WatchLaterEntry } from '@/types/watch-later';
 import { Episode } from '@/types/episode';
 import { formatDuration, formatPubDate } from '@/utils/format';
-import { removeWatchLater } from '@/utils/watchLater';
+import { removeWatchLater } from '@/utils/watch-later';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   CATALOG_GRID_SIZES,
   resizedEpisodeImage,
-} from '@/utils/episodeImage';
+} from '@/utils/episode-image';
 import { ImageWithFallback } from '@/components/ui/image';
 
 interface WatchLaterEpisodeItemProps {

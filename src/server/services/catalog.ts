@@ -1,7 +1,7 @@
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
-import { PodcastRssEntry } from '@/types/podcastRss';
+import { PodcastRssEntry } from '@/types/podcast-rss';
 import { readPodcastsRss } from '@/server/db/podcasts-rss';
-import { publicPodcastImageUrl } from '@/utils/podcastImage';
+import { publicPodcastImageUrl } from '@/utils/podcast-image';
 
 interface PodcastMetaOverride {
   name?: string;

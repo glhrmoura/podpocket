@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { WatchLaterEntry } from '@/types/watchLater';
-import { getWatchLater, isWatchLater } from '@/utils/watchLater';
+import { WatchLaterEntry } from '@/types/watch-later';
+import { getWatchLater, isWatchLater } from '@/utils/watch-later';
 
 export function useWatchLater() {
   const [entries, setEntries] = useState<WatchLaterEntry[]>([]);

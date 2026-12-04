@@ -1,6 +1,6 @@
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
-import { PodcastLibraryEntry } from '@/types/podcastLibrary';
-import { publicPodcastImageUrl } from '@/utils/podcastImage';
+import { PodcastLibraryEntry } from '@/types/podcast-library';
+import { publicPodcastImageUrl } from '@/utils/podcast-image';
 
 const STORAGE_KEY = 'podcastLibrary';
 const LEGACY_STORAGE_KEY = 'podcastFavorites';

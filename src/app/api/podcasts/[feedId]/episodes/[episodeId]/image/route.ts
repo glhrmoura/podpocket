@@ -5,9 +5,9 @@ import {
   getPodcastById,
   getPodcastSourceImageUrl,
 } from '@/server/services/catalog';
-import { needsSelfHostedImage } from '@/utils/podcastImage';
+import { needsSelfHostedImage } from '@/utils/podcast-image';
 import { listEpisodesByPodcastId } from '@/server/services/episodes';
-import { EPISODE_IMAGE_WIDTHS } from '@/utils/episodeImage';
+import { EPISODE_IMAGE_WIDTHS } from '@/utils/episode-image';
 import { readFeedImages } from '@/server/db/podcasts-rss';
 
 export const runtime = 'nodejs';

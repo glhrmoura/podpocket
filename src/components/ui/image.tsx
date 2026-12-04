@@ -4,8 +4,8 @@ import { useState, memo } from 'react';
 import Image, { type ImageLoaderProps } from 'next/image';
 
 import { cn } from '@/lib/utils';
-import { isPodcastImagePath, podcastImageLoader } from '@/utils/podcastImage';
-import { episodeImageLoader, isEpisodeImagePath } from '@/utils/episodeImage';
+import { isPodcastImagePath, podcastImageLoader } from '@/utils/podcast-image';
+import { episodeImageLoader, isEpisodeImagePath } from '@/utils/episode-image';
 
 interface ImageWithFallbackProps {
   src?: string | null;

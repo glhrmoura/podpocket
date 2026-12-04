@@ -15,13 +15,13 @@ import {
   Clock,
 } from 'lucide-react';
 
-import { usePlayer } from '@/contexts/PlayerContext';
+import { usePlayer } from '@/contexts/player-context';
 
 import { formatDuration, formatPubDate, formatTime } from '@/utils/format';
 
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
-import { resizedEpisodeImage } from '@/utils/episodeImage';
+import { resizedEpisodeImage } from '@/utils/episode-image';
 import { ImageWithFallback } from '@/components/ui/image';
 import {
   DropdownMenu,
@@ -32,7 +32,7 @@ import {
 import {
   playerIconButtonClass,
   playerIconButtonWideClass,
-} from '@/components/player/utils/iconButtonClass';
+} from '@/components/player/utils/icon-button-class';
 import { cn } from '@/lib/utils';
 
 interface PlayerMaximizedProps {

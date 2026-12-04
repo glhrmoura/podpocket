@@ -9,7 +9,7 @@ import {
   CATALOG_GRID_SIZES,
   episodeImageSrcSet,
   episodeImageUrl,
-} from '@/utils/episodeImage';
+} from '@/utils/episode-image';
 import { usePageIdle } from '@/hooks/use-page-idle';
 
 import { Card, CardContent } from '@/components/ui/card';

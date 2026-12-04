@@ -22,7 +22,7 @@ import {
   type SearchSort,
 } from '@/utils/search';
 import { normalizeText } from '@/utils/text';
-import { useMeta } from '@/contexts/PageMetaContext';
+import { useMeta } from '@/contexts/page-meta-context';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 

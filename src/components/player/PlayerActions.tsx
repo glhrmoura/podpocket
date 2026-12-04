@@ -3,7 +3,7 @@
 import { Volume2, VolumeX, Maximize2, ChevronDown, ChevronUp, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { playerIconButtonClass } from '@/components/player/utils/iconButtonClass';
+import { playerIconButtonClass } from '@/components/player/utils/icon-button-class';
 
 interface PlayerActionsProps {
   isMuted: boolean;

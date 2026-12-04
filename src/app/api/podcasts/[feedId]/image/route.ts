@@ -10,7 +10,7 @@ import { readFeedImages } from '@/server/db/podcasts-rss';
 import {
   needsSelfHostedImage,
   PODCAST_IMAGE_WIDTHS,
-} from '@/utils/podcastImage';
+} from '@/utils/podcast-image';
 
 export const runtime = 'nodejs';
 

@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { PodcastLibraryEntry } from '@/types/podcastLibrary';
+import { PodcastLibraryEntry } from '@/types/podcast-library';
 import {
   getPodcastLibrary,
   isInPodcastLibrary,
-} from '@/utils/podcastLibrary';
+} from '@/utils/podcast-library';
 
 export function usePodcastLibrary() {
   const [library, setLibrary] = useState<PodcastLibraryEntry[]>([]);

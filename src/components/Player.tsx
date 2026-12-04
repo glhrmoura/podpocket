@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { usePlayer } from '@/contexts/PlayerContext';
+import { usePlayer } from '@/contexts/player-context';
 import { cn } from '@/lib/utils';
 
 import { PlayerInfo } from '@/components/player/PlayerInfo';

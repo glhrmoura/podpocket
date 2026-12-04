@@ -2,7 +2,7 @@
 
 import { Menu, PanelLeft } from 'lucide-react';
 
-import { useSidebar } from '@/components/AppSidebar/context/SidebarContext';
+import { useSidebar } from '@/components/AppSidebar/context/sidebar-context';
 import { SidebarPanel } from '@/components/AppSidebar/components/SidebarPanel';
 import { Button } from '@/components/ui/button';
 import {

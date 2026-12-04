@@ -3,7 +3,7 @@
 import { useLayoutEffect, useMemo } from 'react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
-import { useMeta } from '@/contexts/PageMetaContext';
+import { useMeta } from '@/contexts/page-meta-context';
 import { usePodcastLibrary } from '@/hooks/use-podcast-library';
 
 import { Header } from '@/components/Header';

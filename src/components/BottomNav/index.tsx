@@ -3,13 +3,13 @@
 import { usePathname } from 'next/navigation';
 import { Home, Library, Search } from 'lucide-react';
 
-import { isActivePath } from '@/components/AppSidebar/utils/isActivePath';
+import { isActivePath } from '@/components/AppSidebar/utils/is-active-path';
 import {
   BottomNavMenuButton,
   MobileMenuSheet,
 } from '@/components/AppSidebar/components/MobileSidebar';
 import { BottomNavItem } from '@/components/BottomNav/components/BottomNavItem';
-import { bottomNavItems } from '@/components/BottomNav/utils/navItems';
+import { bottomNavItems } from '@/components/BottomNav/utils/nav-items';
 
 const icons = {
   Home,

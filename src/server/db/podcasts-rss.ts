@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-import { PodcastRssEntry } from '@/types/podcastRss';
+import { PodcastRssEntry } from '@/types/podcast-rss';
 
 const DATA_PATH = join(process.cwd(), 'data', 'podcasts.json');
 

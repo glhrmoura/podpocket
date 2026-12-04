@@ -3,12 +3,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Play, Pause, Clock, CalendarDays, X } from 'lucide-react';
-import { usePlayerPlayback } from '@/contexts/PlayerContext';
+import { usePlayerPlayback } from '@/contexts/player-context';
 import { Episode } from '@/types/episode';
 import { formatDuration, formatPubDate } from '@/utils/format';
 import { formatEpisodeDescription } from '@/utils/text';
 import { Button } from '@/components/ui/button';
-import { resizedEpisodeImage } from '@/utils/episodeImage';
+import { resizedEpisodeImage } from '@/utils/episode-image';
 import { ImageWithFallback } from '@/components/ui/image';
 import { WatchLaterButton } from '@/components/WatchLaterButton';
 import { cn } from '@/lib/utils';

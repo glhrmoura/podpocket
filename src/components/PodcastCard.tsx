@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
 import { cn } from '@/lib/utils';
-import { CATALOG_GRID_SIZES } from '@/utils/episodeImage';
+import { CATALOG_GRID_SIZES } from '@/utils/episode-image';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { LibraryButton } from '@/components/LibraryButton';

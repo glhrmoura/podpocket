@@ -17,19 +17,19 @@ import {
   trackPlaybackSpeed,
   trackEpisodeComplete
 } from '@/services/firebase';
-import { getPlaybackHistory, upsertPlaybackEntry } from '@/utils/playbackHistory';
+import { getPlaybackHistory, upsertPlaybackEntry } from '@/utils/playback-history';
 import {
   DEFAULT_SKIP_SECONDS,
   getSkipSeconds,
   PLAYER_SETTINGS_UPDATE_EVENT,
-} from '@/utils/playerSettings';
+} from '@/utils/player-settings';
 import {
   setupMediaSessionHandlers,
   setMediaSessionPlaybackState,
   updateMediaSessionMetadata,
   updateMediaSessionPositionState,
   type MediaSessionControls,
-} from '@/utils/mediaSession';
+} from '@/utils/media-session';
 
 interface PlayerPlaybackContextType {
   currentEpisode: Episode | null;

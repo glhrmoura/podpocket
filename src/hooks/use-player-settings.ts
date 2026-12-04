@@ -8,7 +8,7 @@ import {
   PLAYER_SETTINGS_UPDATE_EVENT,
   setSkipSeconds,
   type SkipSecondsOption,
-} from '@/utils/playerSettings';
+} from '@/utils/player-settings';
 
 export function useSkipSeconds() {
   const [skipSeconds, setSkipSecondsState] = useState<SkipSecondsOption>(

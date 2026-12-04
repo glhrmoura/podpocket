@@ -3,9 +3,9 @@
 import { useLayoutEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { useMeta } from '@/contexts/PageMetaContext';
+import { useMeta } from '@/contexts/page-meta-context';
 import { useSkipSeconds } from '@/hooks/use-player-settings';
-import { SKIP_SECONDS_OPTIONS } from '@/utils/playerSettings';
+import { SKIP_SECONDS_OPTIONS } from '@/utils/player-settings';
 import { cn } from '@/lib/utils';
 
 import { Header } from '@/components/Header';

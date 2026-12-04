@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { menuItems } from '@/components/AppSidebar/utils/menuItems';
+import { menuItems } from '@/components/AppSidebar/utils/menu-items';
 import { whenPageSettled } from '@/utils/idle';
 
 export function IdlePrefetch() {

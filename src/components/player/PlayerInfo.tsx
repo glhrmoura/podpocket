@@ -1,7 +1,7 @@
 'use client';
 
 import { Episode } from '@/types/episode';
-import { resizedEpisodeImage } from '@/utils/episodeImage';
+import { resizedEpisodeImage } from '@/utils/episode-image';
 import { ImageWithFallback } from '@/components/ui/image';
 
 interface PlayerInfoProps {

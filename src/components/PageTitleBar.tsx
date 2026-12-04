@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ChevronRight, Clock, Home, History, Library, Podcast, Settings } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-import { PageIconName, PageParent } from '@/contexts/PageMetaContext';
+import { PageIconName, PageParent } from '@/contexts/page-meta-context';
 import { cn } from '@/lib/utils';
 
 const pageIcons: Record<PageIconName, LucideIcon> = {

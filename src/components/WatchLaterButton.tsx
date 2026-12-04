@@ -4,7 +4,7 @@ import { Clock } from 'lucide-react';
 
 import { Episode } from '@/types/episode';
 import { useIsWatchLater } from '@/hooks/use-watch-later';
-import { toggleWatchLater } from '@/utils/watchLater';
+import { toggleWatchLater } from '@/utils/watch-later';
 import { cn } from '@/lib/utils';
 
 import { Button } from '@/components/ui/button';

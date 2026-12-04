@@ -1,5 +1,5 @@
 import { Episode } from '@/types/episode';
-import { WatchLaterEntry } from '@/types/watchLater';
+import { WatchLaterEntry } from '@/types/watch-later';
 
 const STORAGE_KEY = 'watchLater';
 const UPDATE_EVENT = 'watch-later-updated';

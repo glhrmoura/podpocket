@@ -13,7 +13,7 @@ import {
 import { Episode } from '@/types/episode';
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { normalizeText } from '@/utils/text';
-import { useMeta } from '@/contexts/PageMetaContext';
+import { useMeta } from '@/contexts/page-meta-context';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { whenPageSettled } from '@/utils/idle';
 

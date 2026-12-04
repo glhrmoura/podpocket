@@ -5,7 +5,7 @@ import { Library } from 'lucide-react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
-import { togglePodcastLibrary } from '@/utils/podcastLibrary';
+import { togglePodcastLibrary } from '@/utils/podcast-library';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
