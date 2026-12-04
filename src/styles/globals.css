@@ -304,9 +304,9 @@
   }
 
   .featured-backdrop {
-    @apply absolute inset-0 overflow-hidden;
+    @apply absolute overflow-hidden;
+    inset: -128px;
     filter: blur(48px) saturate(1.35);
-    transform: scale(1.25);
     opacity: 0.7;
   }
 
@@ -350,7 +350,7 @@
   }
 
   .featured-cover {
-    @apply relative order-first block aspect-square w-48 shrink-0 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10 md:order-last md:w-64 lg:w-72;
+    @apply relative order-first block aspect-square w-48 shrink-0 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10 md:order-last md:w-52 lg:w-72;
   }
 
   .featured-arrow {

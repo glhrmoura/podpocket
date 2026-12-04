@@ -16,7 +16,7 @@ import { ImageWithFallback } from '@/components/ui/image';
 
 const AUTOPLAY_MS = 7000;
 const SWIPE_THRESHOLD = 40;
-const COVER_SIZES = '(max-width: 767px) 192px, (max-width: 1023px) 256px, 288px';
+const COVER_SIZES = '(max-width: 767px) 192px, (max-width: 1023px) 208px, 288px';
 
 interface FeaturedHeroProps {
   podcasts: PodcastCatalogItem[];
