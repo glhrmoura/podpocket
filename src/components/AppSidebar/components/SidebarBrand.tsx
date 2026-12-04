@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 
-import { SheetClose } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
+import { useSidebar } from '@/components/AppSidebar/context/sidebar-context';
 import { PodPocketMark } from '@/components/AppSidebar/components/PodPocketMark';
 
 interface SidebarBrandProps {
@@ -16,9 +16,12 @@ export function SidebarBrand({
   closeOnNavigate = false,
   collapsed = false,
 }: SidebarBrandProps) {
-  const brand = (
+  const { setMobileMenuOpen } = useSidebar();
+
+  return (
     <Link
       href="/"
+      onClick={closeOnNavigate ? () => setMobileMenuOpen(false) : undefined}
       className={cn(
         'flex h-9 min-w-0 items-center gap-2.5',
         collapsed && 'justify-center'
@@ -35,10 +38,4 @@ export function SidebarBrand({
       ) : null}
     </Link>
   );
-
-  if (closeOnNavigate) {
-    return <SheetClose asChild>{brand}</SheetClose>;
-  }
-
-  return brand;
 }

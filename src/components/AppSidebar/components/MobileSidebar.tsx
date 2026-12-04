@@ -1,31 +1,34 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Menu, PanelLeft } from 'lucide-react';
 
 import { useSidebar } from '@/components/AppSidebar/context/sidebar-context';
-import { SidebarPanel } from '@/components/AppSidebar/components/SidebarPanel';
 import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetTitle,
-} from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
+import { whenPageSettled } from '@/utils/idle';
+
+const loadMenuSheet = () =>
+  import('@/components/AppSidebar/components/MobileMenuSheet').then(
+    (module) => module.MobileMenuSheet
+  );
+
+const LazyMenuSheet = dynamic(loadMenuSheet, { ssr: false });
 
 export function MobileMenuSheet() {
-  const { mobileMenuOpen, setMobileMenuOpen } = useSidebar();
+  const { mobileMenuOpen } = useSidebar();
+  const [mounted, setMounted] = useState(false);
 
-  return (
-    <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-      <SheetContent
-        side="left"
-        className="flex w-[300px] flex-col gap-0 border-r border-border bg-sidebar/95 p-0 backdrop-blur-xl sm:max-w-[300px] md:hidden"
-      >
-        <SheetTitle className="sr-only">Menu</SheetTitle>
-        <SidebarPanel closeOnNavigate showClosePadding />
-      </SheetContent>
-    </Sheet>
-  );
+  useEffect(() => {
+    if (mobileMenuOpen) setMounted(true);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    void whenPageSettled().then(loadMenuSheet);
+  }, []);
+
+  return mounted ? <LazyMenuSheet /> : null;
 }
 
 export function MobileSidebar() {

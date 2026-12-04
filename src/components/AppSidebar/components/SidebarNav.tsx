@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Clock, History, Library, Podcast, Search, Settings } from 'lucide-react';
 
-import { SheetClose } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
+import { useSidebar } from '@/components/AppSidebar/context/sidebar-context';
 import { isActivePath } from '@/components/AppSidebar/utils/is-active-path';
 import { menuItems } from '@/components/AppSidebar/utils/menu-items';
 
@@ -29,6 +29,7 @@ export function SidebarNav({
   collapsed = false,
 }: SidebarNavProps) {
   const pathname = usePathname();
+  const { setMobileMenuOpen } = useSidebar();
 
   return (
     <nav className={cn('flex-1 py-5', collapsed ? 'px-2' : 'px-3')}>
@@ -36,10 +37,14 @@ export function SidebarNav({
         {menuItems.map(({ href, label, iconName }) => {
           const Icon = icons[iconName];
           const active = isActivePath(pathname, href);
-          const link = (
+          return (
             <Link
+              key={href}
               href={href}
               prefetch={false}
+              onClick={
+                closeOnNavigate ? () => setMobileMenuOpen(false) : undefined
+              }
               title={label}
               aria-label={label}
               className={cn(
@@ -74,16 +79,6 @@ export function SidebarNav({
               {!collapsed ? <span className="truncate">{label}</span> : null}
             </Link>
           );
-
-          if (closeOnNavigate) {
-            return (
-              <SheetClose asChild key={href}>
-                {link}
-              </SheetClose>
-            );
-          }
-
-          return <div key={href}>{link}</div>;
         })}
       </div>
     </nav>
