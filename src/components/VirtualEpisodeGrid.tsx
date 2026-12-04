@@ -19,7 +19,7 @@ interface VirtualEpisodeGridProps {
 const ROW_GAP = 16;
 const FIRST_PAINT_EPISODES = 12;
 const DESKTOP_PAGE_SIZE = 24;
-const MOBILE_EAGER_EPISODES = 2;
+const MOBILE_EAGER_EPISODES = 4;
 const DESKTOP_EAGER_EPISODES = 4;
 const FIRST_PAINT_RECT = { width: 390, height: 844 };
 
