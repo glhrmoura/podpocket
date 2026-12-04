@@ -1,355 +1,315 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
+import { cleanPodcastDescription } from '@/utils/podcastDescription';
 import { cn } from '@/lib/utils';
 import { whenPageSettled, whenUserEngaged } from '@/utils/idle';
 import { usePageIdle } from '@/hooks/use-page-idle';
 
+import { buttonVariants } from '@/components/ui/button';
 import { ImageWithFallback } from '@/components/ui/image';
 
-const AUTOPLAY_MS = 5000;
-const TRANSITION_MS = 500;
-const COUNTDOWN_RADIUS = 16;
-const COUNTDOWN_CIRCUMFERENCE = 2 * Math.PI * COUNTDOWN_RADIUS;
+const AUTOPLAY_MS = 7000;
+const SWIPE_THRESHOLD = 40;
+const COVER_SIZES = '(max-width: 767px) 192px, (max-width: 1023px) 256px, 288px';
 
 interface FeaturedHeroProps {
   podcasts: PodcastCatalogItem[];
 }
 
-interface FeaturedCountdownProps {
-  active: boolean;
-  onComplete: () => void;
-}
-
-function FeaturedCountdown({ active, onComplete }: FeaturedCountdownProps) {
-  const ringRef = useRef<SVGCircleElement>(null);
-  const valueRef = useRef<HTMLSpanElement>(null);
-  const remainingRef = useRef(AUTOPLAY_MS);
-  const onCompleteRef = useRef(onComplete);
-
-  onCompleteRef.current = onComplete;
-
-  const paint = (remainingMs: number) => {
-    const progress = Math.max(0, Math.min(1, remainingMs / AUTOPLAY_MS));
-    const seconds = Math.max(1, Math.ceil(remainingMs / 1000));
-
-    if (ringRef.current) {
-      ringRef.current.style.strokeDashoffset = String(
-        COUNTDOWN_CIRCUMFERENCE * (1 - progress)
-      );
-    }
-
-    if (valueRef.current) {
-      valueRef.current.textContent = String(seconds);
-    }
-  };
+function useAutoplayReady() {
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    remainingRef.current = AUTOPLAY_MS;
-    paint(AUTOPLAY_MS);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    if (!active) return;
-
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (media.matches) return;
-
-    let frame = 0;
-    let last = performance.now();
-
-    const tick = (now: number) => {
-      if (document.hidden) {
-        last = now;
-        frame = window.requestAnimationFrame(tick);
-        return;
-      }
-
-      const delta = now - last;
-      last = now;
-      const next = remainingRef.current - delta;
-
-      if (next <= 0) {
-        remainingRef.current = AUTOPLAY_MS;
-        paint(AUTOPLAY_MS);
-        onCompleteRef.current();
-        return;
-      }
-
-      remainingRef.current = next;
-      paint(next);
-      frame = window.requestAnimationFrame(tick);
-    };
-
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [active]);
-
-  return (
-    <div className="featured-hero-countdown" aria-hidden>
-      <svg viewBox="0 0 40 40" className="featured-hero-countdown-ring">
-        <circle
-          cx="20"
-          cy="20"
-          r={COUNTDOWN_RADIUS}
-          className="featured-hero-countdown-track"
-        />
-        <circle
-          ref={ringRef}
-          cx="20"
-          cy="20"
-          r={COUNTDOWN_RADIUS}
-          className="featured-hero-countdown-indicator"
-          style={{
-            strokeDasharray: COUNTDOWN_CIRCUMFERENCE,
-            strokeDashoffset: 0,
-          }}
-        />
-      </svg>
-      <span ref={valueRef} className="featured-hero-countdown-value">
-        {Math.ceil(AUTOPLAY_MS / 1000)}
-      </span>
-    </div>
-  );
-}
-
-export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const lockRef = useRef(false);
-  const stepRef = useRef<(direction: -1 | 1) => void>(() => undefined);
-  const count = podcasts.length;
-  const canLoop = count > 1;
-
-  const loopSlides = useMemo(() => {
-    if (!canLoop) return podcasts;
-    return [...podcasts, ...podcasts, ...podcasts];
-  }, [podcasts, canLoop]);
-
-  const [index, setIndex] = useState(canLoop ? count : 0);
-  const [animate, setAnimate] = useState(true);
-  const [autoplayReady, setAutoplayReady] = useState(false);
-
-  useEffect(() => {
     let cancelled = false;
     void whenPageSettled()
       .then(whenUserEngaged)
       .then(() => {
-        if (!cancelled) setAutoplayReady(true);
+        if (!cancelled) setReady(true);
       });
+
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const pageIdle = usePageIdle();
+  return ready;
+}
 
-  const logicalIndex = canLoop ? ((index % count) + count) % count : 0;
-
-  const unlock = () => {
-    lockRef.current = false;
-  };
-
-  const finishStep = (nextIndex: number) => {
-    const needsReset = canLoop && (nextIndex < count || nextIndex >= count * 2);
-
-    window.setTimeout(() => {
-      if (needsReset) {
-        setAnimate(false);
-        const resetIndex =
-          nextIndex >= count * 2 ? nextIndex - count : nextIndex + count;
-        setIndex(resetIndex);
-
-        window.requestAnimationFrame(() => {
-          window.requestAnimationFrame(() => {
-            setAnimate(true);
-            unlock();
-          });
-        });
-        return;
-      }
-
-      unlock();
-    }, TRANSITION_MS);
-  };
-
-  const step = (direction: -1 | 1) => {
-    if (!canLoop) return;
-    if (lockRef.current) return;
-
-    lockRef.current = true;
-    setAnimate(true);
-    setIndex((current) => {
-      const nextIndex = current + direction;
-      finishStep(nextIndex);
-      return nextIndex;
-    });
-  };
-
-  stepRef.current = step;
+function useSwipe(
+  ref: React.RefObject<HTMLElement>,
+  enabled: boolean,
+  onSwipe: (direction: -1 | 1) => void
+) {
+  const onSwipeRef = useRef(onSwipe);
+  onSwipeRef.current = onSwipe;
 
   useEffect(() => {
-    lockRef.current = false;
-    setAnimate(true);
-    setIndex(canLoop ? count : 0);
-  }, [count, canLoop]);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || !canLoop) return;
+    const node = ref.current;
+    if (!node || !enabled) return;
 
     let startX = 0;
-    let tracking = false;
-    let moved = false;
     let pointerId: number | null = null;
+    let moved = false;
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
-
-      tracking = true;
-      moved = false;
-      startX = event.clientX;
       pointerId = event.pointerId;
-    };
-
-    const onDragStart = (event: DragEvent) => {
-      event.preventDefault();
-    };
-
-    const onSelectStart = (event: Event) => {
-      event.preventDefault();
+      startX = event.clientX;
+      moved = false;
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!tracking || pointerId !== event.pointerId) return;
-
-      if (!moved && Math.abs(event.clientX - startX) > 8) {
+      if (pointerId !== event.pointerId || moved) return;
+      if (Math.abs(event.clientX - startX) > 8) {
         moved = true;
-        stage.setPointerCapture(event.pointerId);
+        node.setPointerCapture(event.pointerId);
       }
     };
 
     const onPointerUp = (event: PointerEvent) => {
-      if (!tracking || pointerId !== event.pointerId) return;
-
-      const didDrag = moved;
-      const delta = event.clientX - startX;
-
-      tracking = false;
+      if (pointerId !== event.pointerId) return;
       pointerId = null;
 
-      if (stage.hasPointerCapture(event.pointerId)) {
-        stage.releasePointerCapture(event.pointerId);
+      if (node.hasPointerCapture(event.pointerId)) {
+        node.releasePointerCapture(event.pointerId);
       }
 
-      if (!didDrag) return;
+      if (!moved) return;
 
-      if (Math.abs(delta) > 40) {
-        stepRef.current(delta < 0 ? 1 : -1);
+      const delta = event.clientX - startX;
+      if (Math.abs(delta) > SWIPE_THRESHOLD) {
+        onSwipeRef.current(delta < 0 ? 1 : -1);
       }
 
       const preventClick = (clickEvent: MouseEvent) => {
         clickEvent.preventDefault();
         clickEvent.stopPropagation();
-        stage.removeEventListener('click', preventClick, true);
       };
-
-      stage.addEventListener('click', preventClick, true);
+      node.addEventListener('click', preventClick, { capture: true, once: true });
+      window.setTimeout(
+        () => node.removeEventListener('click', preventClick, true),
+        0
+      );
     };
 
-    stage.addEventListener('pointerdown', onPointerDown);
-    stage.addEventListener('pointermove', onPointerMove);
-    stage.addEventListener('pointerup', onPointerUp);
-    stage.addEventListener('pointercancel', onPointerUp);
-    stage.addEventListener('dragstart', onDragStart);
-    stage.addEventListener('selectstart', onSelectStart);
+    const preventDrag = (event: Event) => event.preventDefault();
+
+    node.addEventListener('pointerdown', onPointerDown);
+    node.addEventListener('pointermove', onPointerMove);
+    node.addEventListener('pointerup', onPointerUp);
+    node.addEventListener('pointercancel', onPointerUp);
+    node.addEventListener('dragstart', preventDrag);
 
     return () => {
-      stage.removeEventListener('pointerdown', onPointerDown);
-      stage.removeEventListener('pointermove', onPointerMove);
-      stage.removeEventListener('pointerup', onPointerUp);
-      stage.removeEventListener('pointercancel', onPointerUp);
-      stage.removeEventListener('dragstart', onDragStart);
-      stage.removeEventListener('selectstart', onSelectStart);
+      node.removeEventListener('pointerdown', onPointerDown);
+      node.removeEventListener('pointermove', onPointerMove);
+      node.removeEventListener('pointerup', onPointerUp);
+      node.removeEventListener('pointercancel', onPointerUp);
+      node.removeEventListener('dragstart', preventDrag);
     };
-  }, [canLoop]);
+  }, [ref, enabled]);
+}
+
+export function FeaturedHero({ podcasts }: FeaturedHeroProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const count = podcasts.length;
+  const canRotate = count > 1;
+  const [index, setIndex] = useState(0);
+  const [changed, setChanged] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const autoplayReady = useAutoplayReady();
+  const pageIdle = usePageIdle();
+  const live = canRotate && autoplayReady;
+
+  const goTo = useCallback(
+    (next: number) => {
+      if (!canRotate) return;
+      setIndex(((next % count) + count) % count);
+      setChanged(true);
+    },
+    [canRotate, count]
+  );
+
+  const step = useCallback(
+    (direction: -1 | 1) => goTo(index + direction),
+    [goTo, index]
+  );
+
+  useSwipe(stageRef, canRotate, step);
 
   if (count === 0) return null;
 
-  const active = podcasts[logicalIndex];
-
   return (
-    <section className="home-section">
-      <div className="featured-hero">
-        <div ref={stageRef} className="featured-hero-stage">
-          {loopSlides.map((podcast, slideIndex) => {
-            const offset = slideIndex - index;
-            const isActive = offset === 0;
+    <section
+      className="home-section"
+      aria-roledescription="carrossel"
+      aria-label="Podcasts em destaque"
+    >
+      <div
+        ref={stageRef}
+        className="featured-billboard group"
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') setPaused(true);
+        }}
+        onPointerLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+            setPaused(false);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') step(1);
+          if (event.key === 'ArrowLeft') step(-1);
+        }}
+      >
+        {podcasts.map((podcast, slideIndex) => {
+          const isActive = slideIndex === index;
+          if (!pageIdle && !isActive) return null;
 
-            if (!pageIdle && Math.abs(offset) > 1) return null;
+          const href = `/podcast/${podcast.id}`;
+          const eyebrow = [
+            getCategoryLabel(podcast.category) || podcast.category,
+            podcast.author,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          const description = cleanPodcastDescription(podcast.description);
+          const first = slideIndex === 0;
 
-            return (
-              <Link
-                key={`${podcast.id}-${slideIndex}`}
-                href={`/podcast/${podcast.id}`}
-                className={cn(
-                  'featured-hero-slide',
-                  isActive && 'is-active',
-                  offset === -1 && 'is-prev',
-                  offset === 1 && 'is-next',
-                  Math.abs(offset) > 1 && 'is-hidden',
-                  !animate && 'is-instant'
-                )}
-                aria-hidden={!isActive}
-                tabIndex={isActive ? 0 : -1}
-                style={{
-                  transform: `translateX(calc(-50% + ${offset * 70}%)) scale(${isActive ? 1 : 0.86})`,
-                  zIndex: isActive ? 3 : Math.abs(offset) === 1 ? 2 : 1,
-                }}
-              >
-                <div className="featured-hero-media">
-                  {isActive || pageIdle ? (
-                    <ImageWithFallback
-                      fill
-                      priority={slideIndex === (canLoop ? count : 0)}
-                      src={podcast.imageUrl}
-                      alt={podcast.name}
-                      sizes="(max-width: 768px) 88vw, 672px"
-                      optimized
-                      className="object-cover"
-                      fallbackSize={96}
-                    />
+          return (
+            <div
+              key={podcast.id}
+              className={cn(
+                'featured-slide',
+                isActive && 'is-active',
+                isActive && changed && 'is-entering',
+                isActive && live && 'is-live'
+              )}
+              role="group"
+              aria-roledescription="destaque"
+              aria-label={`${slideIndex + 1} de ${count}: ${podcast.name}`}
+              aria-hidden={!isActive}
+            >
+              <div className="featured-backdrop" aria-hidden>
+                <ImageWithFallback
+                  fill
+                  src={podcast.imageUrl}
+                  alt=""
+                  sizes={COVER_SIZES}
+                  optimized
+                  priority={first}
+                  className="featured-backdrop-image object-cover"
+                  fallbackSize={96}
+                />
+              </div>
+              <div className="featured-scrim" aria-hidden />
+
+              <div className="featured-content">
+                <div className="featured-copy">
+                  {eyebrow ? <p className="featured-eyebrow">{eyebrow}</p> : null}
+                  <h2 className="featured-title">{podcast.name}</h2>
+                  {description ? (
+                    <p className="featured-description">{description}</p>
                   ) : null}
-                  <div className="featured-hero-overlay" />
+                  <Link
+                    href={href}
+                    tabIndex={isActive ? 0 : -1}
+                    className={cn(
+                      buttonVariants({ size: 'lg' }),
+                      'featured-cta'
+                    )}
+                  >
+                    Ver episódios
+                  </Link>
                 </div>
-                {canLoop ? (
-                  <FeaturedCountdown
-                    active={isActive && autoplayReady}
-                    onComplete={() => stepRef.current(1)}
+
+                <Link
+                  href={href}
+                  tabIndex={-1}
+                  aria-hidden
+                  className="featured-cover"
+                >
+                  <ImageWithFallback
+                    fill
+                    priority={first}
+                    src={podcast.imageUrl}
+                    alt=""
+                    sizes={COVER_SIZES}
+                    optimized
+                    className="object-cover"
+                    fallbackSize={64}
                   />
-                ) : null}
-                <div className="featured-hero-copy">
-                  {(podcast.author || podcast.category) && (
-                    <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-primary sm:text-xs">
-                      {podcast.author || getCategoryLabel(podcast.category)}
-                    </p>
-                  )}
-                  <h2 className="text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
-                    {podcast.name}
-                  </h2>
-                  {podcast.description ? (
-                    <p className="mt-2 line-clamp-2 max-w-xl text-sm text-muted-foreground sm:text-base">
-                      {podcast.description}
-                    </p>
-                  ) : null}
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+                </Link>
+              </div>
+            </div>
+          );
+        })}
 
-        <span className="sr-only">Destaque atual: {active?.name}</span>
+        {canRotate ? (
+          <>
+            <button
+              type="button"
+              className="featured-arrow left-3"
+              onClick={() => step(-1)}
+              aria-label="Destaque anterior"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              className="featured-arrow right-3"
+              onClick={() => step(1)}
+              aria-label="Próximo destaque"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+
+            <div className="featured-indicators">
+              {podcasts.map((podcast, dotIndex) => {
+                const isActive = dotIndex === index;
+
+                return (
+                  <button
+                    key={podcast.id}
+                    type="button"
+                    className="featured-indicator"
+                    onClick={() => goTo(dotIndex)}
+                    aria-label={`Mostrar ${podcast.name}`}
+                    aria-current={isActive}
+                  >
+                    <span
+                      className={cn(
+                        'featured-indicator-track',
+                        isActive && 'is-active'
+                      )}
+                    >
+                      {isActive && live ? (
+                        <span
+                          key={index}
+                          className="featured-indicator-fill"
+                          style={{
+                            animationDuration: `${AUTOPLAY_MS}ms`,
+                            animationPlayState: paused ? 'paused' : 'running',
+                          }}
+                          onAnimationEnd={() => goTo(index + 1)}
+                        />
+                      ) : null}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : null}
       </div>
     </section>
   );

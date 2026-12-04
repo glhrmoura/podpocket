@@ -280,83 +280,182 @@
     @apply text-xl font-semibold tracking-tight md:text-2xl;
   }
 
-  .featured-hero {
-    @apply relative overflow-x-clip;
-  }
-
-  .featured-hero-stage {
-    @apply relative h-[22rem] w-full cursor-grab overflow-hidden sm:h-[26rem] md:h-[28rem];
-    perspective: 1200px;
+  .featured-billboard {
+    @apply relative h-[31rem] w-full overflow-hidden rounded-[1.75rem] border border-border/50 bg-card sm:h-[31rem] md:h-[26rem] lg:h-[28rem];
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
   }
 
-  .featured-hero-stage img,
-  .featured-hero-slide {
+  .featured-billboard img {
     -webkit-user-drag: none;
-    user-select: none;
   }
 
-  .featured-hero-slide {
-    @apply absolute left-1/2 top-0 block h-full w-[min(88vw,42rem)] overflow-hidden rounded-[1.75rem] border border-border/50 bg-card transition-[transform,opacity,border-color] duration-500 ease-out;
-    transform-origin: center center;
+  .featured-slide {
+    @apply absolute inset-0 opacity-0 transition-opacity duration-700 ease-out;
   }
 
-  .featured-hero-slide.is-instant {
-    transition: none !important;
+  .featured-slide.is-active {
+    @apply z-[1] opacity-100;
   }
 
-  .featured-hero-slide.is-active {
-    @apply border-primary/40;
+  .featured-slide:not(.is-active) {
+    @apply pointer-events-none;
   }
 
-  .featured-hero-slide.is-prev,
-  .featured-hero-slide.is-next {
-    @apply opacity-45 pointer-events-none;
+  .featured-backdrop {
+    @apply absolute inset-0 overflow-hidden;
+    filter: blur(48px) saturate(1.35);
+    transform: scale(1.25);
+    opacity: 0.7;
   }
 
-  .featured-hero-slide.is-hidden {
-    @apply pointer-events-none opacity-0;
+  html:not(.dark) .featured-backdrop {
+    opacity: 0.45;
   }
 
-  .featured-hero-media {
-    @apply absolute inset-0;
+  .featured-slide.is-live .featured-backdrop-image {
+    animation: featured-drift 14s ease-out both;
   }
 
-  .featured-hero-overlay {
+  .featured-scrim {
     @apply absolute inset-0;
     background:
-      linear-gradient(to top, hsl(var(--background) / 0.96) 0%, hsl(var(--background) / 0.55) 42%, hsl(var(--background) / 0.12) 100%);
+      linear-gradient(to top, hsl(var(--card)) 0%, hsl(var(--card) / 0.88) 42%, hsl(var(--card) / 0.35) 100%);
   }
 
-  .featured-hero-countdown {
-    @apply pointer-events-none absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center sm:right-4 sm:top-4 sm:h-12 sm:w-12;
+  .featured-content {
+    @apply relative z-10 flex h-full flex-col items-center justify-end gap-6 px-6 pb-16 pt-8 text-center md:flex-row md:items-center md:justify-between md:gap-12 md:px-12 md:pb-12 md:pt-10 md:text-left lg:px-16;
   }
 
-  .featured-hero-countdown-ring {
-    @apply absolute inset-0 h-full w-full -rotate-90;
+  .featured-copy {
+    @apply flex min-w-0 max-w-xl flex-col items-center gap-3 md:items-start;
   }
 
-  .featured-hero-countdown-track {
-    fill: none;
-    stroke: hsl(0 0% 100% / 0.28);
-    stroke-width: 2.5;
+  .featured-eyebrow {
+    @apply line-clamp-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary sm:text-xs;
   }
 
-  .featured-hero-countdown-indicator {
-    fill: none;
-    stroke: hsl(0 0% 100%);
-    stroke-width: 2.5;
-    stroke-linecap: round;
+  .featured-title {
+    @apply line-clamp-2 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl;
+    text-wrap: balance;
   }
 
-  .featured-hero-countdown-value {
-    @apply relative z-10 text-sm font-semibold tabular-nums text-white sm:text-base;
+  .featured-description {
+    @apply line-clamp-2 max-w-lg text-sm text-muted-foreground sm:text-base md:line-clamp-3;
   }
 
-  .featured-hero-copy {
-    @apply absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 md:p-8;
+  .featured-cta {
+    @apply mt-2 shadow-lg shadow-primary/20;
+  }
+
+  .featured-cover {
+    @apply relative order-first block aspect-square w-48 shrink-0 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10 md:order-last md:w-64 lg:w-72;
+  }
+
+  .featured-arrow {
+    @apply absolute top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground opacity-0 backdrop-blur transition-opacity duration-200 hover:bg-background focus-visible:opacity-100 group-hover:opacity-100 md:flex;
+  }
+
+  .featured-indicators {
+    @apply absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 md:bottom-6 md:left-12 md:translate-x-0 lg:left-16;
+  }
+
+  .featured-indicator {
+    @apply flex h-6 w-8 items-center md:w-10;
+  }
+
+  .featured-indicator-track {
+    @apply relative block h-1 w-full overflow-hidden rounded-full bg-foreground/20 transition-colors;
+  }
+
+  .featured-indicator-track.is-active {
+    @apply bg-foreground/35;
+  }
+
+  .featured-indicator-fill {
+    @apply absolute inset-0 block origin-left rounded-full bg-foreground;
+    animation-name: featured-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  .featured-slide.is-entering .featured-copy > * {
+    animation: featured-rise 0.6s ease-out both;
+  }
+
+  .featured-slide.is-entering .featured-copy > *:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .featured-slide.is-entering .featured-copy > *:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .featured-slide.is-entering .featured-copy > *:nth-child(4) {
+    animation-delay: 180ms;
+  }
+
+  .featured-slide.is-entering .featured-cover {
+    animation: featured-cover-in 0.7s ease-out both;
+  }
+
+  @media (min-width: 768px) {
+    .featured-scrim {
+      background:
+        linear-gradient(90deg, hsl(var(--card) / 0.96) 0%, hsl(var(--card) / 0.82) 38%, hsl(var(--card) / 0.25) 72%, hsl(var(--card) / 0.1) 100%),
+        linear-gradient(to top, hsl(var(--card) / 0.6) 0%, transparent 35%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .featured-slide,
+    .featured-slide.is-entering .featured-copy > *,
+    .featured-slide.is-entering .featured-cover,
+    .featured-slide.is-live .featured-backdrop-image {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  @keyframes featured-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes featured-drift {
+    from {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.12) translate3d(-2%, -1%, 0);
+    }
+  }
+
+  @keyframes featured-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes featured-cover-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
   }
 
   .podcast-carousel {
