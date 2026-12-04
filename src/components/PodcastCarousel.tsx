@@ -38,7 +38,6 @@ export function PodcastCarousel({
       setCanNext(maxScroll > 4 && track.scrollLeft < maxScroll - 4);
     };
 
-    updateControls();
     track.addEventListener('scroll', updateControls, { passive: true });
 
     const observer = new ResizeObserver(updateControls);
