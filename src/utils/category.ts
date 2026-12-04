@@ -1,3 +1,5 @@
+import { normalizeText } from '@/utils/text';
+
 const CATEGORY_LABELS: Record<string, string> = {
   Arts: 'Artes',
   'Audio book': 'Audiolivro',
@@ -29,7 +31,7 @@ export function getCategoryLabel(category: string): string {
 export function getCategoryOptions() {
   return Object.entries(CATEGORY_LABELS)
     .map(([value, label]) => ({ value, label }))
-    .sort((a, b) =>
-      a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' })
-    );
+    .map((option) => ({ option, key: normalizeText(option.label) }))
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    .map(({ option }) => option);
 }

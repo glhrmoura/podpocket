@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 
 import { listPodcasts } from '@/server/services/catalog';
+import { DEFAULT_SEARCH_SORT, sortPodcasts } from '@/utils/search';
 
 export const revalidate = 3600;
 
 export async function GET() {
   try {
-    const podcasts = listPodcasts();
+    const podcasts = sortPodcasts(listPodcasts(), DEFAULT_SEARCH_SORT);
     return NextResponse.json(podcasts, {
       headers: {
         'Cache-Control':

@@ -1,5 +1,6 @@
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
 import { getCategoryLabel } from '@/utils/category';
+import { compareText } from '@/utils/collator';
 
 export const FEATURED_PODCAST_NAMES = [
   'NerdCast',
@@ -52,7 +53,5 @@ export function groupPodcastsByCategory(
       label: getCategoryLabel(category) || category,
       podcasts: items.slice(0, CATEGORY_SECTION_LIMIT),
     }))
-    .sort((a, b) =>
-      a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' })
-    );
+    .sort((a, b) => compareText(a.label, b.label));
 }

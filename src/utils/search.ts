@@ -1,4 +1,5 @@
 import { PodcastCatalogItem } from '@/types/podcast-catalog';
+import { compareText } from '@/utils/collator';
 
 export const SEARCH_SORT_OPTIONS = [
   { value: 'name-asc', label: 'Nome A–Z' },
@@ -46,11 +47,16 @@ export function sortPodcasts(
   const sorted = [...podcasts];
 
   sorted.sort((a, b) => {
-    const comparison = a.name.localeCompare(b.name, 'pt-BR', {
-      sensitivity: 'base',
-    });
+    const comparison = compareText(a.name, b.name);
     return sort === 'name-desc' ? -comparison : comparison;
   });
 
   return sorted;
+}
+
+export function orderSortedPodcasts(
+  podcasts: PodcastCatalogItem[],
+  sort: SearchSort
+): PodcastCatalogItem[] {
+  return sort === 'name-desc' ? [...podcasts].reverse() : podcasts;
 }

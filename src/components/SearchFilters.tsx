@@ -30,7 +30,22 @@ interface SearchFiltersProps {
   onSortChange: (sort: SearchSort) => void;
 }
 
-const categoryOptions = getCategoryOptions();
+let categoryOptions: { value: string; label: string }[] | null = null;
+
+function getCategoryFilterOptions() {
+  if (!categoryOptions) {
+    categoryOptions = [
+      { value: ALL_CATEGORIES, label: 'Todas as categorias' },
+      ...getCategoryOptions(),
+    ];
+  }
+
+  return categoryOptions;
+}
+
+function getSortFilterOptions() {
+  return SEARCH_SORT_OPTIONS;
+}
 
 export function SearchFilters({
   category,
@@ -52,10 +67,7 @@ export function SearchFilters({
         onValueChange={(value) =>
           onCategoryChange(value === ALL_CATEGORIES ? '' : value)
         }
-        options={[
-          { value: ALL_CATEGORIES, label: 'Todas as categorias' },
-          ...categoryOptions,
-        ]}
+        getOptions={getCategoryFilterOptions}
       />
       <FilterSelect
         label="Ordenação"
@@ -63,7 +75,7 @@ export function SearchFilters({
         valueLabel={getSearchSortLabel(sort)}
         value={sort}
         onValueChange={(value) => onSortChange(value as SearchSort)}
-        options={[...SEARCH_SORT_OPTIONS]}
+        getOptions={getSortFilterOptions}
       />
     </div>
   );
@@ -74,7 +86,7 @@ interface FilterSelectProps {
   icon: LucideIcon;
   value: string;
   valueLabel: string;
-  options: readonly { value: string; label: string }[];
+  getOptions: () => readonly { value: string; label: string }[];
   onValueChange: (value: string) => void;
 }
 
@@ -83,7 +95,7 @@ function FilterSelect({
   icon: Icon,
   value,
   valueLabel,
-  options,
+  getOptions,
   onValueChange,
 }: FilterSelectProps) {
   const [Menu, setMenu] = useState<FilterMenuComponent | null>(null);
@@ -131,7 +143,7 @@ function FilterSelect({
       {Menu ? (
         <Menu
           value={value}
-          options={options}
+          options={getOptions()}
           defaultOpen={openOnMount}
           onValueChange={onValueChange}
         >
