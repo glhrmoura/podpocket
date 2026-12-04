@@ -13,7 +13,7 @@ import { readFeedImages } from '@/server/db/podcasts-rss';
 export const runtime = 'nodejs';
 
 const CACHE_CONTROL =
-  'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400';
+  'public, max-age=31536000, s-maxage=2592000, stale-while-revalidate=86400';
 const FALLBACK_CACHE_CONTROL = 'public, max-age=86400, s-maxage=604800';
 const SOURCE_TIMEOUT_MS = 3000;
 
